@@ -3104,26 +3104,24 @@ async function joinTeam(){
   const code=($('joinTeamCodeInput')?.value||'').trim().toUpperCase();
   if(!code||code.length!==6){toast('6자리 초대 코드를 입력해주세요');return;}
   try{
-    const{data:rpcRows,error:orgErr}=await supabaseClient.rpc('join_by_invite_code',{code});
-    if(orgErr)throw orgErr;
-    const rpcList=Array.isArray(rpcRows)?rpcRows:[];
-    const orgData=rpcList.length>0?rpcList[0]:null;
-    if(!orgData||!orgData.id){toast('유효하지 않은 초대 코드입니다');return;}
-    if(typeof currentOrganization!=='undefined'&&currentOrganization&&
-       String(currentOrganization.id)===String(orgData.id)){
-      toast('이미 해당 팀의 멤버입니다');return;
-    }
     const oldOrgId=currentOrganization?.id||null;
-    const{error:updateErr}=await supabaseClient
-      .from('profiles').update({organization_id:orgData.id,role:'member'}).eq('id',currentUser.id);
-    if(updateErr)throw updateErr;
-    // 매물만 새 조직으로 이전 (일정·고객·계약은 user_id 개인소유 - 이동 안 함)
-    const{error:propMoveErr}=await supabaseClient.from('properties')
-      .update({organization_id:orgData.id}).eq('user_id',currentUser.id);
-    if(propMoveErr)console.warn('[joinTeam] 매물 이전 실패(무시):',propMoveErr.message);
-    else console.log('[joinTeam] 매물 organization_id 이전 완료');
+    // 코드 확인·소속 변경·매물 이전을 DB 함수가 한 번에 처리 (role은 항상 member)
+    const{data:rows,error:joinErr}=await supabaseClient.rpc('join_team',{p_code:code});
+    if(joinErr){
+      const known={
+        'invalid invite code':'유효하지 않은 초대 코드입니다',
+        'already in this team':'이미 해당 팀의 멤버입니다',
+        'already a team member':'팀원은 팀 코드를 사용할 수 없습니다',
+        'owner with members cannot join another team':'팀원이 있는 팀장은 다른 팀에 합류할 수 없습니다'
+      }[joinErr.message];
+      if(known){toast(known);return;}
+      throw joinErr;
+    }
+    const joined=Array.isArray(rows)?rows[0]:null;
+    if(!joined?.org_id)throw new Error('합류 결과를 확인할 수 없습니다');
+    const orgData={id:joined.org_id,name:joined.org_name};
     _cleanupEmptyOrg(oldOrgId);
-    currentProfile={...currentProfile,organization_id:orgData.id};
+    currentProfile={...currentProfile,organization_id:orgData.id,role:'member'};
     currentOrganization={id:orgData.id,name:orgData.name,invite_code:null};
     const inp=$('joinTeamCodeInput');if(inp)inp.value='';
     toast('\''+orgData.name+'\' 팀에 합류했습니다!');
@@ -10436,13 +10434,19 @@ async function initSharedView(){
   });
   $('sharedView').style.display='block';
 
-  // Supabase 공개 조회 (공개 RLS)
-  let propData=null;
+  // 링크의 매물 1건만 조회 (매물·사진·사무소명·담당자 명함을 DB 함수가 함께 반환)
+  let propData=null,photos=[],orgName='',agentProfile=null;
   if(typeof supabaseClient!=='undefined'&&supabaseClient){
     try{
-      const{data}=await supabaseClient.from('properties').select('*').eq('id',pid).maybeSingle();
-      if(data)propData=data;
-    }catch(e){}
+      const{data,error}=await supabaseClient.rpc('get_shared_property',{p_id:pid});
+      if(error)throw error;
+      if(data?.property){
+        propData=data.property;
+        photos=(data.photos||[]).filter(Boolean);
+        orgName=data.org_name||'';
+        agentProfile=data.agent||null;
+      }
+    }catch(e){console.error('[initSharedView]',e);}
   }
 
   if(!propData){
@@ -10456,36 +10460,6 @@ async function initSharedView(){
     return;
   }
 
-  // 부동산명 조회
-  let orgName='';
-  if(propData.organization_id&&typeof supabaseClient!=='undefined'&&supabaseClient){
-    try{
-      const{data}=await supabaseClient.rpc('get_org_name',{org_id:propData.organization_id});
-      if(data)orgName=data||'';
-    }catch(e){}
-  }
-
-  // 사진 조회 (bucket 공개인 경우 동작)
-  let photos=[];
-  if(typeof supabaseClient!=='undefined'&&supabaseClient){
-    try{
-      const{data}=await supabaseClient.from('property_photos')
-        .select('photo_url,display_order').eq('property_id',pid).order('display_order');
-      if(data)photos=data.map(r=>r.photo_url).filter(Boolean);
-    }catch(e){}
-  }
-
-  // 담당 중개사 프로필 조회 (avatar_url 포함)
-  let agentProfile=null;
-  if(propData.user_id&&typeof supabaseClient!=='undefined'&&supabaseClient){
-    try{
-      const{data}=await supabaseClient.from('profiles')
-        .select('name,job_title,phone,avatar_url')
-        .eq('id',propData.user_id).maybeSingle();
-      if(data)agentProfile=data;
-    }catch(e){}
-  }
-
   renderSharedProperty(propData,photos,orgName,agentProfile);
   // 키보드 화살표 지원
   document.addEventListener('keydown',e=>{
@@ -10496,8 +10470,8 @@ async function initSharedView(){
 
 function renderSharedProperty(p,photos,orgName,agentProfile){
   orgName=orgName||'';
-  const txL={monthly:'월세',yearly:'전세',sale:'매매'};
-  const ptL={office:'사무실',store:'상가',warehouse:'창고',factory:'공장',land:'토지',building:'건물',other:'기타'};
+  const txL={monthly:'월세',jeonse:'전세',sale:'매매'};
+  const ptL={office:'사무실',commercial:'상가',oneroom:'원룸',apartment:'아파트',villa:'빌라',officetel:'오피스텔'};
 
   const badge=`${ptL[p.property_type]||''} · ${txL[p.transaction_type]||''}`.replace(/^ · | · $/,'');
   $('svBadge').textContent=badge;
