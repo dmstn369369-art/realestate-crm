@@ -4062,6 +4062,12 @@ const EV={
 
 function getActiveDate(){return selDate||todayStr()}
 
+// 달력 칸에서만 이름 앞 인입일(261203홍길동)을 뺀다. 실제로 있는 지난 날짜이고 뒤에 이름이 이어질 때만
+function calName(name){
+  const m=String(name||'').match(/^(\d{2})(\d{2})(\d{2})(?!\d)[\s_.-]*(\S.*)$/s),ds=m&&`20${m[1]}-${m[2]}-${m[3]}`;
+  return m&&_isDate(ds)&&ds>='2015'&&ds<=todayStr()?m[4]:name;
+}
+
 function drawCal(){
   $('calTitle').textContent=`${calY}년 ${calM+1}월`;
   // Legend
@@ -4104,7 +4110,8 @@ function drawCal(){
       const c=e.cid?clients.find(x=>idEq(x.id, e.cid)):null;
       const name=c?c.name:(e.type==='general'&&e.title?e.title:'');
       const full=escHtml(name?`${lbl} · ${name}`:lbl);
-      const text=escHtml(!name?lbl:e.type==='general'?name:`${e.type==='inip'?'인입':lbl} · ${name}`);
+      const short=c?calName(name):name;
+      const text=escHtml(!name?lbl:e.type==='general'?short:`${e.type==='inip'?'인입':lbl} · ${short}`);
       return `<button type="button" class="cd-ev ${EV[e.type]?.cls||''}" title="${full}" data-id="${escHtml(String(e.id))}" onclick="event.stopPropagation();openEventDetail(this.dataset.id)">${text}</button>`;
     }).join('');
     const more=de.length>shown?`<button type="button" class="cd-more" onclick="event.stopPropagation();showWholeDay('${ds}')">+${de.length-shown}건</button>`:'';
