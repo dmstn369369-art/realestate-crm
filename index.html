@@ -3464,7 +3464,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       <!-- 카드 5: 사진 -->
       <div class="pcard">
         <div class="pcard-head" onclick="togglePCard('pc5')">
-          <span class="pcard-title">매물 사진 <span id="photoCount" style="font-size:12.5px;color:var(--text3);font-weight:400">0/15</span></span>
+          <span class="pcard-title">매물 사진 <span id="photoCount" style="font-size:12.5px;color:var(--text3);font-weight:400">0/20</span></span>
           <span class="pcard-arrow open" id="pc5-arrow">▶</span>
         </div>
         <div class="pcard-body" id="pc5-body">
@@ -3472,7 +3472,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           <div class="photo-drop" id="photoDrop" onclick="$('photoInput').click()">
             <div style="font-size:24px;margin-bottom:5px">📷</div>
             <div style="font-size:14px;color:var(--text2);margin-bottom:3px">클릭하거나 사진을 여기에 끌어다 놓으세요</div>
-            <div style="font-size:12.5px;color:var(--text3)">최대 15장 · 자동 압축 적용</div>
+            <div style="font-size:12.5px;color:var(--text3)">최대 20장 · 자동 압축 적용</div>
           </div>
           <div class="photo-grid" id="photoGrid"></div>
           <div class="photo-prog-wrap" id="photoProgWrap"><div class="photo-prog-bar" id="photoProgBar"></div></div>
@@ -10992,8 +10992,8 @@ async function compressImage(file,maxW=1920,quality=0.9,maxKB=500){
 }
 
 async function addPhotos(files){
-  const remaining=15-propPhotos.length;
-  if(remaining<=0){toast('사진은 최대 15장까지 등록할 수 있습니다');return;}
+  const remaining=PB_MAX-propPhotos.length;
+  if(remaining<=0){toast(`사진은 최대 ${PB_MAX}장까지 등록할 수 있습니다`);return;}
   const toAdd=Array.from(files).slice(0,remaining);
   if(files.length>remaining)toast(`${files.length-remaining}장은 한도 초과로 추가되지 않았습니다`);
   const newBytes=toAdd.reduce((s,f)=>s+f.size,0);
@@ -11024,7 +11024,7 @@ function renderPhotoGrid(){
       <button type="button" class="photo-del-btn" onclick="removePhoto(${i})">✕</button>
     </div>`).join('');
   const cnt=$('photoCount');
-  if(cnt)cnt.textContent=`${propPhotos.length}/15`;
+  if(cnt)cnt.textContent=`${propPhotos.length}/${PB_MAX}`;
 }
 
 function photoDragStart(e,idx){
@@ -11285,9 +11285,9 @@ async function loadPropertyThumbs(){
 // ═══════════════════════════════════════════════════════
 // 사진함: 폰에서 보낸 매물 사진이 매물에 들어가기 전까지 머무는 곳 (본인만)
 // ═══════════════════════════════════════════════════════
-const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=15;
+const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=20,PB_ONCE=50;  // PB_MAX: 매물 하나, PB_ONCE: 한 번에 보내는 장수
 // photos: 서버에 있는 사진, sel: 고른 사진, urls: 잠깐 쓰는 주소, queue: 이 기기에서 아직 못 보낸 사진
-let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0};
+let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0};
 const _pbOn=()=>document.body.classList.contains('box-on')&&_cloudOn();
 const _pbFrom=()=>supabaseClient.from('photo_box');
 const _pbFiles=()=>supabaseClient.storage.from(PB_BUCKET);
@@ -11330,7 +11330,7 @@ async function checkPhotoBox(){
     go('photobox',$('navBox'));
     if(shared==='fail')toast('사진을 받지 못했어요. 갤러리에서 다시 공유해주세요');
   }
-  _pb.queue=await _pbDb('readonly',s=>s.getAll()).catch(()=>[])||[];
+  _pb.queue=await _pbCap(await _pbDb('readonly',s=>s.getAll()).catch(()=>[])||[]);
   if(currentUser?.id!==uidNow)return;
   await loadPhotoBox();
   if(_pb.queue.length)sendPhotoBox();
@@ -11409,11 +11409,26 @@ async function _pbShrink(file){
   return blob;
 }
 
+// 한 번에 50장까지. 넘으면 먼저 찍은 50장만 남긴다 (한 번에 고른 사진은 seq의 정수 부분이 같다)
+async function _pbCap(list){
+  const m=new Map(),out=[];
+  list.forEach(p=>{const k=p.raw?p.id:Math.floor(p.seq);m.has(k)?m.get(k).push(p):m.set(k,[p]);});
+  _pb.over=0;
+  for(const one of m.values()){
+    if(one.length<=PB_ONCE){out.push(...one);continue;}
+    const at=new Map();for(const p of one)at.set(p,await _pbTakenAt(p));
+    one.sort((a,b)=>at.get(a)-at.get(b)||a.seq-b.seq);
+    out.push(...one.slice(0,PB_ONCE));_pb.over+=one.length-PB_ONCE;
+    for(const p of one.slice(PB_ONCE))await _pbDrop(p.id);
+  }
+  return out;
+}
 async function addToPhotoBox(files){
-  const at=Date.now(),list=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic)$/i.test(f.name))
+  const at=Date.now();let list=[...files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|webp|heic)$/i.test(f.name))
     .map((file,i)=>({id:crypto.randomUUID(),file,name:file.name,modified:file.lastModified,seq:at+i/1000}));
   if($('boxInput'))$('boxInput').value='';
   if(!list.length)return;
+  list=await _pbCap(list);if(!_pbOn())return;
   _pb.queue.push(...list);
   if(_pb.sending)_pb.total+=list.length;
   await _pbKeep(list);
@@ -11548,6 +11563,7 @@ function renderPhotoBoxTop(){
   if(_pb.sending)h=`<div class="al-box bx-send"><h2>보내는 중이에요<span>${_pb.done} / ${_pb.total}장</span></h2><div class="bx-bar"><i style="width:${_pb.total?Math.round(_pb.done/_pb.total*100):0}%"></i></div><p>다 될 때까지 이 화면을 켜 두세요. 폰의 원본 사진은 그대로 있어요.</p></div>`;
   else if(left)h=`<div class="al-box bx-send"><h2>사진 ${left}장을 아직 못 보냈어요</h2><p>${escHtml(_pb.err||'이어서 보낼 수 있어요')}</p><button type="button" class="btn btn-gold" onclick="sendPhotoBox()">다시 보내기</button></div>`;
   else if(_pb.sent)h=`<div class="al-box bx-send"><h2>${_pb.sent}장 다 보냈어요</h2>${phone?'<p>PC에서 브로키드를 열고 사진함을 누르면 보여요.</p>':''}</div>`;
+  if(_pb.over)h+=`<div class="al-box bx-send"><h2>한 번에 ${PB_ONCE}장까지 올라가요</h2><p>먼저 찍은 ${PB_ONCE}장만 올리고, 나중에 찍은 ${_pb.over}장은 뺐어요. 빠진 사진은 한 번 더 보내주세요.</p></div>`;
   if(_pb.bad)h+=`<div class="al-box bx-send"><h2>${_pb.bad}장은 열 수 없는 사진이라 빠졌어요</h2><p>폰 카메라 설정에서 사진 형식을 JPG로 바꾸면 보낼 수 있어요.</p></div>`;
   if(phone&&!app&&!_pb.sending&&!_pb.sent)h+=`<div class="al-box bx-send"><h2>갤러리에서 바로 보내려면</h2>${_pbInstall?'<p>폰에 브로키드를 설치하면 갤러리의 공유 목록에 브로키드가 나와요.</p><button type="button" class="btn" onclick="installBrokid()">폰에 설치하기</button>':'<p>크롬 오른쪽 위 ⋮ 를 누르고 "홈 화면에 추가"에서 "설치"를 고르세요. 그러면 갤러리의 공유 목록에 브로키드가 나와요.</p>'}</div>`;
   el.innerHTML=h;
@@ -11739,7 +11755,7 @@ async function putPhotoBox(pid){
   const pick=_pb.pick,prop=properties.find(p=>idEq(p.id,pid));
   if(!pick?.counts||!prop||_pb.busy)return;
   const room=PB_MAX-(pick.counts[pid]||0),n=pick.ps.length;
-  if(n>room){$('boxPickWhy').textContent=room>0?`이 매물에는 ${room}장까지만 들어가요. ${_pbFew(pick)}`:'이 매물은 사진 15장이 가득 찼어요. 다른 매물을 골라주세요.';return;}
+  if(n>room){$('boxPickWhy').textContent=room>0?`이 매물에는 ${room}장까지만 들어가요. ${_pbFew(pick)}`:`이 매물은 사진 ${PB_MAX}장이 가득 찼어요. 다른 매물을 골라주세요.`;return;}
   _pb.busy=_pe.saving=true;$('boxPickList').inert=true;$('boxPickNew').disabled=true;
   const uidNow=currentUser.id;let done=[],err=null;
   try{
@@ -11787,7 +11803,7 @@ async function putPhotoBox(pid){
 // 새 매물 창에 사진을 담아 연다. 저장하면 uploadAllPhotos가 올라간 사진을 사진함에서 비운다
 async function newPropFromBox(){
   const pick=_pb.pick;if(!pick?.ps||_pb.busy)return;
-  if(pick.ps.length>PB_MAX){$('boxPickWhy').textContent=`매물 하나에는 15장까지만 들어가요. ${_pbFew(pick)}`;return;}
+  if(pick.ps.length>PB_MAX){$('boxPickWhy').textContent=`매물 하나에는 ${PB_MAX}장까지만 들어가요. ${_pbFew(pick)}`;return;}
   _pb.busy=_pe.saving=true;$('boxPickNew').disabled=true;$('boxPickWhy').textContent='사진을 가져오는 중이에요';
   const got=[];
   try{
@@ -11813,7 +11829,7 @@ async function _pbAfterSave(list){
 function resetPhotoBox(){
   _peReset();
   Object.values(_pb.urls).forEach(u=>{if(u.startsWith('blob:'))URL.revokeObjectURL(u);});
-  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
+  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
   _pbDb('readwrite',s=>{s.clear();}).catch(()=>{});  // 고른 사진의 사본도 이 기기에 남기지 않는다
   document.body.classList.remove('box-on');
   $('boxBadge').textContent='';$('boxGroups').innerHTML='';$('boxTop').innerHTML='';
