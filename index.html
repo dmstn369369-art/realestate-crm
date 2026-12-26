@@ -1488,7 +1488,6 @@ body.box-on #navBox{display:flex}
 .bx-zoom{position:absolute;right:0;bottom:0;width:40px;height:40px;border:0;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .bx-zoom svg{box-sizing:content-box;padding:5px;border-radius:8px;background:rgba(30,36,51,.6)}
 .bx-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.bx-foot .bx-main{border-color:#a9b9f5;color:var(--gold2);font-weight:700}
 #boxEmpty{padding:60px 20px;text-align:center;font-size:15px;line-height:1.6;color:var(--text3)}
 #mBoxPick .modal-body{display:grid;gap:10px}
 #boxPickList{display:grid;gap:8px;max-height:46vh;overflow-y:auto;padding:2px}
@@ -1506,6 +1505,82 @@ body.box-on #navBox{display:flex}
 .compact .bx{padding-bottom:14px}.compact .bx-send{padding-bottom:12px}
 .bx-bar1,.bx-send,#boxEmpty{word-break:keep-all}
 @media(max-width:768px){.bx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#boxViewImg{height:55vh}}
+
+/* 사진함 편집창 */
+#photoEdit{position:fixed;inset:16px;z-index:400;display:flex;flex-direction:column;background:var(--bg2);border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(30,36,51,.45),0 24px 60px rgba(30,36,51,.35);outline:none}
+#photoEdit[hidden]{display:none}
+.pe-top{flex:none;display:flex;align-items:center;gap:4px;min-height:54px;padding:0 10px 0 20px;border-bottom:1px solid var(--border)}
+.pe-top h2{margin:0 auto 0 0;font-size:17px;font-weight:800}
+.pe-top button{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:600 14.5px var(--font);cursor:pointer}
+.pe-top button:hover{background:var(--bg3)}
+#peBody{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 264px}
+.pe-left{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--border);padding:12px 8px}
+.pe-left>b{padding:0 10px 8px;font-size:15.5px}
+#peList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.pe-item{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:2px solid transparent;border-radius:12px;background:transparent;color:var(--text3);text-align:left;font:14px var(--font);cursor:pointer}
+.pe-item:hover{background:var(--bg3)}.pe-item.on{background:var(--gold-dim)}
+.pe-item img{flex:none;width:64px;height:50px;border-radius:8px;object-fit:cover;background:var(--bg4)}
+.pe-item span{min-width:0}.pe-item b{font-size:15px;color:var(--text)}
+.pe-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.pe-item.drop,.pe-new.drop{border-color:var(--gold);background:var(--gold-dim)}
+.pe-new{display:none;padding:12px 6px;border:2px dashed #a9b9f5;border-radius:12px;text-align:center;font-size:14px;line-height:1.5;color:var(--gold2)}
+.dragging .pe-new{display:block}
+.pe-mid{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 16px}
+#peStage{position:relative;flex:1;min-height:120px}
+#peCanvas{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;border-radius:12px;background:var(--bg4);cursor:crosshair;touch-action:none}
+#peChip{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:13px;background:rgba(20,26,38,.72);color:#fff;font-size:14.5px;white-space:pre;pointer-events:none}
+.pe-nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:1px solid var(--border2);border-radius:50%;background:#fff;color:var(--text);font-size:22px;line-height:1;cursor:pointer}
+.pe-nav[hidden]{display:none}#pePrev{left:4px}#peNext{right:4px}
+#peStrip{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 4px 6px}
+.pe-th{position:relative;flex:none;width:98px;height:74px;border-radius:10px;background:var(--bg4)}
+.pe-go{display:block;width:100%;height:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:transparent;cursor:pointer}
+.pe-go img{display:block;width:100%;height:100%;object-fit:cover}
+:is(.pe-go,.pe-item) img:not([src]){visibility:hidden}
+.pe-th.sel{box-shadow:0 0 0 3px #a9b9f5}.pe-th.on{box-shadow:0 0 0 3px var(--gold)}
+.pe-th.before::before,.pe-th.after::before{content:'';position:absolute;z-index:2;top:-3px;bottom:-3px;width:4px;border-radius:2px;background:var(--gold)}
+.pe-th.before::before{left:-5px}.pe-th.after::before{right:-5px}
+.pe-th i{position:absolute;left:5px;bottom:5px;padding:0 6px;border-radius:6px;background:var(--gold);color:#fff;font:700 12px/19px var(--font);pointer-events:none}
+.pe-th i.cov{left:auto;right:5px;background:rgba(30,36,51,.8)}
+.pe-x{position:absolute;top:0;right:0;width:30px;height:30px;border:0;border-radius:0 10px 0 10px;background:rgba(30,36,51,.72);color:#fff;font-size:13px;cursor:pointer;opacity:0}
+.pe-th:hover .pe-x,.pe-x:focus-visible{opacity:1}
+.pe-acts{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#peHint{flex:1 1 200px;text-align:right;font-size:14px;color:var(--text3)}
+.pe-right{min-height:0;overflow-y:auto;border-left:1px solid var(--border);padding:16px 18px;display:flex;flex-direction:column;gap:20px}
+.pe-f{display:flex;flex-direction:column;gap:8px}
+.pe-f>div:first-child{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--text3)}
+.pe-f b{font-size:15.5px;color:var(--text)}
+.pe-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:#f0f2f7}
+.pe-seg button{flex:1;min-width:0;min-height:36px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text3);font:600 14.5px var(--font);white-space:nowrap;cursor:pointer}
+.pe-seg button:hover{background:#e4e8f1}
+.pe-seg button[aria-pressed=true]{background:#fff;border-color:#c9d3f0;color:var(--gold2);font-weight:700}
+.pe-tilt{display:flex;align-items:center;gap:6px}.pe-tilt .btn{width:44px;padding:0;justify-content:center;font-size:19px!important}
+.pe-right input[type=range]{flex:1;min-width:0;width:100%;height:32px;margin:0;accent-color:var(--gold)}
+#peAngVal{min-height:36px;padding:0 6px;border:0;border-radius:8px;background:transparent;color:var(--text);font:600 15px var(--font);cursor:pointer}
+#peSizeRow{display:flex;justify-content:space-between;font-size:14.5px}#peSizeRow.off{color:var(--text3)}
+.pe-two{display:flex;gap:8px}.pe-two .btn{flex:1;justify-content:center;padding:0 6px}
+.pe-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border)}
+#peName{flex:1 1 260px;min-width:0;height:46px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:#f5f7fb;color:var(--text);font:16px var(--font)}
+.pe-ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.pe-ck input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
+#peSave{min-width:104px;min-height:46px;justify-content:center;font-size:16px!important}
+.pe-box{display:grid;gap:14px}
+.pe-dir{display:flex;align-items:center;gap:8px}.pe-dir span{flex:1;min-width:0;padding:10px 14px;border-radius:10px;background:var(--bg3);overflow-wrap:anywhere}
+.pe-path{padding:12px 14px;border-radius:10px;background:var(--gold-dim);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.pe-list{display:grid;gap:8px;max-height:46vh;overflow-y:auto;padding:2px}
+.bx-opt.on{border-color:var(--gold);background:var(--gold-dim)}
+.bx-foot .pe-open{border-color:#a9b9f5;color:var(--gold2);font-weight:700}
+body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
+@media(min-width:769px) and (max-height:760px){.pe-right{gap:12px;padding-block:10px}.pe-th{width:84px;height:62px}}
+@media(max-width:1080px) and (min-width:769px){#photoEdit{inset:8px}#peBody{grid-template-columns:176px minmax(0,1fr) 232px}.pe-item img{width:48px;height:40px}.pe-right{padding-inline:12px}}
+@media(max-width:768px){
+  #photoEdit{inset:0;border-radius:0}
+  #peBody{display:block;overflow-y:auto}
+  .pe-left{border:0;padding:10px 8px 0}.pe-left>b{padding-bottom:4px}#peList{flex-direction:row;overflow-x:auto}.pe-item{width:190px}
+  .pe-mid{padding:10px}#peStage{height:58vw;min-height:220px;flex:none}.pe-x{opacity:1}
+  .pe-right{border:0;padding:8px 14px 20px}#peHint{text-align:left}
+  body:has(#photoEdit:not([hidden])) .toast{bottom:190px}
+  .pe-foot{padding:8px 12px}#peName{flex-basis:100%}#peSave{flex:1}
+}
 </style>
 <script>/* 아이폰에서도 누르는 효과(:active)가 보이게 함 */document.addEventListener('touchstart',function(){},{passive:true});</script>
 </head>
@@ -1837,7 +1912,7 @@ body.box-on #navBox{display:flex}
 
     <!-- 사진함 -->
     <div class="page" id="p-photobox">
-      <div class="bx-bar1"><span>폰에서 보낸 사진이 매물에 넣기 전까지 여기 있어요. 나만 볼 수 있어요.</span>
+      <div class="bx-bar1"><span>폰에서 보낸 사진이 저장하기 전까지 여기 있어요. 나만 볼 수 있어요.</span>
         <button type="button" class="btn" onclick="$('boxInput').click()">+ 사진 넣기</button>
         <input type="file" id="boxInput" accept="image/*" multiple style="display:none" onchange="addToPhotoBox(this.files)"></div>
       <div id="boxTop" role="status"></div>
@@ -3094,6 +3169,47 @@ body.box-on #navBox{display:flex}
 <div class="al-cards" id="alertCards" role="status"></div>
 
 <!-- CONTACT MODAL (주소록) -->
+<!-- 사진함 편집창 -->
+<div id="photoEdit" role="dialog" aria-label="매물 사진 편집" tabindex="-1" hidden>
+  <div class="pe-top"><h2>매물사진</h2>
+    <button type="button" onclick="openPeAgain()">다시 열기</button>
+    <button type="button" onclick="openPeSet()">설정</button>
+    <button type="button" aria-label="편집창 닫기" onclick="closePhotoEdit()">✕</button></div>
+  <div id="peBody">
+    <div class="pe-left"><b id="peCount"></b><div id="peList"></div></div>
+    <div class="pe-mid">
+      <div id="peStage"><canvas id="peCanvas" width="1110" height="832"></canvas><span id="peChip"></span>
+        <button type="button" class="pe-nav" id="pePrev" aria-label="이전 사진" onclick="peGo(-1)">‹</button><button type="button" class="pe-nav" id="peNext" aria-label="다음 사진" onclick="peGo(1)">›</button></div>
+      <div id="peStrip"></div>
+      <div class="pe-acts"><button type="button" class="btn" onclick="openPeTo('copy')">복사·이동</button><button type="button" class="btn" id="peSplit" onclick="splitPhotoEdit()">나누기</button><button type="button" class="btn" id="peMerge" onclick="openPeTo('merge')">합치기</button><span id="peHint" role="status"></span></div>
+    </div>
+    <div class="pe-right">
+      <div class="pe-f"><div><b>밝기</b><span>매물 전체</span></div><div class="pe-seg" id="peBr" role="group" aria-label="밝기"></div></div>
+      <div class="pe-f"><div><b>수평</b><button type="button" id="peAngVal" aria-label="수평 처음으로" onclick="peTilt(0,true)"></button></div>
+        <div class="pe-tilt"><button type="button" class="btn" aria-label="왼쪽으로 조금" onclick="peNudge(-.2)">−</button><input type="range" id="peAng" aria-label="수평" min="-10" max="10" step="0.1"><button type="button" class="btn" aria-label="오른쪽으로 조금" onclick="peNudge(.2)">+</button></div></div>
+      <div class="pe-f"><div><b>가리기</b></div><div class="pe-seg" id="peFx" role="group" aria-label="가리기 모양"></div><div class="pe-seg" id="peStr" role="group" aria-label="가리기 세기"></div><div class="pe-seg" id="peTool" role="group" aria-label="가리기 도구"></div>
+        <label id="peSizeRow" for="peSize"><span>브러시 크기</span><span id="peSizeVal"></span></label><input type="range" id="peSize" min="8" max="150" oninput="peSize(this.value)"></div>
+      <div class="pe-f"><div><b>되돌리기</b></div><div class="pe-two"><button type="button" class="btn" onclick="undoPhotoEdit()">한 단계</button><button type="button" class="btn" onclick="resetPhotoEdit()">처음으로</button></div></div>
+    </div>
+  </div>
+  <div class="pe-foot"><input type="text" id="peName" maxlength="200" aria-label="폴더 이름" placeholder="폴더 이름   예) 논현동73-14 1층전체 3000.280.20" autocomplete="off">
+    <label class="pe-ck"><input type="checkbox" id="peToB" onchange="_peSet.toB=this.checked;_peKeepSet()">브로키드 매물</label>
+    <label class="pe-ck" id="peToPWrap"><input type="checkbox" id="peToP" onchange="_peSet.toP=this.checked;_peKeepSet()">내 PC</label>
+    <button type="button" class="btn" onclick="closePhotoEdit()">나중에</button><button type="button" class="btn btn-gold" id="peSave" onclick="savePhotoEdit()">저장</button></div>
+</div>
+<div class="modal" id="mPeTo"><div class="modal-box"><div class="modal-head"><div class="modal-title" id="peToTitle"></div><button type="button" class="modal-close" aria-label="닫기" onclick="closePeTo()">✕</button></div>
+  <div class="modal-body pe-box"><div id="peToHow" class="pe-box" style="gap:8px"><div class="pe-seg" id="peToSeg" role="group" aria-label="복사 또는 이동"></div><span id="peToTip"></span></div><div class="pe-list" id="peToList"></div><button type="button" class="btn btn-gold" id="peToOk" style="justify-content:center" onclick="okPeTo()"></button></div></div></div>
+<div class="modal" id="mPeSet"><div class="modal-box"><div class="modal-head"><div class="modal-title">사진 저장 설정</div><button type="button" class="modal-close" aria-label="닫기" onclick="$('mPeSet').classList.remove('open')">✕</button></div>
+  <div class="modal-body pe-box"><div id="peSetNo">내 PC에 저장하는 기능은 PC의 크롬이나 엣지에서만 쓸 수 있어요.</div>
+    <div id="peSetPc" class="pe-box"><div class="pe-f"><div><b>내 PC 폴더</b></div><div class="pe-dir"><span id="peSetDir"></span><button type="button" class="btn" id="peSetDirBtn" onclick="pickPeDir()"></button></div></div>
+    <div class="pe-f"><div><b>날짜 폴더</b></div><div class="pe-seg" id="peSetDay" role="group" aria-label="날짜 폴더"></div></div>
+    <div class="pe-f"><div><b>내 PC에 저장할 크기</b></div><label class="pe-ck"><input type="checkbox" id="peSetSmall" onchange="_peSet.small=this.checked;_peKeepSet()">작은 사진 (가로 740)</label><label class="pe-ck"><input type="checkbox" id="peSetBig" onchange="_peSet.big=this.checked;_peKeepSet()">큰 사진 (가로 1280)</label></div>
+    <div class="pe-path"><b>이렇게 저장돼요</b><br><span id="peSetPath"></span></div></div></div></div></div>
+<div class="modal" id="mPeAgain"><div class="modal-box"><div class="modal-head"><div class="modal-title">다시 열기</div><button type="button" class="modal-close" aria-label="닫기" onclick="$('mPeAgain').classList.remove('open')">✕</button></div>
+  <div class="modal-body pe-box"><div class="fg" style="margin:0"><input type="text" id="peAgainQ" aria-label="저장한 매물 찾기" placeholder="지번이나 이름으로 찾기" oninput="renderPeAgain()"></div><div class="pe-list" id="peAgainList"></div></div></div></div>
+<div class="modal" id="mPeAsk"><div class="modal-box"><div class="modal-head"><div class="modal-title">같은 이름의 폴더</div><button type="button" class="modal-close" aria-label="닫기" onclick="_peAnswer('')">✕</button></div>
+  <div class="modal-body pe-box"><div id="peAskMsg"></div><div class="pe-list" id="peAskBtns"></div></div></div></div>
+
 <div class="modal" id="mBoxPick">
   <div class="modal-box">
     <div class="modal-head">
@@ -8286,6 +8402,9 @@ document.querySelectorAll('.modal').forEach(m=>{
       else if(m.id==='mContract')askClose('mContract');
       else if(m.id==='mBoxPick')closeBoxPick();
       else if(m.id==='mBoxView')closeBoxView();
+      else if(m.id==='mPeTo')closePeTo();
+      else if(m.id==='mPeAsk')_peAnswer('');
+      else if(m.id==='mPeSet'||m.id==='mPeAgain')m.classList.remove('open');
       else if(m.id==='mProperty')askClose('mProperty');
       else if(m.id==='mClientDelChoice')closeClientDelChoice();
       else if(m.id==='mEvDetail')closeEventDetail();
@@ -8436,6 +8555,10 @@ document.addEventListener('keydown',e=>{
     else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
     else if($('mBoxPick').classList.contains('open'))closeBoxPick();
     else if($('mBoxView').classList.contains('open'))closeBoxView();
+    else if($('mPeTo').classList.contains('open'))closePeTo();
+    else if($('mPeAsk').classList.contains('open'))_peAnswer('');
+    else if($('mPeSet').classList.contains('open'))$('mPeSet').classList.remove('open');
+    else if($('mPeAgain').classList.contains('open'))$('mPeAgain').classList.remove('open');
     else if($('mEvent').classList.contains('open'))askClose('mEvent');
     else if($('mClient').classList.contains('open'))askClose('mClient');
     else if($('mContact').classList.contains('open'))askClose('mContact');
@@ -11156,7 +11279,7 @@ async function loadPropertyThumbs(){
 // ═══════════════════════════════════════════════════════
 const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=15;
 // photos: 서버에 있는 사진, sel: 고른 사진, urls: 잠깐 쓰는 주소, queue: 이 기기에서 아직 못 보낸 사진
-let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0};
+let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0};
 const _pbOn=()=>document.body.classList.contains('box-on')&&_cloudOn();
 const _pbFrom=()=>supabaseClient.from('photo_box');
 const _pbFiles=()=>supabaseClient.storage.from(PB_BUCKET);
@@ -11300,19 +11423,19 @@ async function sendPhotoBox(){
       if(fresh.length){await _pbGroup(fresh);if(!mine())return;await _pbKeep(fresh);_pb.queue.sort((a,b)=>a.taken-b.taken);}
       const p=_pb.queue[0];
       if(_pb.photos.reduce((s,x)=>s+x.file_size,0)>=PB_LIMIT){_pb.err='사진함이 가득 찼어요. 있는 사진을 매물에 넣거나 지운 뒤 다시 보내주세요';break;}
-      const blob=await _pbShrink(p.file);
+      const blob=p.raw?p.file:await _pbShrink(p.file);
       if(!mine())return;
       if(!blob){_pb.bad++;_pb.queue.shift();await _pbDrop(p.id);renderPhotoBoxTop();continue;}
       const path=`${uidNow}/${p.id}.jpg`;
       const{error:upErr}=await _pbFiles().upload(path,blob,{contentType:'image/jpeg',upsert:false});
       if(upErr&&!/exists|duplicate/i.test(upErr.message))throw upErr;  // 이미 올라간 사진이면 목록에만 적는다
-      const row={id:p.id,storage_path:path,file_size:blob.size,taken_at:new Date(p.taken).toISOString(),group_id:p.group,display_order:p.order};
+      const row={id:p.id,storage_path:path,file_size:blob.size,taken_at:new Date(p.taken).toISOString(),group_id:p.group,group_name:p.gname||'',display_order:p.order,edits:p.edits||{}};
       const{error}=await _pbFrom().insert(row);
       if(error&&error.code!=='23505')throw error;
       if(!mine())return;
       _pb.queue=_pb.queue.filter(x=>x!==p);await _pbDrop(p.id);
       _pb.urls[p.id]=URL.createObjectURL(blob);
-      if(!_pb.photos.some(x=>x.id===p.id))_pb.photos.push({...row,group_name:''});
+      if(!_pb.photos.some(x=>x.id===p.id)){const q={...row,blob};q.srv=_peState(q);_pb.photos.push(q);}
       _pb.done++;
       renderPhotoBox();
     }
@@ -11330,17 +11453,24 @@ async function sendPhotoBox(){
 async function loadPhotoBox(){
   if(!_pbOn())return;
   const seq=_pb.seq;
-  const{data,error}=await _pbFrom().select('id,storage_path,file_size,taken_at,group_id,group_name,display_order').order('taken_at').order('id').limit(2000);
+  const{data,error}=await _pbFrom().select('id,storage_path,file_size,taken_at,group_id,group_name,display_order,edits').order('taken_at').order('id').limit(2000);
   if(seq!==_pb.seq||_pb.busy)return;  // 그사이 로그아웃했거나 고치는 중이면 버린다
   _pb.loadErr=!!error;
   if(error){console.error('[사진함]',error.message);renderPhotoBox();return;}
-  const before=JSON.stringify(_pb.photos),known=new Set(data.map(p=>p.id));
+  data.forEach(p=>{p.srv=_peState(p);});
+  const list=data.filter(p=>!_pb.gone.has(p.id));  // 읽는 사이에 비운 사진은 뺀다
+  const before=JSON.stringify(_pb.photos.map(p=>p.srv+p.id)),known=new Set(list.map(p=>p.id)),old=new Map(_pb.photos.map(p=>[p.id,p]));
   // 보내는 동안에는 방금 올린 사진이 아직 안 읽혔을 수 있으므로 남겨 둔다
-  _pb.photos=_pb.sending?data.concat(_pb.photos.filter(p=>!known.has(p.id))):data;
+  // 편집창이 열려 있거나 아직 서버에 남기지 못한 편집이 있으면 새로 온 사진만 더한다
+  if(_pe.open||_peDirty())_pb.photos=_pb.photos.concat(list.filter(p=>!old.has(p.id)));
+  else{
+    list.forEach(p=>{const o=old.get(p.id);if(o){p.blob=o.blob;p.tiny=o.tiny;p.pc=o.pc;}});
+    _pb.photos=_pb.sending?list.concat(_pb.photos.filter(p=>!known.has(p.id))):list;
+  }
   const ids=new Set(_pb.photos.map(p=>p.id));
   _pb.sel.forEach(id=>{if(!ids.has(id))_pb.sel.delete(id);});
   const first=!_pb.loaded;_pb.loaded=true;
-  if(first||before!==JSON.stringify(_pb.photos)||document.querySelector('#boxGroups img:not([src])'))renderPhotoBox();
+  if(first||before!==JSON.stringify(_pb.photos.map(p=>p.srv+p.id))||document.querySelector('#boxGroups img:not([src])'))renderPhotoBox();
 }
 // 비공개 보관함이라 1시간만 열리는 주소를 받아서 보여준다
 async function _pbSign(){
@@ -11364,24 +11494,25 @@ function _pbGroups(){
   _pb.photos.filter(p=>!_pb.hidden.has(p.id)).forEach(p=>{if(!m.has(p.group_id))m.set(p.group_id,[]);m.get(p.group_id).push(p);});
   return [...m].map(([id,ps])=>{
     ps.sort((a,b)=>a.display_order-b.display_order||a.taken_at.localeCompare(b.taken_at));
-    const at=new Date(Math.min(...ps.map(p=>+new Date(p.taken_at)))),two=n=>String(n).padStart(2,'0');
-    return{id,ps,at,label:`${at.getMonth()+1}월 ${at.getDate()}일 ${two(at.getHours())}:${two(at.getMinutes())}`};
+    const name=ps.find(p=>p.group_name)?.group_name||'',at=new Date(Math.min(...ps.map(p=>+new Date(p.taken_at)))),two=n=>String(n).padStart(2,'0');
+    return{id,ps,at,name,label:`${at.getMonth()+1}월 ${at.getDate()}일 ${two(at.getHours())}:${two(at.getMinutes())}`};
   }).sort((a,b)=>a.at-b.at);
 }
 function renderPhotoBox(){
   if(!$('boxGroups'))return;
   const gs=_pbGroups();
   $('boxBadge').textContent=gs.length||'';
+  if(_pe.open&&!_pe.draw)renderPhotoEdit();
   if(curPage!=='photobox')return;
   renderPhotoBoxTop();
   $('boxGroups').innerHTML=gs.map(g=>{
     const sel=g.ps.filter(p=>_pb.sel.has(p.id)).length,part=sel&&sel<g.ps.length;
     return `<section class="al-box bx" aria-label="${g.label}">
-      <h2>${g.label}<span>${g.ps.length}장${sel?` 중 ${sel}장 고름`:''}</span></h2>
+      <h2>${g.label}${g.name?' '+escHtml(g.name):''}<span>${g.ps.length}장${sel?` 중 ${sel}장 고름`:''}</span></h2>
       <div class="bx-grid">${g.ps.map((p,i)=>`<div class="bx-ph${_pb.sel.has(p.id)?' on':''}">
         <button type="button" class="bx-pick" aria-pressed="${_pb.sel.has(p.id)}" aria-label="${i+1}번 사진 고르기" onclick="togglePhotoBox('${p.id}')"><img data-id="${p.id}" alt=""${_pb.urls[p.id]?` src="${escHtml(_pb.urls[p.id])}"`:''} draggable="false"><i aria-hidden="true">✓</i></button>
         <button type="button" class="bx-zoom" aria-label="${i+1}번 사진 크게 보기" onclick="viewPhotoBox('${p.id}')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button></div>`).join('')}</div>
-      <div class="bx-foot"><button type="button" class="btn bx-main" onclick="openBoxPut('${g.id}')">${sel?`고른 ${sel}장 `:''}매물에 넣기</button>
+      <div class="bx-foot"><button type="button" class="btn pe-open" onclick="openPhotoEdit('${g.id}')">편집창 열기</button><button type="button" class="btn" onclick="openBoxPut('${g.id}')">${sel?`고른 ${sel}장 `:''}매물에 넣기</button>
         ${part?`<button type="button" class="btn" onclick="splitPhotoBox('${g.id}')">따로 묶기</button>`:''}
         ${!sel&&gs.length>1?`<button type="button" class="btn" onclick="openBoxMerge('${g.id}')">합치기</button>`:''}
         <button type="button" class="btn" onclick="deletePhotoBox('${g.id}')">${sel?`${sel}장 지우기`:'모두 지우기'}</button></div>
@@ -11432,15 +11563,15 @@ function stepPhotoBox(d){
 function closeBoxView(){$('mBoxView').classList.remove('open');}
 
 // ── 나누기·합치기·지우기 ──
-async function _pbMove(ps,gid,start){
+async function _pbMove(ps,gid,start,name){
   if(_pb.busy)return false;
   _pb.busy=true;
   try{
     for(const[i,p]of ps.entries()){
-      const{data,error}=await _pbFrom().update({group_id:gid,display_order:start+i}).eq('id',p.id).select('id');
+      const{data,error}=await _pbFrom().update({group_id:gid,group_name:name||'',display_order:start+i}).eq('id',p.id).select('id');
       if(error)throw error;
       if(!data.length)continue;  // 다른 기기에서 이미 정리한 사진
-      p.group_id=gid;p.display_order=start+i;
+      p.group_id=gid;p.group_name=name||'';p.display_order=start+i;p.srv=_peState(p);
     }
     return true;
   }catch(e){console.error('[사진함]',e);toast('사진을 옮기지 못했어요. '+errText(e));return false;}
@@ -11462,18 +11593,19 @@ async function mergePhotoBox(to){
   const gs=_pbGroups(),me=gs.find(g=>g.id===_pb.pick?.gid),t=gs.find(g=>g.id===to);
   if(!me||!t)return;
   closeBoxPick();
-  if(await _pbMove(me.ps,to,Math.max(...t.ps.map(p=>p.display_order))+1))toast('합쳤어요');
+  if(await _pbMove(me.ps,to,Math.max(...t.ps.map(p=>p.display_order))+1,t.name))toast('합쳤어요');
 }
 function closeBoxPick(){if(_pb.busy)return;$('mBoxPick').classList.remove('open');_pb.pick=null;}
 // 파일을 먼저 지우고 목록에서 뺀다. 파일이 남은 채 목록에서만 사라지면 용량을 찾을 수 없게 된다
 async function _pbRemove(ps){
   for(let i=0;i<ps.length;i+=100){
     const part=ps.slice(i,i+100);
+    await _peSyncing;
     const{error:fErr}=await _pbFiles().remove(part.map(p=>p.storage_path));
     if(fErr)throw fErr;
     const{error}=await _pbFrom().delete().in('id',part.map(p=>p.id));
     if(error)throw error;
-    const ids=new Set(part.map(p=>p.id));
+    const ids=new Set(part.map(p=>p.id));ids.forEach(id=>_pb.gone.add(id));
     _pb.photos=_pb.photos.filter(p=>!ids.has(p.id));
     ids.forEach(id=>{if(_pb.urls[id]?.startsWith('blob:'))URL.revokeObjectURL(_pb.urls[id]);delete _pb.urls[id];_pb.sel.delete(id);_pb.hidden.delete(id);});
   }
@@ -11490,11 +11622,11 @@ function deletePhotoBox(gid){
 }
 
 // ── 매물에 넣기 ──
-async function openBoxPut(gid){
+async function openBoxPut(gid,opt={}){
   if(_pb.busy)return;
   await commitUndo();
-  const ps=_pbTarget(gid);if(!ps.length)return;
-  _pb.pick={gid,ps,counts:null};
+  const ps=opt.all?_pbGroups().find(g=>g.id===gid)?.ps||[]:_pbTarget(gid);if(!ps.length)return;
+  _pb.pick={gid,ps,counts:null,...opt};
   $('boxPickTitle').textContent=`사진 ${ps.length}장을 어느 매물에 넣을까요?`;
   $('boxPickSearch').value='';$('boxPickSearch').style.display='';$('boxPickNew').style.display='';$('boxPickNew').disabled=false;
   $('boxPickWhy').textContent='';
@@ -11524,7 +11656,7 @@ async function putPhotoBox(pid){
   if(!pick?.counts||!prop||_pb.busy)return;
   const room=PB_MAX-(pick.counts[pid]||0),n=pick.ps.length;
   if(n>room){$('boxPickWhy').textContent=room>0?`이 매물에는 ${room}장까지만 들어가요. 사진을 골라서 넣거나 다른 매물을 골라주세요.`:'이 매물은 사진 15장이 가득 찼어요. 다른 매물을 골라주세요.';return;}
-  _pb.busy=true;$('boxPickList').inert=true;$('boxPickNew').disabled=true;
+  _pb.busy=_pe.saving=true;$('boxPickList').inert=true;$('boxPickNew').disabled=true;
   const uidNow=currentUser.id;let done=[],err=null;
   try{
     // 지금 매물의 사진 수와 마지막 순서를 다시 확인한다 (다른 기기에서 넣었을 수 있음)
@@ -11532,13 +11664,13 @@ async function putPhotoBox(pid){
     if(error)throw error;
     const had=new Set(cur.map(r=>r.storage_path));  // 전에 넣었지만 사진함에서 비우지 못한 사진은 다시 넣지 않는다
     if(cur.length+pick.ps.filter(p=>!had.has(`${uidNow}/${pid}/${p.id}.jpg`)).length>PB_MAX)throw new Error(`이 매물에는 ${Math.max(0,PB_MAX-cur.length)}장까지만 들어가요`);
+    if(pick.before){$('boxPickWhy').textContent='내 PC에 저장하는 중이에요';await pick.before().catch(e=>{throw new Error(_pePcErr(e));});}
     let order=cur.reduce((m,r)=>Math.max(m,r.display_order+1),0);
     for(const p of pick.ps){
       $('boxPickWhy').textContent=`넣는 중이에요 (${done.length+1} / ${n})`;
       const path=`${uidNow}/${pid}/${p.id}.jpg`;
       if(!had.has(path)){
-        const{data:blob,error:dErr}=await _pbFiles().download(p.storage_path);
-        if(dErr)throw dErr;
+        const blob=await _pbFinal(p);  // 밝기·수평·가리기를 넣은 사진
         const bucket=supabaseClient.storage.from('property-photos');
         const{error:upErr}=await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:false});
         if(upErr&&!/exists|duplicate/i.test(upErr.message))throw upErr;
@@ -11553,36 +11685,37 @@ async function putPhotoBox(pid){
       catch(e){console.error('[사진함 비우기]',e);err=new Error('매물에는 넣었지만 사진함에서 비우지 못한 사진이 있어요. 사진함에서 지워주세요');throw err;}
     }
   }catch(e){console.error('[매물에 넣기]',e);err=e;}
-  finally{_pb.busy=false;$('boxPickList').inert=false;$('boxPickNew').disabled=false;}
+  finally{_pb.busy=_pe.saving=false;$('boxPickList').inert=false;$('boxPickNew').disabled=false;}
   if(currentUser?.id!==uidNow)return;
   _pb.sel.clear();
   if(done.length)loadStorageUsage();
-  if(!err){closeBoxPick();toast(`"${prop.title}" 매물에 ${n}장을 넣고 사진함에서 비웠어요`);}
+  if(!err){closeBoxPick();toast(`"${prop.title}" 매물에 ${n}장을 넣고 사진함에서 비웠어요${pick.after?'.'+pick.after:''}`);}
   else if(!pick.ps.some(p=>_pb.photos.includes(p)&&!done.includes(p))){closeBoxPick();toast(errText(err));}
   else{
     pick.counts[pid]=(pick.counts[pid]||0)+done.length;pick.ps=pick.ps.filter(p=>!done.includes(p));renderBoxPick();
     $('boxPickTitle').textContent=`사진 ${pick.ps.length}장을 어느 매물에 넣을까요?`;
     $('boxPickWhy').textContent=`${done.length?`${done.length}장은 넣었고 `:''}${pick.ps.length}장을 넣지 못했어요. ${errText(err)}. 남은 사진은 사진함에 그대로 있어요.`;
   }
+  if(_pe.open)_peAfterSave();
   renderPhotoBox();
 }
 // 새 매물 창에 사진을 담아 연다. 저장하면 uploadAllPhotos가 올라간 사진을 사진함에서 비운다
 async function newPropFromBox(){
   const pick=_pb.pick;if(!pick?.ps||_pb.busy)return;
   if(pick.ps.length>PB_MAX){$('boxPickWhy').textContent=`매물 하나에는 15장까지만 들어가요. 사진을 골라서 넣어주세요.`;return;}
-  _pb.busy=true;$('boxPickNew').disabled=true;$('boxPickWhy').textContent='사진을 가져오는 중이에요';
+  _pb.busy=_pe.saving=true;$('boxPickNew').disabled=true;$('boxPickWhy').textContent='사진을 가져오는 중이에요';
   const got=[];
   try{
+    if(pick.before)await pick.before().catch(e=>{throw new Error(_pePcErr(e));});
     for(const p of pick.ps){
-      const{data,error}=await _pbFiles().download(p.storage_path);
-      if(error)throw error;
-      got.push({box:p,file:new File([data],p.id+'.jpg',{type:'image/jpeg'})});
+      got.push({box:p,file:new File([await _pbFinal(p)],p.id+'.jpg',{type:'image/jpeg'})});
     }
   }catch(e){console.error('[새 매물]',e);$('boxPickWhy').textContent='사진을 가져오지 못했어요. '+errText(e);return;}
-  finally{_pb.busy=false;$('boxPickNew').disabled=false;}
+  finally{_pb.busy=_pe.saving=false;$('boxPickNew').disabled=false;}
   if(_pb.pick!==pick)return;
   closeBoxPick();
   await openPropertyModal(null);
+  if(pick.name)$('p-title').value=pick.name;
   propPhotos=got.map((x,i)=>({url:URL.createObjectURL(x.file),file:x.file,size:x.file.size,order:i,isNew:true,box:x.box}));
   renderPhotoGrid();
 }
@@ -11590,16 +11723,655 @@ async function _pbAfterSave(list){
   if(!list.length)return;
   try{await _pbRemove(list);}
   catch(e){console.error('[사진함 비우기]',e);toast('매물에는 넣었지만 사진함에서 비우지 못했어요. 사진함에서 지워주세요');}
-  _pb.sel.clear();renderPhotoBox();
+  _pb.sel.clear();if(_pe.open)_peAfterSave();renderPhotoBox();
 }
 function resetPhotoBox(){
+  _peReset();
   Object.values(_pb.urls).forEach(u=>{if(u.startsWith('blob:'))URL.revokeObjectURL(u);});
-  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
+  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
   _pbDb('readwrite',s=>{s.clear();}).catch(()=>{});  // 고른 사진의 사본도 이 기기에 남기지 않는다
   document.body.classList.remove('box-on');
   $('boxBadge').textContent='';$('boxGroups').innerHTML='';$('boxTop').innerHTML='';
   closeBoxView();closeBoxPick();
 }
+
+// ═══════════════════════════════════════════════════════
+// 사진함 편집창: 은수님의 PC 프로그램(매물사진정리)과 배치·계산 방식이 같다
+// ═══════════════════════════════════════════════════════
+// 편집 기록(photo_box.edits): br 밝기 0~5, ang 수평, ops 가리기 [{fx,str,b:브러시,r,p:[x,y,...]}]
+// 좌표와 크기는 사진 가로를 1로 본 값이고 기울이기 전 기준이다. 원본 사진은 바꾸지 않고 저장할 때 새로 만든다
+const PE_KEY='brokid_photo_edit';
+let _peSet={fx:0,str:1,tool:0,size:40,br:0,day:1,small:true,big:false,toB:true,toP:false};
+try{Object.assign(_peSet,JSON.parse(localStorage.getItem(PE_KEY)||'{}'));}catch(e){}
+const _peKeepSet=()=>{try{localStorage.setItem(PE_KEY,JSON.stringify(_peSet));}catch(e){}};
+let _pe={open:false,gid:null,id:null,sel:new Set(),hist:[],base:null,frame:null,draw:null,hover:null,grid:0,clip:[],drag:null,thumbs:{},saving:false,hint:''};
+const PE_HINT='옆으로 끌면 순서, 왼쪽 매물로 끌면 이동';
+const _pePcOk=()=>'showDirectoryPicker' in window;
+
+// ── 계산: 밝기 → 가리기 → 수평 ──
+const _pixX=[0,32,64,96,128,160,192,224,255],_pixY=[0,49,93,132,166,195,220,238,255],_pixPower=[0,.34,.67,1,1.35,1.7],_pixCell=[9,15,26];
+const _pixZoom=(ang,w,h)=>{const t=Math.abs(ang)*Math.PI/180;return ang?(Math.cos(t)+Math.sin(t)*Math.max(w/h,h/w))*1.004:1;};  // 빈 모서리가 안 보이게
+function _pixBright(A,level){
+  if(!level)return;
+  let sum=0;for(let i=0;i<A.length;i+=4)sum+=.299*A[i]+.587*A[i+1]+.114*A[i+2];
+  // 이미 밝은 사진은 덜 밝힌다
+  const s=_pixPower[level]*Math.max(.1,Math.min(1,(185-sum/(A.length/4))/45)),lut=new Uint8Array(256);
+  for(let v=0,j=0;v<256;v++){
+    while(j<_pixX.length-2&&v>_pixX[j+1])j++;
+    const t=_pixY[j]+(_pixY[j+1]-_pixY[j])*(v-_pixX[j])/(_pixX[j+1]-_pixX[j]);
+    lut[v]=Math.max(0,Math.min(255,Math.round(v+(t-v)*s)));
+  }
+  for(let i=0;i<A.length;i+=4){A[i]=lut[A[i]];A[i+1]=lut[A[i+1]];A[i+2]=lut[A[i+2]];}
+}
+const _pixRnd=(x,y,k)=>{let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(k,974634777))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return((h^(h>>>16))&0xffff)/65536;};
+function _pixMark(o,who,W,H,box){
+  const P=o.p,n=P.length/2;if(!n)return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<n;i++){x0=Math.min(x0,P[i*2]);x1=Math.max(x1,P[i*2]);y0=Math.min(y0,P[i*2+1]);y1=Math.max(y1,P[i*2+1]);}
+  const r=o.b?o.r*W:0,code=o.fx*3+o.str,v=code+1;
+  const L=Math.max(0,Math.floor(x0*W-r)),T=Math.max(0,Math.floor(y0*W-r)),R=Math.min(W-1,Math.ceil(x1*W+r)),B=Math.min(H-1,Math.ceil(y1*W+r));
+  if(L>R||T>B)return;
+  const b=box[code];box[code]=b?[Math.min(b[0],L),Math.min(b[1],T),Math.max(b[2],R),Math.max(b[3],B)]:[L,T,R,B];
+  if(!o.b){
+    for(let y=T;y<=B;y++)for(let x=L;x<=R;x++){
+      let pos=false,neg=false;
+      for(let i=0;i<n;i++){const j=(i+1)%n,z=(P[j*2]-P[i*2])*(y+.5-P[i*2+1]*W)-(P[j*2+1]-P[i*2+1])*(x+.5-P[i*2]*W);if(z>1e-9)pos=true;else if(z<-1e-9)neg=true;}
+      if(!(pos&&neg))who[y*W+x]=v;
+    }
+    return;
+  }
+  for(let i=0;i<n;i++){
+    const a=Math.max(0,i-1),ax=P[a*2]*W,ay=P[a*2+1]*W,bx=P[i*2]*W,by=P[i*2+1]*W,dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+    const l=Math.max(0,Math.trunc(Math.min(ax,bx)-r)),t=Math.max(0,Math.trunc(Math.min(ay,by)-r)),e=Math.min(W-1,Math.trunc(Math.max(ax,bx)+r+1)),f=Math.min(H-1,Math.trunc(Math.max(ay,by)+r+1));
+    for(let y=t;y<=f;y++)for(let x=l;x<=e;x++){
+      let px=x+.5-ax,py=y+.5-ay;const k=len>0?Math.max(0,Math.min(1,(px*dx+py*dy)/len)):0;px-=k*dx;py-=k*dy;
+      if(px*px+py*py<=r*r)who[y*W+x]=v;
+    }
+  }
+}
+function _pixPaint(A,W,H,code,who,box){
+  const glass=code>=3,c=_pixCell[code%3]*W/740*(glass?1.25:1),v=code+1,m=Math.trunc(c*2.5)+2;  // 칸 평균은 칸 전체로 내야 하므로 조금 넓게 본다
+  const L=Math.max(0,box[0]-m),T=Math.max(0,box[1]-m),R=Math.min(W-1,box[2]+m),B=Math.min(H-1,box[3]+m);
+  const cols=Math.trunc(W/c)+4,rows=Math.trunc(H/c)+4,w=R-L+1,id=new Int32Array(w*(B-T+1)),N=cols*rows;
+  let sx,sy;
+  if(glass){sx=new Float64Array(N);sy=new Float64Array(N);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){sx[j*cols+i]=(i-1+_pixRnd(i,j,1))*c;sy[j*cols+i]=(j-1+_pixRnd(i,j,2))*c;}}
+  const s0=new Float64Array(N),s1=new Float64Array(N),s2=new Float64Array(N),n=new Int32Array(N);
+  for(let y=T;y<=B;y++)for(let x=L;x<=R;x++){
+    const gx=Math.trunc(x/c)+1,gy=Math.trunc(y/c)+1;let k=gy*cols+gx;
+    if(glass){let best=1e18,at=k;for(let j=gy-1;j<=gy+1;j++)for(let i=gx-1;i<=gx+1;i++){const q=j*cols+i,ex=sx[q]-x,ey=sy[q]-y,d=ex*ex+ey*ey;if(d<best){best=d;at=q;}}k=at;}
+    id[(y-T)*w+x-L]=k;const a=(y*W+x)*4;s0[k]+=A[a];s1[k]+=A[a+1];s2[k]+=A[a+2];n[k]++;
+  }
+  for(let y=box[1];y<=box[3];y++)for(let x=box[0];x<=box[2];x++){
+    if(who[y*W+x]!==v)continue;
+    const k=id[(y-T)*w+x-L],a=(y*W+x)*4,add=glass?Math.trunc((_pixRnd(k,7,3)-.5)*34):0;
+    A[a]=Math.trunc(s0[k]/n[k])+add;A[a+1]=Math.trunc(s1[k]/n[k])+add;A[a+2]=Math.trunc(s2[k]/n[k])+add;  // 0~255 밖은 배열이 알아서 자른다
+  }
+}
+const _peCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+const _pe2d=c=>c.getContext('2d',{willReadFrequently:true});
+// base: 사진을 편 화소. 가로 outW의 편집된 그림을 돌려준다
+function _pixRender(base,ed,outW){
+  const{width:W,height:H}=base,img=new ImageData(new Uint8ClampedArray(base.data),W,H),ops=ed.ops||[],ang=ed.ang||0;
+  _pixBright(img.data,ed.br||0);
+  if(ops.length){
+    const who=new Uint8Array(W*H),box=[];ops.forEach(o=>_pixMark(o,who,W,H,box));
+    for(let c=0;c<6;c++)if(box[c])_pixPaint(img.data,W,H,c,who,box[c]);
+  }
+  const a=_peCanvas(W,H);_pe2d(a).putImageData(img,0,0);
+  outW=outW||W;
+  if(!ang&&outW===W)return a;
+  const h=Math.max(1,Math.round(H*outW/W)),o=_peCanvas(outW,h),g=_pe2d(o),k=_pixZoom(ang,outW,h)*outW/W;
+  g.imageSmoothingQuality='high';g.translate(outW/2,h/2);g.rotate(ang*Math.PI/180);g.scale(k,k);g.drawImage(a,-W/2,-H/2);
+  return o;
+}
+async function _pixBase(blob,w){
+  const bmp=await createImageBitmap(blob),W=w?Math.min(w,bmp.width):bmp.width,H=Math.max(1,Math.round(bmp.height*W/bmp.width)),c=_peCanvas(W,H),g=_pe2d(c);
+  g.imageSmoothingQuality='high';g.drawImage(bmp,0,0,W,H);bmp.close();
+  return g.getImageData(0,0,W,H);
+}
+const _pixJpg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 만들지 못했어요')),'image/jpeg',q));
+const _peEdited=p=>!!(p.edits?.br||p.edits?.ang||p.edits?.ops?.length);
+
+// 보관함의 사진 파일. 한 번 받은 것은 다시 받지 않는다 (받는 양에 한도가 있음)
+async function _pbBlob(p){
+  if(p.blob)return p.blob;
+  const{data,error}=await _pbFiles().download(p.storage_path);
+  if(error)throw error;
+  if(!_pb.urls[p.id]?.startsWith('blob:'))_pb.urls[p.id]=URL.createObjectURL(data);
+  return p.blob=data;
+}
+// 저장할 사진. 폭을 주지 않으면 매물용(보관한 크기, 500KB 안팎)
+async function _pbFinal(p,width){
+  const blob=await _pbBlob(p);
+  if(!width&&!_peEdited(p))return blob;
+  const base=await _pixBase(blob),c=_pixRender(base,p.edits||{},width?Math.min(width,base.width):0);
+  if(width)return _pixJpg(c,.93);
+  let out;for(const q of [.9,.82,.74,.66]){out=await _pixJpg(c,q);if(out.size<=500*1024)break;}
+  return out;
+}
+
+// ── 열고 닫기 ──
+const _peGroup=()=>_pbGroups().find(g=>g.id===_pe.gid);
+const _pePhoto=()=>_pe.id&&_pb.photos.find(p=>p.id===_pe.id);
+async function openPhotoEdit(gid,id){
+  if(_pb.busy)return;
+  await commitUndo();
+  _pe.open=true;_pe.hist=[];_pb.sel.clear();
+  $('photoEdit').hidden=false;$('peToB').checked=_peSet.toB;$('peToP').checked=_peSet.toP&&_pePcOk();$('peToPWrap').style.display=_pePcOk()?'':'none';
+  _peOpenGroup(gid,id);
+  $('photoEdit').focus();
+}
+function _peOpenGroup(gid,id){
+  const g=_pbGroups().find(x=>x.id===gid)||_pbGroups()[0];
+  if(!g){_peClose();return;}
+  _pe.gid=g.id;_pe.id=g.ps.some(p=>p.id===id)?id:g.ps[0].id;_pe.sel=new Set([_pe.id]);_pe.draw=null;_pe.hint=PE_HINT;
+  // 처음 여는 사진에는 마지막에 쓴 밝기를 넣는다 (프로그램과 같음)
+  if(_peSet.br)g.ps.forEach(p=>{if(p.edits?.br==null)p.edits={...p.edits,br:_peSet.br};});
+  $('peName').value=g.name;
+  renderPhotoEdit();
+}
+function _peClose(){
+  _pe.open=false;_pe.base=_pe.frame=null;_pe.baseId=null;$('photoEdit').hidden=true;
+  renderPhotoBox();
+}
+// ✕·나중에: 편집한 내용을 서버에 남기고 닫는다. 지운 사진은 이때 실제로 지운다
+async function closePhotoEdit(){
+  if(_pe.saving)return;
+  _peClose();
+  await _peSync();await _pePurge();
+}
+
+// ── 바꾼 내용을 서버에 남기기 (다른 PC에서도, 나중에 열어도 그대로) ──
+const _peState=p=>JSON.stringify([p.group_id,p.group_name||'',p.display_order,p.edits||{}]);
+let _peTimer=null,_peSyncing=null;
+function _peLater(){clearTimeout(_peTimer);_peTimer=setTimeout(_peSync,900);}
+function _peSync(){
+  clearTimeout(_peTimer);
+  const seq=_pb.seq;
+  return _peSyncing=(_peSyncing||Promise.resolve()).then(async()=>{
+    for(const p of [..._pb.photos]){
+      if(seq!==_pb.seq)return true;
+      const now=_peState(p);
+      if(p.srv===now||_pb.hidden.has(p.id)||!_pb.photos.includes(p))continue;
+      const{error}=await _pbFrom().update({group_id:p.group_id,group_name:p.group_name||'',display_order:p.display_order,edits:p.edits||{}}).eq('id',p.id);
+      if(error){console.error('[편집 저장]',error.message);toast('편집한 내용을 서버에 남기지 못했어요. 창을 닫지 말고 인터넷 연결을 확인해주세요');clearTimeout(_peTimer);_peTimer=setTimeout(_peSync,8000);return false;}
+      p.srv=now;
+    }
+    return true;
+  }).catch(e=>{console.error('[편집 저장]',e);return false;});
+}
+const _peDirty=()=>_pb.photos.some(p=>p.srv!==_peState(p)&&!_pb.hidden.has(p.id));
+window.addEventListener('beforeunload',e=>{if(document.body.classList.contains('box-on')&&(_pe.saving||_pb.sending||_peDirty())){e.preventDefault();e.returnValue='';}});
+async function _pePurge(){
+  const ps=_pb.photos.filter(p=>_pb.hidden.has(p.id));
+  if(!ps.length)return;
+  try{await _pbRemove(ps);}
+  catch(e){console.error('[사진함 지우기]',e);ps.forEach(p=>_pb.hidden.delete(p.id));toast('지운 사진을 서버에서 지우지 못했어요. 사진함에서 다시 지워주세요');}
+  renderPhotoBox();
+}
+
+// ── 되돌리기: 바꾸기 직전 상태를 통째로 기억한다 (사진 파일은 그대로라 가볍다) ──
+function _pePush(){
+  _pe.hist.push({gid:_pe.gid,id:_pe.id,photos:_pb.photos.map(p=>[p.id,p.group_id,p.group_name,p.display_order,p.edits,_pb.hidden.has(p.id)])});
+  if(_pe.hist.length>200)_pe.hist.shift();
+}
+function undoPhotoEdit(){
+  const h=_pe.hist.pop();if(!h){_peSay('되돌릴 것이 없어요');return;}
+  const m=new Map(h.photos.map(x=>[x[0],x]));
+  _pb.photos.forEach(p=>{
+    const x=m.get(p.id);
+    if(!x){if(p.copied)_pb.hidden.add(p.id);return;}  // 그 뒤에 복사해서 생긴 사진
+    [,p.group_id,p.group_name,p.display_order,p.edits]=x;x[5]?_pb.hidden.add(p.id):_pb.hidden.delete(p.id);
+  });
+  _pe.gid=h.gid;_pe.id=h.id;_pe.sel=new Set([h.id]);
+  _peChanged('한 단계 되돌렸어요');
+}
+function _peSay(t){_pe.hint=t;$('peHint').textContent=t;}
+function _peChanged(hint){if(hint)_pe.hint=hint;renderPhotoEdit();_peLater();}
+
+// ── 그리기 ──
+function renderPhotoEdit(){
+  if(!_pe.open)return;
+  const gs=_pbGroups();let g=gs.find(x=>x.id===_pe.gid);
+  if(!g){if(!gs.length){_peClose();return;}_peOpenGroup(gs[0].id);return;}
+  let i=g.ps.findIndex(p=>p.id===_pe.id);if(i<0){i=Math.min(_pe.at||0,g.ps.length-1);_pe.id=g.ps[i].id;}
+  _pe.at=i;const ids=new Set(g.ps.map(p=>p.id));_pe.sel.forEach(x=>{if(!ids.has(x))_pe.sel.delete(x);});if(!_pe.sel.size)_pe.sel.add(_pe.id);
+  const p=g.ps[i],e=p.edits||{};
+  $('peCount').textContent=_pb.sending?`대기 ${gs.length} · 받는 중`:`대기 ${gs.length}`;
+  const img=(q,c)=>`<img class="${c}" data-t="${q.id}" alt="" draggable="false"${_pe.thumbs[q.id]?` src="${_pe.thumbs[q.id].url}"`:''}>`;
+  const today=new Date().toDateString();
+  $('peList').innerHTML=gs.map(x=>`<button type="button" class="pe-item${x===g?' on':''}" draggable="true" data-g="${x.id}" aria-pressed="${x===g}">${img(x.ps[0],'')}<span><b>${x.at.toDateString()===today?x.label.split(' ').pop():x.label.replace(/월 /,'/').replace('일','')}</b> ${x.ps.length}장<small>${escHtml(x.name||'이름 없음')}</small></span></button>`).join('')+'<div class="pe-new" id="peNew">여기에 놓으면<br>새 매물이 됩니다</div>';
+  const strip=$('peStrip'),sl=strip.scrollLeft;
+  strip.innerHTML=g.ps.map((q,n)=>`<div class="pe-th${n===i?' on':_pe.sel.has(q.id)?' sel':''}" draggable="true" data-p="${q.id}"><button type="button" class="pe-go" aria-label="${n+1}번 사진">${img(q,'')}</button>${n?'':'<i>대표</i>'}${q.edits?.ops?.length?'<i class="cov">가림</i>':''}<button type="button" class="pe-x" aria-label="${n+1}번 사진 지우기">✕</button></div>`).join('');
+  strip.scrollLeft=sl;
+  const on=strip.children[i];if(on&&_pe.shown!==p.id){const l=on.offsetLeft-strip.offsetLeft;if(l<sl||l+on.offsetWidth>sl+strip.clientWidth)strip.scrollLeft=l-strip.clientWidth/2+on.offsetWidth/2;_pe.shown=p.id;}
+  $('peChip').textContent=`${i+1} / ${g.ps.length}${_pe.sel.size>1?`   ${_pe.sel.size}장 선택`:''}`;
+  $('pePrev').hidden=!i;$('peNext').hidden=i===g.ps.length-1;
+  $('peSplit').disabled=i===g.ps.length-1;$('peMerge').disabled=gs.length<2;
+  const seg=(id,names,cur,fn)=>{$(id).innerHTML=names.map((t,n)=>`<button type="button" aria-pressed="${n===cur}" onclick="${fn}(${n})">${t}</button>`).join('');};
+  seg('peBr',['끔','1','2','3','4','5'],e.br||0,'peBright');seg('peFx',['모자이크','크리스탈'],_peSet.fx,'peFx');seg('peStr',['약','중','강'],_peSet.str,'peStr');seg('peTool',['네모','브러시'],_peSet.tool,'peTool');
+  _peAngle(e.ang||0);
+  $('peSize').value=_peSet.size;$('peSizeVal').textContent=_peSet.size;$('peSize').disabled=!_peSet.tool;$('peSizeRow').classList.toggle('off',!_peSet.tool);
+  $('peHint').textContent=_pe.hint;
+  _peShow();_peThumbs();
+}
+function _peAngle(a){$('peAng').value=a;$('peAngVal').textContent=a.toFixed(1)+'°';}
+// 큰 사진
+async function _peShow(){
+  const p=_pePhoto();if(!p)return;
+  if(_pe.baseId!==p.id){
+    const want=_pe.want=p.id;
+    try{
+      const base=await _pixBase(await _pbBlob(p),1110);
+      if(_pe.want!==want||!_pe.open)return;
+      _pe.base=base;_pe.baseId=want;
+    }catch(e){console.error('[편집창 사진]',e);if(_pe.want===want)_peSay('사진을 불러오지 못했어요. '+errText(e));return;}
+  }
+  _peDraw();
+}
+let _peRaf=0;
+const _peDraw=()=>{if(!_peRaf)_peRaf=requestAnimationFrame(()=>{_peRaf=0;const p=_pePhoto();if(!p||!_pe.base||_pe.baseId!==p.id)return;
+  const e=p.edits||{},d=_pe.draw;_pe.frame=_pixRender(_pe.base,d?.op?{...e,ops:[...(e.ops||[]),d.op]}:e);_pePaint();});};
+// 그린 사진 위에 격자, 네모, 브러시 크기를 얹는다
+function _pePaint(){
+  const f=_pe.frame,c=$('peCanvas');if(!f)return;
+  if(c.width!==f.width||c.height!==f.height){c.width=f.width;c.height=f.height;}
+  const g=c.getContext('2d'),W=c.width,H=c.height,k=W/(c.getBoundingClientRect().width||W);g.drawImage(f,0,0);
+  if(_pe.grid){g.lineWidth=k;g.strokeStyle='rgba(255,255,255,.75)';g.beginPath();for(let i=1;i<8;i++){g.moveTo(W*i/8,0);g.lineTo(W*i/8,H);g.moveTo(0,H*i/8);g.lineTo(W,H*i/8);}g.stroke();}
+  const d=_pe.draw;
+  if(d?.rect){const[a,b]=d.rect;g.lineWidth=2*k;g.strokeStyle='rgb(255,90,60)';g.strokeRect(Math.min(a[0],b[0])*W,Math.min(a[1],b[1])*W,Math.abs(a[0]-b[0])*W,Math.abs(a[1]-b[1])*W);}
+  if(_peSet.tool&&_pe.hover){const r=_peSet.size/740/2*W;for(const[w,s]of[[3.5*k,'#1e2433'],[1.8*k,'#fff']]){g.lineWidth=w;g.strokeStyle=s;g.beginPath();g.arc(_pe.hover[0]*W,_pe.hover[1]*W,r,0,7);g.stroke();}}
+}
+// 작은 사진: 편집한 모습 그대로. 바뀐 것만 하나씩 다시 만든다
+let _peThumbing=false;
+async function _peThumbs(){
+  if(_peThumbing)return;_peThumbing=true;
+  const seq=_pb.seq;
+  try{
+    for(;;){
+      if(!_pe.open||seq!==_pb.seq)return;
+      const g=_peGroup(),list=[...(g?.ps||[]),..._pbGroups().map(x=>x.ps[0])];
+      const p=list.find(q=>_pe.thumbs[q.id]?.key!==JSON.stringify(q.edits||{}));if(!p)return;
+      const key=JSON.stringify(p.edits||{});let url='';
+      try{
+        p.tiny=p.tiny||await _pixBase(await _pbBlob(p),260);
+        url=URL.createObjectURL(await _pixJpg(_pixRender(p.tiny,p.edits||{}),.85));
+      }catch(e){console.error('[작은 사진]',e);}
+      const old=_pe.thumbs[p.id];if(old?.url)URL.revokeObjectURL(old.url);
+      _pe.thumbs[p.id]={key,url};
+      if(url)document.querySelectorAll(`#photoEdit img[data-t="${p.id}"]`).forEach(el=>{el.src=url;});
+    }
+  }finally{_peThumbing=false;}
+}
+
+// ── 편집 ──
+function _peEdit(fn,hint){const p=_pePhoto();if(!p||_pe.saving)return;_pePush();p.edits=fn(p.edits||{});_peChanged(hint);}
+function peBright(n){
+  const g=_peGroup();if(!g||_pe.saving)return;
+  _pePush();_peSet.br=n;_peKeepSet();g.ps.forEach(p=>{p.edits={...p.edits,br:n};});_peChanged();
+}
+function peFx(n){_peSet.fx=n;_peKeepSet();renderPhotoEdit();}
+function peStr(n){_peSet.str=n;_peKeepSet();renderPhotoEdit();}
+function peTool(n){_peSet.tool=n;_peKeepSet();renderPhotoEdit();}
+function peSize(n){_peSet.size=Math.max(8,Math.min(150,+n));_peKeepSet();$('peSize').value=_peSet.size;$('peSizeVal').textContent=_peSet.size;_pePaint();}
+// 수평: 막대를 끄는 동안은 한 번의 편집으로 본다
+function peTilt(v,end){
+  const p=_pePhoto();if(!p||_pe.saving)return;
+  let a=Math.max(-10,Math.min(10,Math.round(v*10)/10));if(_pe.slide&&Math.abs(a)<.2)a=0;a=a||0;  // 막대를 끌 때는 0 근처에서 붙는다
+  if(!_pe.tilting){if(a===(p.edits?.ang||0)){_peAngle(a);return;}_pePush();_pe.tilting=!end;}
+  p.edits={...p.edits,ang:a};_peAngle(a);
+  clearTimeout(_pe.grid);_pe.grid=setTimeout(()=>{_pe.grid=0;_pePaint();},1500);
+  if(end){_pe.tilting=false;_peChanged();}else _peDraw();
+}
+function peTiltEnd(){if(_pe.tilting){_pe.tilting=false;_peChanged();}}
+const peNudge=d=>peTilt((_pePhoto()?.edits?.ang||0)+d,true);
+function resetPhotoEdit(){
+  const e=_pePhoto()?.edits;if(!e||(!e.ang&&!e.ops?.length))return;
+  _peEdit(x=>({...x,ang:0,ops:[]}),'이 사진의 가리기와 수평을 모두 풀었어요');
+}
+// 화면(기울인 뒤) 좌표를 기울이기 전 좌표로
+function _peToBase([px,py]){
+  const q=_pe.base.height/_pe.base.width,a=_pePhoto().edits?.ang||0,k=_pixZoom(a,1,q),t=a*Math.PI/180,x=(px-.5)/k,y=(py-q/2)/k,r=v=>Math.round(v*1e5)/1e5;
+  return[r(.5+x*Math.cos(t)+y*Math.sin(t)),r(q/2-x*Math.sin(t)+y*Math.cos(t))];
+}
+function _peAt(ev){const b=$('peCanvas').getBoundingClientRect();return[(ev.clientX-b.left)/b.width,(ev.clientY-b.top)/b.width];}
+function _peDown(ev){
+  if(ev.button||_pe.saving||!_pe.base||_pe.baseId!==_pe.id)return;
+  ev.preventDefault();$('photoEdit').focus();try{ev.target.setPointerCapture(ev.pointerId);}catch(e){}
+  const at=_peAt(ev);
+  if(_peSet.tool){const k=_pixZoom(_pePhoto().edits?.ang||0,_pe.base.width,_pe.base.height);_pe.draw={op:{fx:_peSet.fx,str:_peSet.str,b:1,r:Math.round(_peSet.size/740/2/k*1e5)/1e5,p:_peToBase(at)}};_peDraw();}
+  else _pe.draw={rect:[at,at]};
+}
+function _peMove(ev){
+  _pe.hover=_peAt(ev);const d=_pe.draw;
+  if(d?.rect){const q=_pe.base.height/_pe.base.width;d.rect[1]=[Math.max(0,Math.min(1,_pe.hover[0])),Math.max(0,Math.min(q,_pe.hover[1]))];}
+  if(d?.op){d.op.p=d.op.p.concat(_peToBase(_pe.hover));_peDraw();}else _pePaint();
+}
+function _peUp(){
+  const d=_pe.draw;if(!d)return;_pe.draw=null;
+  if(d.op)_peEdit(e=>({...e,ops:[...(e.ops||[]),d.op]}));
+  else{
+    const[a,b]=d.rect;
+    if(Math.abs(a[0]-b[0])<.008||Math.abs(a[1]-b[1])<.008){_pePaint();return;}
+    const p=[a,[b[0],a[1]],b,[a[0],b[1]]].flatMap(_peToBase);
+    _peEdit(e=>({...e,ops:[...(e.ops||[]),{fx:_peSet.fx,str:_peSet.str,b:0,r:0,p}]}));
+  }
+}
+
+// ── 사진 고르기와 정리 ──
+function peGo(d){const g=_peGroup(),q=g?.ps[g.ps.findIndex(p=>p.id===_pe.id)+d];if(q){_pe.id=q.id;_pe.sel=new Set([q.id]);renderPhotoEdit();}}
+function _pePick(id,ev){
+  const ps=_peGroup().ps,ix=x=>ps.findIndex(p=>p.id===x);
+  if(ev.shiftKey){const[a,b]=[ix(_pe.id),ix(id)].sort((x,y)=>x-y);_pe.sel=new Set(ps.slice(a,b+1).map(p=>p.id));}
+  else if(ev.ctrlKey||ev.metaKey){if(_pe.sel.has(id)&&_pe.sel.size>1){_pe.sel.delete(id);if(_pe.id===id)_pe.id=[..._pe.sel][0];}else{_pe.sel.add(id);_pe.id=id;}}
+  else{_pe.id=id;_pe.sel=new Set([id]);}
+  renderPhotoEdit();
+}
+const _peNumber=ps=>ps.forEach((p,i)=>{p.display_order=i;});
+const _peSel=()=>_peGroup().ps.filter(p=>_pe.sel.has(p.id));
+function _peDelete(ps){
+  const g=_peGroup();if(!ps.length||_pe.saving)return;
+  const all=ps.length>=g.ps.length;
+  if(all&&!confirm('사진을 모두 지우면 이 매물도 목록에서 빠져요. 모두 지울까요?'))return;
+  _pePush();ps.forEach(p=>_pb.hidden.add(p.id));_pe.sel.clear();
+  _peChanged(`사진 ${ps.length}장을 지웠어요. '한 단계'로 되살릴 수 있어요`);
+}
+function _peReorder(id,after){
+  const ps=_peGroup().ps,mv=_peSel();if(mv.some(p=>p.id===id))return;
+  const rest=ps.filter(p=>!mv.includes(p)),k=rest.findIndex(p=>p.id===id)+(after?1:0),list=[...rest.slice(0,k),...mv,...rest.slice(k)];
+  if(list.every((p,i)=>p===ps[i]))return;
+  _pePush();_peNumber(list);_peChanged('순서를 바꿨어요. 저장하면 이 순서로 번호가 붙어요');
+}
+// 고른 사진을 다른 매물로. to가 비면 새 매물
+function _peMoveTo(ps,to){
+  const g=_peGroup();if(!ps.length||_pe.saving||(!to&&ps.length===g.ps.length))return;
+  const t=_pbGroups().find(x=>x.id===to);if(to&&!t)return;
+  const gid=to||crypto.randomUUID(),n=t?.ps.length||0;
+  _pePush();if(t)_peNumber(t.ps);
+  ps.forEach((p,i)=>{p.group_id=gid;p.group_name=t?.name||'';p.display_order=n+i;});
+  _peNumber(g.ps.filter(p=>!ps.includes(p)));_pe.sel.clear();
+  _peChanged(`사진 ${ps.length}장을 옮겼어요. '한 단계'로 되돌릴 수 있어요`);
+}
+async function _peCopyTo(ps,tos){
+  if(!ps.length||_pe.saving||_pb.busy)return;
+  _pePush();_pb.busy=_pe.saving=true;_peSay('복사하는 중이에요');
+  const uidNow=currentUser.id;let made=0;
+  try{
+    for(const to of tos){
+      const t=to&&_pbGroups().find(x=>x.id===to),gid=to||crypto.randomUUID();let n=t?Math.max(...t.ps.map(p=>p.display_order))+1:0;
+      for(const p of ps){
+        const id=crypto.randomUUID(),path=`${uidNow}/${id}.jpg`,blob=await _pbBlob(p);
+        const{error}=await _pbFiles().upload(path,blob,{contentType:'image/jpeg',upsert:false});if(error)throw error;
+        const row={id,storage_path:path,file_size:blob.size,taken_at:p.taken_at,group_id:gid,group_name:t?.name||'',display_order:n++,edits:p.edits||{}};
+        const{error:dbErr}=await _pbFrom().insert(row);if(dbErr){await _pbFiles().remove([path]);throw dbErr;}
+        if(currentUser?.id!==uidNow)return;
+        const q={...row,blob,copied:true};q.srv=_peState(q);_pb.photos.push(q);made++;
+      }
+    }
+    _pe.hint=`사진 ${ps.length}장을 ${tos.length>1?tos.length+'곳에 ':''}복사했어요`;
+  }catch(e){console.error('[사진 복사]',e);if(!made)_pe.hist.pop();_pe.hint='사진을 모두 복사하지 못했어요. '+errText(e);}
+  finally{_pb.busy=_pe.saving=false;renderPhotoEdit();}
+}
+function splitPhotoEdit(){
+  const g=_peGroup(),i=g.ps.findIndex(p=>p.id===_pe.id),rest=g.ps.slice(i+1);
+  if(!rest.length||_pe.saving||!confirm(`지금 보이는 사진까지 ${i+1}장만 이 매물로 두고, 뒤의 ${rest.length}장은 다음 매물로 나눌까요?`))return;
+  _pePush();const gid=crypto.randomUUID();rest.forEach((p,n)=>{p.group_id=gid;p.group_name='';p.display_order=n;});
+  _peChanged("매물을 나눴어요. '한 단계'로 되돌릴 수 있어요");
+}
+function _peMergeInto(from,to){
+  const gs=_pbGroups(),a=gs.find(g=>g.id===from),b=gs.find(g=>g.id===to);if(!a||!b||a===b||_pe.saving)return;
+  if(!confirm(`${a.label} 사진 ${a.ps.length}장을 ${b.label} ${b.name||''} 쪽에 합칠까요?`))return;
+  _pePush();const name=b.name||a.name;[...b.ps,...a.ps].forEach((p,i)=>{p.group_id=to;p.group_name=name;p.display_order=i;});
+  if(_pe.gid===from||_pe.gid===to){_pe.gid=to;_pe.id=a.ps[0].id;_pe.sel=new Set([_pe.id]);$('peName').value=name;}
+  _peChanged("합쳤어요. '한 단계'로 되돌릴 수 있어요");
+}
+// 복사·이동, 합치기 창
+let _peTo={mode:'',how:0,on:new Set()};
+function openPeTo(mode){if(_pe.saving)return;_peTo={mode,how:0,on:new Set()};_peToRender();$('mPeTo').classList.add('open');}
+function _peToRender(){
+  const mg=_peTo.mode==='merge',n=_peSel().length,g=_peGroup();
+  $('peToTitle').textContent=mg?`지금 묶음 ${g.ps.length}장을 어디에 합칠까요?`:`사진 ${n}장 복사·이동`;
+  $('peToHow').style.display=mg?'none':'';$('peToOk').style.display=mg?'none':'';
+  $('peToSeg').innerHTML=['복사','이동'].map((t,i)=>`<button type="button" aria-pressed="${i===_peTo.how}" onclick="_peTo.how=${i};_peTo.on.clear();_peToRender()">${t}</button>`).join('');
+  $('peToTip').textContent=_peTo.how?'한 매물로 옮기고 여기서는 빠져요.':'여러 매물에 넣고 여기에도 남겨요.';
+  $('peToList').innerHTML=_pbGroups().filter(x=>x!==g&&x.id!==g.id).map(x=>`<button type="button" class="bx-opt${_peTo.on.has(x.id)?' on':''}" aria-pressed="${_peTo.on.has(x.id)}" onclick="_peToPick('${x.id}')"><img alt="" src="${_pe.thumbs[x.ps[0].id]?.url||''}"><span><b>${x.label}</b><small>${x.ps.length}장 · ${escHtml(x.name||'이름 없음')}</small></span></button>`).join('')+(mg?'':`<button type="button" class="bx-opt${_peTo.on.has('')?' on':''}" aria-pressed="${_peTo.on.has('')}" onclick="_peToPick('')"><i aria-hidden="true">+</i><span><b>새 매물로</b></span></button>`);
+  $('peToOk').disabled=!_peTo.on.size;$('peToOk').textContent=_peTo.how?'이동':_peTo.on.size?`${_peTo.on.size}곳에 복사`:'복사';
+}
+function _peToPick(id){
+  if(_peTo.mode==='merge'){closePeTo();_peMergeInto(_pe.gid,id);return;}
+  const had=_peTo.on.has(id);if(_peTo.how)_peTo.on.clear();had?_peTo.on.delete(id):_peTo.on.add(id);_peToRender();
+}
+function closePeTo(){$('mPeTo').classList.remove('open');$('photoEdit').focus();}
+function okPeTo(){const ps=_peSel(),to=[..._peTo.on],how=_peTo.how;closePeTo();how?_peMoveTo(ps,to[0]):_peCopyTo(ps,to);}
+
+// ── 끌어 놓기와 키 ──
+function _peWire(){
+  const root=$('photoEdit'),cv=$('peCanvas'),strip=$('peStrip'),list=$('peList');
+  cv.addEventListener('pointerdown',_peDown);cv.addEventListener('pointermove',_peMove);
+  cv.addEventListener('pointerup',_peUp);cv.addEventListener('pointercancel',()=>{_pe.draw=null;_peDraw();});
+  cv.addEventListener('pointerleave',()=>{_pe.hover=null;_pePaint();});
+  let wheelAt=0;
+  $('peStage').addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(e.ctrlKey){if(_peSet.tool)peSize(_peSet.size+(e.deltaY<0?6:-6));return;}
+    if(Date.now()-wheelAt>120&&!_pe.draw){wheelAt=Date.now();peGo(e.deltaY<0?-1:1);}
+  },{passive:false});
+  strip.addEventListener('wheel',e=>{if(e.deltaY){e.preventDefault();strip.scrollLeft+=e.deltaY;}},{passive:false});
+  strip.addEventListener('click',e=>{const t=e.target.closest('.pe-th');if(!t)return;if(e.target.closest('.pe-x'))_peDelete(_peGroup().ps.filter(p=>p.id===t.dataset.p));else _pePick(t.dataset.p,e);});
+  list.addEventListener('click',e=>{const t=e.target.closest('.pe-item');if(t&&!_pe.saving){_peOpenGroup(t.dataset.g);}});
+  const clear=()=>root.querySelectorAll('.drop,.before,.after').forEach(x=>x.classList.remove('drop','before','after'));
+  root.addEventListener('dragstart',e=>{
+    const p=e.target.closest?.('.pe-th'),g=e.target.closest?.('.pe-item');if((!p&&!g)||_pe.saving){e.preventDefault();return;}
+    e.dataTransfer.effectAllowed='copyMove';e.dataTransfer.setData('text/plain','');
+    if(p){if(!_pe.sel.has(p.dataset.p)){_pe.sel=new Set([p.dataset.p]);strip.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));p.classList.add('sel');}_pe.drag={p:true};setTimeout(()=>root.classList.add('dragging'),0);_peSay('사진 사이에 놓으면 순서, 왼쪽 매물에 놓으면 이동 (Ctrl은 복사)');}
+    else _pe.drag={g:g.dataset.g};
+  });
+  root.addEventListener('dragend',()=>{_pe.drag=null;root.classList.remove('dragging');clear();});
+  root.addEventListener('dragover',e=>{
+    const d=_pe.drag;if(!d)return;clear();
+    const p=d.p&&e.target.closest('.pe-th'),g=e.target.closest('.pe-item'),n=d.p&&e.target.closest('.pe-new');
+    if(p){e.preventDefault();const b=p.getBoundingClientRect();p.classList.add(e.clientX>b.left+b.width/2?'after':'before');}
+    else if(g&&g.dataset.g!==(d.g||_pe.gid)||n){e.preventDefault();(g||n).classList.add('drop');e.dataTransfer.dropEffect=d.p&&e.ctrlKey?'copy':'move';}
+  });
+  root.addEventListener('drop',e=>{
+    const d=_pe.drag;if(!d)return;e.preventDefault();_pe.drag=null;root.classList.remove('dragging');clear();
+    const p=d.p&&e.target.closest('.pe-th'),g=e.target.closest('.pe-item'),n=d.p&&e.target.closest('.pe-new');
+    if(p){const b=p.getBoundingClientRect();_peReorder(p.dataset.p,e.clientX>b.left+b.width/2);}
+    else if(d.g&&g)_peMergeInto(d.g,g.dataset.g);
+    else if(d.p&&(g||n)){const to=g?.dataset.g||'';if(to===_pe.gid)return;e.ctrlKey?_peCopyTo(_peSel(),[to]):_peMoveTo(_peSel(),to);}
+  });
+  $('peName').addEventListener('input',e=>{const g=_peGroup();if(!g)return;g.ps.forEach(p=>{p.group_name=e.target.value.slice(0,200);});const s=list.querySelector('.pe-item.on small');if(s)s.textContent=e.target.value.trim()||'이름 없음';_peLater();});
+  $('peAng').addEventListener('input',e=>peTilt(+e.target.value));
+  $('peAng').addEventListener('pointerdown',()=>{_pe.slide=true;});
+  $('peAng').addEventListener('change',()=>{_pe.slide=false;peTiltEnd();});
+  window.addEventListener('pointerup',()=>{_pe.slide=false;});
+  new ResizeObserver(()=>{if(_pe.open)_pePaint();}).observe($('peStage'));
+  document.addEventListener('keydown',e=>{
+    if(!_pe.open||_pe.saving||document.querySelector('.modal.open'))return;
+    const t=e.target,name=t.id==='peName',range=t.type==='range',k=e.key,cmd=e.ctrlKey||e.metaKey;
+    if(e.isComposing)return;
+    if(k==='Enter'&&name){e.preventDefault();savePhotoEdit();}
+    else if(k==='PageUp'||(k==='ArrowUp'&&!range)){e.preventDefault();peGo(-1);}
+    else if(k==='PageDown'||(k==='ArrowDown'&&!range)){e.preventDefault();peGo(1);}
+    else if(k==='Delete'&&(!name||(t.selectionStart===t.selectionEnd&&t.selectionEnd===t.value.length))){e.preventDefault();_peDelete(_peSel());}
+    else if(cmd&&!name&&k.toLowerCase()==='z'){e.preventDefault();undoPhotoEdit();}
+    else if(cmd&&!name&&k.toLowerCase()==='c'){_pe.clip=_peSel().map(p=>p.id);_peSay(`사진 ${_pe.clip.length}장을 담았어요. 다른 매물에서 Ctrl+V 하면 붙어요`);}
+    else if(cmd&&!name&&k.toLowerCase()==='v'){const ps=_pe.clip.map(id=>_pb.photos.find(p=>p.id===id)).filter(Boolean);if(ps.length){e.preventDefault();_peCopyTo(ps,[_pe.gid]);}}
+  });
+}
+
+// ── 내 PC 폴더 (크롬·엣지) ──
+function _peDirDb(mode,work){
+  return new Promise((ok,no)=>{
+    const r=indexedDB.open('brokid_photo_dir',1);r.onupgradeneeded=()=>r.result.createObjectStore('dir');r.onerror=()=>no(r.error);
+    r.onsuccess=()=>{const tx=r.result.transaction('dir',mode),q=work(tx.objectStore('dir'));tx.oncomplete=()=>{r.result.close();ok(q?.result);};tx.onerror=()=>{r.result.close();no(tx.error);};};
+  });
+}
+const _peDirGet=()=>_peDirDb('readonly',s=>s.get('target')).catch(()=>null);
+async function pickPeDir(){
+  let d;
+  try{d=await window.showDirectoryPicker({id:'brokid-photo',mode:'readwrite'});}
+  catch(e){if(e.name!=='AbortError'){console.error('[폴더 고르기]',e);toast('이 폴더는 쓸 수 없어요. 다른 폴더를 골라주세요');}return null;}
+  await _peDirDb('readwrite',s=>{s.put(d,'target');}).catch(e=>console.warn('[폴더 기억]',e));
+  _peSetRender();
+  return d;
+}
+// 단추를 누른 직후에 불러야 브라우저가 허락을 물을 수 있다
+async function _peDir(){
+  const d=await _peDirGet();
+  if(!d){toast('매물 사진을 넣어 둘 폴더를 한 번만 골라주세요');return pickPeDir();}
+  if(await d.queryPermission({mode:'readwrite'})==='granted')return d;
+  if(await d.requestPermission({mode:'readwrite'}).catch(()=>'denied')==='granted')return d;
+  toast('폴더에 저장하도록 허락해주세요. 저장을 다시 누르면 물어봐요');
+  return null;
+}
+const _peClean=s=>s.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'-').replace(/[. ]+$/,'');
+const _peTwo=n=>String(n).padStart(2,'0');
+const _peDay=d=>`${_peTwo(d.getMonth()+1)}.${_peTwo(d.getDate())}`;
+const _peSub=(d,n,make)=>d.getDirectoryHandle(n,{create:!!make}).catch(e=>{if(!make&&(e.name==='NotFoundError'||e.name==='TypeMismatchError'))return null;throw e;});
+async function _peWrite(dir,name,blob){
+  const h=await dir.getFileHandle(name,{create:true}),w=await h.createWritable();
+  try{await w.write(blob);await w.close();}catch(e){w.abort?.().catch(()=>{});throw e;}
+  if((await h.getFile()).size!==blob.size)throw new Error(`${name} 파일이 제대로 저장되지 않았어요`);
+}
+async function _peRecord(folder){
+  try{const o=await folder.getDirectoryHandle('원본');return JSON.parse(await(await(await o.getFileHandle('brokid.json')).getFile()).text());}catch(e){return null;}
+}
+// 저장할 폴더를 정한다. 같은 이름이 있으면 물어본다
+async function _pePlan(root,g,name){
+  const day=_peSet.day===0?'':_peDay(_peSet.day===2?g.at:new Date()),parent=day?await _peSub(root,day,true):root,have=await _peSub(parent,name),where=[root.name,day,name].filter(Boolean).join(' › ');
+  if(!have)return{parent,name,where,how:'new'};
+  const rec=await _peRecord(have);
+  const how=await _peAsk(`'${name}' 폴더가 이미 있어요. 어떻게 할까요?`,[['합치기','add','있는 사진 뒤에 번호를 이어서 넣어요'],...(rec?[['새로 바꾸기','swap','전에 브로키드로 저장한 사진을 지금 사진으로 바꿔요']]:[])]);
+  return how?{parent,name,where,how,rec}:null;
+}
+async function _pePutPc(plan,ps){
+  const dir=await _peSub(plan.parent,plan.name,true),orig=await _peSub(dir,'원본',true),both=_peSet.small&&_peSet.big,big=both?await _peSub(dir,'큰사진',true):null;
+  let at=0;const used=new Set();
+  for await(const[n,h]of dir.entries())if(h.kind==='file'){used.add(n.toLowerCase());if(plan.how==='add'){const m=n.match(/^(\d{2,3})_/);at=Math.max(at,m?+m[1]:0);}}
+  if(plan.how==='add'&&!at)at=used.size;
+  const wide=Math.max(2,String(at+ps.length).length),rec=[];
+  for(const[i,p]of ps.entries()){
+    _peSay(`내 PC에 저장하는 중이에요 (${i+1} / ${ps.length})`);
+    const t=new Date(p.taken_at),stem=`${String(at+i+1).padStart(wide,'0')}_${t.getFullYear()}${_peTwo(t.getMonth()+1)}${_peTwo(t.getDate())}_${_peTwo(t.getHours())}${_peTwo(t.getMinutes())}${_peTwo(t.getSeconds())}`;
+    let file=stem+'.jpg';for(let k=2;plan.how!=='swap'&&used.has(file.toLowerCase());k++)file=`${stem} (${k}).jpg`;
+    used.add(file.toLowerCase());
+    await _peWrite(orig,file,await _pbBlob(p));
+    await _peWrite(dir,file,await _pbFinal(p,_peSet.small?740:1280));
+    if(big)await _peWrite(big,file,await _pbFinal(p,1280));
+    rec.push({file,taken_at:p.taken_at,edits:p.edits||{}});
+  }
+  const old=plan.rec?.photos||[],now=new Set(rec.map(r=>r.file));
+  await _peWrite(orig,'brokid.json',new Blob([JSON.stringify({name:plan.name,saved_at:new Date().toISOString(),photos:plan.how==='add'?[...old,...rec]:rec})]));
+  // 새로 바꾸기: 새 사진을 다 저장한 뒤에, 전에 브로키드가 저장한 것 중 남은 것만 지운다
+  if(plan.how==='swap'){
+    const wasBig=await _peSub(dir,'큰사진');
+    for(const r of old){
+      if(!now.has(r.file))for(const d of [dir,orig])await d.removeEntry(r.file).catch(()=>{});
+      if(!big||!now.has(r.file))await wasBig?.removeEntry(r.file).catch(()=>{});
+    }
+    if(wasBig&&!big)await dir.removeEntry('큰사진').catch(()=>{});  // 비어 있을 때만 지워진다
+  }
+}
+
+// ── 저장 ──
+async function savePhotoEdit(){
+  const g=_peGroup();if(!g||_pe.saving||_pb.busy)return;
+  const toB=$('peToB').checked,toP=$('peToP').checked&&_pePcOk(),name=_peClean($('peName').value);
+  if(!toB&&!toP){toast('저장할 곳을 하나는 골라주세요');return;}
+  if(toP&&(!name||/^(원본|큰사진)$/.test(name))){toast(name?'그 이름은 쓸 수 없어요. 지번으로 넣어주세요':'폴더 이름을 넣어주세요');$('peName').focus();return;}
+  if(toP&&!_peSet.small&&!_peSet.big){toast('설정에서 저장할 사진 크기를 하나는 골라주세요');return;}
+  let plan=null;const ps=g.ps,key=ps.map(p=>p.id+_peState(p)).join()+name+_peSet.small+_peSet.big;
+  if(toP){
+    try{
+      const root=await _peDir();if(!root)return;
+      // 매물에 넣다가 끊겨 다시 저장하는 경우, 이미 PC에 저장한 사진은 또 저장하지 않는다
+      if(!ps.every(p=>p.pc===_peState(p)+name)){plan=await _pePlan(root,g,name);if(!plan)return;}
+    }catch(e){console.error('[PC 폴더]',e);toast(_pePcErr(e));return;}
+  }
+  const pc=async()=>{if(!plan)return;await _pePutPc(plan,ps);ps.forEach(p=>{p.pc=_peState(p)+name;});plan=null;};
+  if(toB){openBoxPut(g.id,{all:true,name,before:pc,after:toP?' 그리고 내 PC에도 저장했어요':''});return;}
+  const where=plan?.where;
+  _pb.busy=_pe.saving=true;_peBusy(true);
+  try{
+    await pc();
+    await _pbRemove(ps);
+    toast(`${ps.length}장을 내 PC에 저장하고 사진함에서 비웠어요${where?` (${where})`:''}`);
+  }catch(e){console.error('[PC 저장]',e);toast(_pePcErr(e));}
+  finally{_pb.busy=_pe.saving=false;_peBusy(false);_peAfterSave();}
+}
+const _pePcErr=e=>e.name==='QuotaExceededError'?'PC에 남은 공간이 부족해요. 사진은 사진함에 그대로 있어요':['NotFoundError','NotAllowedError','NoModificationAllowedError','InvalidStateError'].includes(e.name)?'폴더에 저장하지 못했어요. 설정에서 폴더를 다시 골라주세요. 사진은 사진함에 그대로 있어요':'다 저장하지 못했어요. '+errText(e)+'. 남은 사진은 사진함에 그대로 있어요';
+function _peBusy(on){$('peSave').disabled=on;$('peSave').textContent=on?'저장 중...':'저장';$('peBody').inert=on;}
+// 저장이 끝난 묶음은 빠졌으므로 다음 묶음을 연다. 지운 사진도 이때 실제로 지운다
+async function _peAfterSave(){
+  if(!_pe.open)return;
+  _pe.hist=[];_pe.hint=PE_HINT;
+  const g=_peGroup();if(g)renderPhotoEdit();else _peOpenGroup();
+  renderPhotoBox();
+  await _pePurge();
+}
+
+// ── 묻는 창 ──
+let _peAskDone=null;
+function _peAsk(msg,btns){
+  $('peAskMsg').textContent=msg;
+  $('peAskBtns').innerHTML=btns.map(([t,v,sub])=>`<button type="button" class="bx-opt" onclick="_peAnswer('${v}')"><span><b>${t}</b><small>${sub}</small></span></button>`).join('');
+  $('mPeAsk').classList.add('open');
+  return new Promise(ok=>{_peAskDone=ok;});
+}
+function _peAnswer(v){$('mPeAsk').classList.remove('open');const f=_peAskDone;_peAskDone=null;f?.(v);}
+
+// ── 설정 ──
+function openPeSet(){_peSetRender();$('mPeSet').classList.add('open');}
+async function _peSetRender(){
+  $('peSetPc').style.display=_pePcOk()?'':'none';$('peSetNo').style.display=_pePcOk()?'none':'';
+  const d=_pePcOk()?await _peDirGet():null;
+  $('peSetDir').textContent=d?d.name:'아직 고르지 않았어요';$('peSetDirBtn').textContent=d?'바꾸기':'고르기';
+  $('peSetDay').innerHTML=['끔','저장한 날','찍은 날'].map((t,i)=>`<button type="button" aria-pressed="${i===_peSet.day}" onclick="_peSet.day=${i};_peKeepSet();_peSetRender()">${t}</button>`).join('');
+  $('peSetSmall').checked=_peSet.small;$('peSetBig').checked=_peSet.big;
+  $('peSetPath').textContent=[d?d.name:'고른 폴더',_peSet.day?_peDay(new Date()):'','논현동73-14 1층전체'].filter(Boolean).join(' › ')+' › 01_, 02_ 순서로 사진들';
+}
+
+// ── 다시 열기: 브로키드로 PC에 저장한 매물을 원본과 편집 기록 그대로 사진함에 다시 담는다 ──
+let _peOld=[];
+async function openPeAgain(){
+  if(!_pePcOk()){toast('PC의 크롬이나 엣지에서만 쓸 수 있어요');return;}
+  const root=await _peDir().catch(()=>null);if(!root)return;
+  _peOld=[];$('peAgainQ').value='';$('peAgainList').innerHTML='<div class="empty">찾는 중...</div>';$('mPeAgain').classList.add('open');
+  try{
+    const look=async(dir,day)=>{for await(const[n,h]of dir.entries()){if(h.kind!=='directory'||n==='원본'||n==='큰사진')continue;const rec=await _peRecord(h);if(rec?.photos?.length)_peOld.push({dir:h,name:n,day,rec});else if(!day&&/^\d\d\.\d\d$/.test(n))await look(h,n);}};
+    await look(root,'');
+  }catch(e){console.error('[다시 열기]',e);toast(_pePcErr(e));}
+  _peOld.sort((a,b)=>(b.rec.saved_at||'').localeCompare(a.rec.saved_at||''));
+  renderPeAgain();
+}
+function renderPeAgain(){
+  const q=$('peAgainQ').value.replace(/\s/g,'');
+  $('peAgainList').innerHTML=_peOld.map((o,i)=>[o,i]).filter(([o])=>o.name.replace(/\s/g,'').includes(q)).slice(0,100).map(([o,i])=>`<button type="button" class="bx-opt" onclick="peAgain(${i})"><span><b>${escHtml(o.name)}</b><small>${o.day?o.day+' · ':''}${o.rec.photos.length}장 · ${fmtKorean((o.rec.saved_at||'').slice(0,10)||todayStr())} 저장</small></span></button>`).join('')||'<div class="empty">브로키드로 저장한 매물이 없어요</div>';
+}
+async function peAgain(i){
+  const o=_peOld[i];if(!o||_pb.sending)return;
+  const gid=crypto.randomUUID(),at=Date.now(),list=[];
+  try{
+    const orig=await o.dir.getDirectoryHandle('원본');
+    for(const[n,r]of o.rec.photos.entries()){
+      const h=await orig.getFileHandle(r.file).catch(()=>null);if(!h)continue;
+      const f=await h.getFile();
+      list.push({id:crypto.randomUUID(),file:new Blob([await f.arrayBuffer()],{type:'image/jpeg'}),name:r.file,modified:f.lastModified,seq:at+n/1000,taken:+new Date(r.taken_at),group:gid,order:n,edits:r.edits,gname:o.name,raw:true});
+    }
+  }catch(e){console.error('[다시 열기]',e);}
+  if(!list.length){toast('원본 사진을 찾지 못했어요');return;}
+  $('mPeAgain').classList.remove('open');_peSay(`'${o.name}' 사진을 다시 담는 중이에요`);
+  _pb.queue.push(...list);await _pbKeep(list);await sendPhotoBox();
+  if(_pb.photos.some(p=>p.group_id===gid)){if(_pe.open)_peOpenGroup(gid);_peSay('다시 열었어요. 고친 뒤 같은 이름으로 저장하고 "새로 바꾸기"를 고르세요');}
+  else toast('사진을 다시 담지 못했어요. '+(_pb.err||''));
+}
+function _peReset(){
+  Object.values(_pe.thumbs).forEach(t=>{if(t.url)URL.revokeObjectURL(t.url);});
+  clearTimeout(_peTimer);_peAnswer('');
+  Object.assign(_pe,{open:false,gid:null,id:null,sel:new Set(),hist:[],base:null,baseId:null,frame:null,draw:null,clip:[],thumbs:{},saving:false});
+  $('photoEdit').hidden=true;_peBusy(false);['mPeTo','mPeSet','mPeAgain'].forEach(id=>$(id).classList.remove('open'));
+}
+_peWire();
 
 function formatKoreanPrice(manwon){
   const n=Number(manwon);

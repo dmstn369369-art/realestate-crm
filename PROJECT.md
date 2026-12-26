@@ -370,6 +370,14 @@ const canUseCloud = (
 - 사진함에서 비우는 것은 매물에 저장된 것을 확인한 사진만(`_pbRemove`). 파일을 먼저 지우고 목록에서 뺀다
 - 사진함은 최대 300MB(`PB_LIMIT`), 매물은 15장. 주간 사진 백업에는 들어가지 않는다
 
+**편집창과 내 PC 저장** (`#photoEdit`, `_pe`, `_pix*`)
+- 배치와 밝기·모자이크·크리스탈·수평 계산은 기존 PC 프로그램(매물사진정리)과 같다. 숫자(`_pixY`, `_pixPower`, `_pixCell`)를 바꾸면 예전 사진과 느낌이 달라진다
+- **원본은 바꾸지 않는다.** 편집은 `photo_box.edits`에 기록(`br`, `ang`, `ops`)만 남기고, 저장할 때 `_pbFinal`이 새 사진을 만든다. 매물에 넣는 모든 길은 `_pbFinal`을 거쳐야 가리기가 빠지지 않는다
+- 바꾼 내용은 `_peSync`가 1초쯤 뒤 서버에 남긴다. 편집창에서 지운 사진은 감춰 두었다가 닫거나 저장할 때 `_pePurge`가 지운다(그 전에는 "한 단계"로 되살림)
+- 내 PC 저장은 크롬·엣지의 PC에서만 된다(`_pePcOk`). 폴더는 그 PC의 IndexedDB `brokid_photo_dir`에, 설정은 localStorage `brokid_photo_edit`에 둔다
+- PC 폴더 모양: 고른 폴더 / 날짜(12.26) / 이름 / `01_날짜_시각.jpg`, 그 안에 `원본`(가리기 전 사진과 `brokid.json` 편집 기록), 두 크기를 다 고르면 `큰사진`. "다시 열기"는 `brokid.json`이 있는 폴더만 연다
+- **순서는 PC 저장(크기 확인) → 매물 저장 → 사진함에서 비우기.** 하나라도 실패하면 그 사진은 사진함에 남긴다. "새로 바꾸기"는 전에 브로키드가 저장한 파일만 지운다
+
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`
 - 인증: JavaScript 키 (`KAKAO_JS_KEY` 상수) — 값은 소스에만 보관, 문서에 기재 금지
