@@ -4424,6 +4424,12 @@ function onCellClick(ev,ds){
   // 1) 날짜 선택 + 캘린더 다시 그리기
   selDate=ds;
   drawCal();
+  // 폰: 창이 아래 일정 칸을 덮으므로 띄우지 않는다. 그날 일정과 '+ 추가'가 달력 바로 아래에 나온다
+  if(matchMedia('(max-width:768px)').matches){
+    $('quickPop').classList.remove('open');
+    $('dayTitle').closest('.panel-head').scrollIntoView({block:'nearest',behavior:'smooth'});
+    return;
+  }
   // 2) 캡처해둔 위치 정보로 팝업 띄우기
   showQuickPopAt(cellInfo,ds);
 }
