@@ -354,6 +354,7 @@ const canUseCloud = (
 - 새 일정의 시간은 빈칸이 기본이고 비우면 "종일"이다. 시간 없는 고객인입은 오늘 것도 지난 일로 본다 (`isPastEvent`)
 - 같은 전화번호 알림은 `showPhoneDup()` 하나를 직접 추가·고객인입·카톡으로 추가가 함께 쓴다. 알리기만 하고 저장은 막지 않는다
 - 매물 저장(`saveProperty`)은 사진까지 올린 뒤 끝난다. 그동안 `_propSaving`으로 다시 저장·닫기·삭제를 막는다
+- 새 사진을 일부 올리지 못하면(`uploadAllPhotos`가 실패한 수를 돌려줌) 알리고 창을 열어 둔다. 다시 저장하면 못 올린 사진만 올린다
 
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`

@@ -1109,8 +1109,8 @@ button.btn-gold,.sv-btn-call,.ld-btn-primary{background:linear-gradient(180deg,#
 button.btn-red{box-shadow:0 2px 0 #efc4c4,0 5px 10px -6px rgba(179,38,30,.25)}
 button.btn:active,.pick-btn:active,.prop-action-btn:active,.cal-nav-btn:active,.today-btn:active,.ev-type-btn:active,.sv-btn-call:active,.sv-btn-copy:active,.ld-btn-primary:active{transform:translateY(2px);box-shadow:0 0 0 var(--edge),0 1px 2px rgba(40,60,110,.2);transition-duration:.06s}
 button.btn:disabled{transform:none}
-#propSaveBtn:disabled{opacity:.65;cursor:default}
-@media(max-width:768px){#mProperty .modal-foot .btn{min-width:44px;padding:0 9px;white-space:nowrap}}
+:is(#propSaveBtn,#contactSaveBtn):disabled{opacity:.65;cursor:default}
+@media(max-width:768px){:is(#mProperty,#mContact) .modal-foot .btn{min-width:44px;padding:0 9px;white-space:nowrap}}
 /* 고른 탭·단계·메뉴 */
 .tab,.cl-chip,.ni{transition:transform .22s var(--spring),box-shadow .15s,background .15s,color .15s}
 .tab:active,.cl-chip:active,.ni:active{transform:scale(.96);transition-duration:.06s}
@@ -2925,7 +2925,7 @@ button.btn:disabled{transform:none}
       </div>
       <div class="modal-foot-right">
         <button type="button" class="btn" onclick="askClose('mContact')">취소</button>
-        <button type="button" class="btn btn-gold" onclick="saveContact()">저장</button>
+        <button type="button" class="btn btn-gold" id="contactSaveBtn" onclick="saveContact()">저장</button>
       </div>
     </div>
   </div>
@@ -5302,7 +5302,7 @@ const _photoState=()=>propPhotos.map(p=>p.id||p.url).join();
 const FORMS={
   mEvent:{close:()=>closeEventModal(),saving:()=>_evSaving,extra:()=>String(leaseValue('ev'))},
   mClient:{close:()=>closeClientModal(),saving:()=>_clientSaving},
-  mContact:{close:()=>closeContactModal()},
+  mContact:{close:()=>closeContactModal(),saving:()=>_contactSaving},
   mContract:{close:()=>{_restoreContract();closeContractModal();},saving:()=>_contractSaving,extra:()=>String(leaseValue('ct'))},
   mProperty:{close:()=>closePropertyModal(),saving:()=>_propSaving}
 };
@@ -6089,7 +6089,15 @@ function closeContactModal(){
   if($('ct-category-custom')) $('ct-category-custom').style.display = 'none';
 }
 
+let _contactSaving=false;
 async function saveContact(){
+  if(_contactSaving)return;  // 저장 버튼을 연달아 눌러도 한 번만 저장
+  const btn=$('contactSaveBtn');
+  _contactSaving=true;btn.disabled=true;btn.textContent='저장 중...';
+  try{await _saveContact();}
+  finally{_contactSaving=false;btn.disabled=false;btn.textContent='저장';}
+}
+async function _saveContact(){
   const name = $('ct-name').value.trim();
   if(!name){ alert('이름을 입력해주세요.'); return; }
   const category = _getCategoryValue();
@@ -6135,7 +6143,7 @@ async function saveContact(){
 }
 
 async function deleteContactFromModal(){
-  if(!editContactId) return;
+  if(!editContactId || _contactSaving) return;
   const c = contacts.find(x => idEq(x.id, editContactId));
   if(!c) return;
   if(!confirm(`"${c.name}" 을(를) 삭제하시겠습니까?`)) return;
@@ -10603,11 +10611,12 @@ function galThumb(idx){
   _galIdx=idx;renderGallery();
 }
 
+// 올리지 못한 새 사진 수를 돌려준다. 그 사진은 isNew로 남아 다시 저장하면 그것만 올라간다
 async function uploadAllPhotos(propertyId){
-  if(!propertyId)return;
+  if(!propertyId)return 0;
   const canUseCloud=typeof supabaseClient!=='undefined'&&supabaseClient!==null&&
     typeof currentUser!=='undefined'&&currentUser!==null;
-  if(!canUseCloud)return;
+  if(!canUseCloud)return 0;
   // 1. 삭제 처리
   for(const {id,path} of _deletedPhotoIds){
     try{
@@ -10636,20 +10645,21 @@ async function uploadAllPhotos(propertyId){
         .upload(path,p.file,{contentType:p.file.type||'image/jpeg',upsert:false});
       if(upErr){console.error('[photo upload]',{code:upErr.code,message:upErr.message});continue;}
       const{data:{publicUrl}}=supabaseClient.storage.from('property-photos').getPublicUrl(path);
-      const{error:dbErr}=await supabaseClient.from('property_photos').insert({
+      const{data:saved,error:dbErr}=await supabaseClient.from('property_photos').insert({
         property_id:propertyId,user_id:currentUser.id,
         photo_url:publicUrl,storage_path:path,
         file_size:p.file.size,display_order:p.order
-      });
-      if(dbErr){console.error('[photo db]',{code:dbErr.code,message:dbErr.message});}
-      else{p.url=publicUrl;p.path=path;p.isNew=false;}
+      }).select('id').single();
+      if(dbErr){console.error('[photo db]',{code:dbErr.code,message:dbErr.message});await supabaseClient.storage.from('property-photos').remove([path]);}
+      else{p.id=saved.id;p.url=publicUrl;p.path=path;p.isNew=false;}
     }catch(e){console.error('[photo upload 예외]',e);}
   }
   if(pb)pb.style.width='100%';
   setTimeout(()=>{if(pw)pw.style.display='none';if(pb)pb.style.width='0';},600);
   // 4. 항상 썸네일 갱신 (삭제/재정렬 후에도 반영)
-  _propThumbs[String(propertyId)]=propPhotos[0]?.url||'';
+  _propThumbs[String(propertyId)]=propPhotos.find(p=>!p.isNew)?.url||'';
   loadStorageUsage();
+  return newPhotos.filter(p=>p.isNew).length;
 }
 
 async function deletePropertyPhotos(propertyId){
@@ -11007,6 +11017,7 @@ async function _saveProperty(){
     typeof currentUser!=='undefined'&&currentUser!==null&&
     typeof currentOrganization!=='undefined'&&currentOrganization!==null
   );
+  let photoFails=0;
   try{
     if(canUseCloud){
       if(editPropertyId){
@@ -11014,9 +11025,9 @@ async function _saveProperty(){
         if(error){console.error('[saveProperty] 수정 에러:',{code:error.code,message:error.message,details:error.details,hint:error.hint});throw error;}
         const i=properties.findIndex(x=>idEq(x.id,editPropertyId));
         if(i!==-1) properties[i]={...properties[i],...row};
-        await uploadAllPhotos(editPropertyId);
+        photoFails=await uploadAllPhotos(editPropertyId);
         _savePropCoords(editPropertyId,_propAddrLat,_propAddrLng);
-        toast('매물 수정 완료');
+        if(!photoFails)toast('매물 수정 완료');
       }else{
         const{data,error}=await supabaseClient.from('properties').insert({
           ...row,user_id:currentUser.id,organization_id:currentOrganization.id
@@ -11024,9 +11035,9 @@ async function _saveProperty(){
         if(error){console.error('[saveProperty] 추가 에러:',{code:error.code,message:error.message,details:error.details,hint:error.hint});throw error;}
         properties.unshift({...row,id:data.id,created_at:data.created_at,_supabase:true});
         editPropertyId=data.id;  // 이 뒤에서 실패해 다시 저장해도 새로 등록되지 않게
-        await uploadAllPhotos(data.id);
+        photoFails=await uploadAllPhotos(data.id);
         _savePropCoords(data.id,_propAddrLat,_propAddrLng);
-        toast('매물 등록 완료');
+        if(!photoFails)toast('매물 등록 완료');
       }
     }else{
       if(editPropertyId){
@@ -11042,6 +11053,15 @@ async function _saveProperty(){
       }
     }
   }catch(err){toast('저장 실패: '+err.message);return;}
+  if(photoFails){
+    // 매물은 저장됐으므로 수정 창으로 바꿔 두고, 못 올린 사진만 다시 저장할 수 있게 한다
+    $('propModalTitle').textContent='매물 수정';
+    ['propDelBtn','propPdfBtn','propShareBtn'].forEach(id=>{$(id).style.display='inline-flex';});
+    _markForm('mProperty');_photoSnap='';
+    persist();renderProperties();
+    alert(`매물은 저장했지만 사진 ${photoFails}장을 올리지 못했습니다.\n창을 그대로 두었으니 저장을 다시 누르면 못 올린 사진만 올라갑니다.`);
+    return;
+  }
   persist();closePropertyModal();renderProperties();
 }
 
