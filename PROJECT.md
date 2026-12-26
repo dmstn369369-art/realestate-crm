@@ -377,6 +377,9 @@ const canUseCloud = (
 - 내 PC 저장은 크롬·엣지의 PC에서만 된다(`_pePcOk`). 폴더는 그 PC의 IndexedDB `brokid_photo_dir`에, 설정은 localStorage `brokid_photo_edit`에 둔다
 - PC 폴더 모양: 고른 폴더 / 날짜(12.26) / 이름 / `01_날짜_시각.jpg`, 그 안에 `원본`(가리기 전 사진과 `brokid.json` 편집 기록), 두 크기를 다 고르면 `큰사진`. "다시 열기"는 `brokid.json`이 있는 폴더만 연다
 - **순서는 PC 저장(크기 확인) → 매물 저장 → 사진함에서 비우기.** 하나라도 실패하면 그 사진은 사진함에 남긴다. "새로 바꾸기"는 전에 브로키드가 저장한 파일만 지운다
+- 매물에 넣을 때 같은 파일이 이미 있으면 **지금 편집한 모습으로 덮어쓴다**. 건너뛰면 끊긴 전송이 남긴 가리기 전 사진이 공개될 수 있다
+- 사진함 목록과 크게 보기는 편집한 모습을 보여준다(`_pbLook`). 비공개 주소는 50분이 지나면 새로 받는다(`_pbSign`)
+- 여러 장 고르기: 폰은 꾹 누른 채(0.35초), PC는 바로 끌기(`_pbDrag*`). 한 묶음 안에서만 고른다
 
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`

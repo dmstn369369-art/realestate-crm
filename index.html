@@ -1472,6 +1472,7 @@ body.box-on #navBox{display:flex}
 #boxTop,#boxGroups{display:grid;gap:14px}
 #boxTop:not(:empty){margin-bottom:14px}
 .bx{padding-bottom:18px}
+.only-touch{display:none}@media(hover:none) and (pointer:coarse){.only-touch{display:inline}.only-mouse{display:none}}
 .bx-send{padding-bottom:16px}
 .bx-send p{margin:0;font-size:14.5px;line-height:1.55;color:var(--text2)}
 .bx-send .btn{margin-top:12px}
@@ -1480,6 +1481,7 @@ body.box-on #navBox{display:flex}
 .bx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
 .bx-ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#dfe5ef}
 .bx-pick{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:pointer}
+.bx-pick{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.picking{cursor:cell}
 .bx-pick img{width:100%;height:100%;object-fit:cover;display:block}
 .bx-pick img:not([src]){visibility:hidden}
 .bx-pick i{position:absolute;top:7px;left:7px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(30,36,51,.35);color:transparent;font:700 13px/20px var(--font);box-sizing:border-box;text-align:center}
@@ -1498,6 +1500,7 @@ body.box-on #navBox{display:flex}
 .bx-opt :is(img,i){flex:none;width:64px;height:48px;border-radius:8px;object-fit:cover;background:var(--bg3);font:20px/48px var(--font);text-align:center}
 .bx-opt span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;overflow-wrap:anywhere}
 .bx-opt b{font-size:15.5px}
+.bx-opt em{font:700 13px var(--font);color:var(--gold2)}
 .bx-opt small{font-size:13.5px;color:var(--text3)}
 .bx-opt .ok{color:var(--green);font-weight:600}.bx-opt .no{color:var(--red);font-weight:600}
 #mBoxView .modal-box{width:min(1100px,calc(100vw - 32px))}
@@ -1565,6 +1568,10 @@ body.box-on #navBox{display:flex}
 #peSave{min-width:104px;min-height:46px;justify-content:center;font-size:16px!important}
 .pe-box{display:grid;gap:14px}
 .pe-dir{display:flex;align-items:center;gap:8px}.pe-dir span{flex:1;min-width:0;padding:10px 14px;border-radius:10px;background:var(--bg3);overflow-wrap:anywhere}
+#peBusy{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.72)}
+#peBusy[hidden]{display:none}
+#peBusy>div{width:min(360px,calc(100% - 40px));padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--bg2);box-shadow:0 12px 40px rgba(30,36,51,.2);text-align:center}
+#peBusy b{font-size:18px}#peBusy .bx-bar{margin:16px 0 12px}#peBusy span{font-size:14.5px;color:var(--text3)}
 .pe-path{padding:12px 14px;border-radius:10px;background:var(--gold-dim);font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
 .pe-list{display:grid;gap:8px;max-height:46vh;overflow-y:auto;padding:2px}
 .bx-opt.on{border-color:var(--gold);background:var(--gold-dim)}
@@ -1912,7 +1919,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 
     <!-- 사진함 -->
     <div class="page" id="p-photobox">
-      <div class="bx-bar1"><span>폰에서 보낸 사진이 저장하기 전까지 여기 있어요. 나만 볼 수 있어요.</span>
+      <div class="bx-bar1"><span>폰에서 보낸 사진이 저장하기 전까지 여기 있어요. 여러 장은 <span class="only-touch">사진을 꾹 누른 채</span><span class="only-mouse">누른 채</span> 쓸면 한꺼번에 골라져요. 나만 볼 수 있어요.</span>
         <button type="button" class="btn" onclick="$('boxInput').click()">+ 사진 넣기</button>
         <input type="file" id="boxInput" accept="image/*" multiple style="display:none" onchange="addToPhotoBox(this.files)"></div>
       <div id="boxTop" role="status"></div>
@@ -3171,6 +3178,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 <!-- CONTACT MODAL (주소록) -->
 <!-- 사진함 편집창 -->
 <div id="photoEdit" role="dialog" aria-label="매물 사진 편집" tabindex="-1" hidden>
+  <div id="peBusy" role="status" hidden><div><b id="peBusyText"></b><div class="bx-bar"><i id="peBusyBar"></i></div><span>끝날 때까지 이 창을 닫지 마세요.</span></div></div>
   <div class="pe-top"><h2>매물사진</h2>
     <button type="button" onclick="openPeAgain()">다시 열기</button>
     <button type="button" onclick="openPeSet()">설정</button>
@@ -11470,19 +11478,25 @@ async function loadPhotoBox(){
   const ids=new Set(_pb.photos.map(p=>p.id));
   _pb.sel.forEach(id=>{if(!ids.has(id))_pb.sel.delete(id);});
   const first=!_pb.loaded;_pb.loaded=true;
-  if(first||before!==JSON.stringify(_pb.photos.map(p=>p.srv+p.id))||document.querySelector('#boxGroups img:not([src])'))renderPhotoBox();
+  if(first||before!==JSON.stringify(_pb.photos.map(p=>p.srv+p.id))||document.querySelector('#boxGroups img:not([src])')||Date.now()-(_pb.signedAt||0)>50*60*1000)renderPhotoBox();
 }
 // 비공개 보관함이라 1시간만 열리는 주소를 받아서 보여준다
 async function _pbSign(){
+  if(Date.now()-(_pb.signedAt||0)>50*60*1000){  // 곧 만료될 주소는 버리고 새로 받는다
+    for(const id in _pb.urls)if(!_pb.urls[id].startsWith('blob:'))delete _pb.urls[id];
+  }
   const need=_pb.photos.filter(p=>!_pb.urls[p.id]);
+  if(!need.length)_pb.signedAt=Date.now();
   if(!need.length||_pb.signing)return;
   _pb.signing=true;const seq=_pb.seq;
   const{data,error}=await _pbFiles().createSignedUrls(need.map(p=>p.storage_path),3600).catch(e=>({error:e}));
   _pb.signing=false;
   if(seq!==_pb.seq)return;
   if(error){console.error('[사진함 주소]',error.message);return;}
+  _pb.signedAt=Date.now();
   data.forEach((d,i)=>{if(d.signedUrl)_pb.urls[need[i].id]=d.signedUrl;});
-  document.querySelectorAll('#boxGroups img[data-id]:not([src])').forEach(el=>{if(_pb.urls[el.dataset.id])el.src=_pb.urls[el.dataset.id];});
+  const fresh=new Set(need.map(p=>p.id));
+  document.querySelectorAll('#boxGroups img[data-id]').forEach(el=>{const id=el.dataset.id;if(fresh.has(id)&&_pb.urls[id]&&!_pbLook(id))el.src=_pb.urls[id];});
 }
 const _pbAgain=()=>_pb.recheck&&_cloudOn()?checkPhotoBox().catch(()=>{}):loadPhotoBox();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)_pbAgain();});
@@ -11498,6 +11512,9 @@ function _pbGroups(){
     return{id,ps,at,name,label:`${at.getMonth()+1}월 ${at.getDate()}일 ${two(at.getHours())}:${two(at.getMinutes())}`};
   }).sort((a,b)=>a.at-b.at);
 }
+// 편집한 사진은 목록에서도 편집한 모습으로 보인다 (작은 사진은 _peThumbs가 만든다)
+const _pbLook=id=>{const p=_pb.photos.find(x=>x.id===id),t=_pe.thumbs[id];return p&&_peEdited(p)?(t?.key===JSON.stringify(p.edits)?t.url:' '):'';};
+const _pbSrc=id=>{const u=_pbLook(id)||_pb.urls[id]||'';return u.trim()?` src="${escHtml(u)}"`:'';};
 function renderPhotoBox(){
   if(!$('boxGroups'))return;
   const gs=_pbGroups();
@@ -11505,12 +11522,13 @@ function renderPhotoBox(){
   if(_pe.open&&!_pe.draw)renderPhotoEdit();
   if(curPage!=='photobox')return;
   renderPhotoBoxTop();
+  if(_pbDrag?.live)return;  // 쓸어서 고르는 중. 끝나면 다시 그린다
   $('boxGroups').innerHTML=gs.map(g=>{
     const sel=g.ps.filter(p=>_pb.sel.has(p.id)).length,part=sel&&sel<g.ps.length;
     return `<section class="al-box bx" aria-label="${g.label}">
       <h2>${g.label}${g.name?' '+escHtml(g.name):''}<span>${g.ps.length}장${sel?` 중 ${sel}장 고름`:''}</span></h2>
       <div class="bx-grid">${g.ps.map((p,i)=>`<div class="bx-ph${_pb.sel.has(p.id)?' on':''}">
-        <button type="button" class="bx-pick" aria-pressed="${_pb.sel.has(p.id)}" aria-label="${i+1}번 사진 고르기" onclick="togglePhotoBox('${p.id}')"><img data-id="${p.id}" alt=""${_pb.urls[p.id]?` src="${escHtml(_pb.urls[p.id])}"`:''} draggable="false"><i aria-hidden="true">✓</i></button>
+        <button type="button" class="bx-pick" aria-pressed="${_pb.sel.has(p.id)}" aria-label="${i+1}번 사진 고르기" onclick="togglePhotoBox('${p.id}')"><img data-id="${p.id}" alt=""${_pbSrc(p.id)} draggable="false"><i aria-hidden="true">✓</i></button>
         <button type="button" class="bx-zoom" aria-label="${i+1}번 사진 크게 보기" onclick="viewPhotoBox('${p.id}')"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg></button></div>`).join('')}</div>
       <div class="bx-foot"><button type="button" class="btn pe-open" onclick="openPhotoEdit('${g.id}')">편집창 열기</button><button type="button" class="btn" onclick="openBoxPut('${g.id}')">${sel?`고른 ${sel}장 `:''}매물에 넣기</button>
         ${part?`<button type="button" class="btn" onclick="splitPhotoBox('${g.id}')">따로 묶기</button>`:''}
@@ -11520,7 +11538,7 @@ function renderPhotoBox(){
   const none=!gs.length&&!_pb.sending;
   $('boxEmpty').hidden=!none;
   if(none)$('boxEmpty').textContent=_pb.loadErr?'사진함을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해주세요.':_pb.loaded?'사진함이 비어 있어요. 폰 갤러리에서 사진을 골라 공유를 누르고 브로키드를 고르면 여기에 보여요.':'불러오는 중...';
-  _pbSign();
+  _pbSign();_peThumbs();
 }
 // 위쪽: 보내는 상태와 설치 안내
 function renderPhotoBoxTop(){
@@ -11534,6 +11552,55 @@ function renderPhotoBoxTop(){
   if(phone&&!app&&!_pb.sending&&!_pb.sent)h+=`<div class="al-box bx-send"><h2>갤러리에서 바로 보내려면</h2>${_pbInstall?'<p>폰에 브로키드를 설치하면 갤러리의 공유 목록에 브로키드가 나와요.</p><button type="button" class="btn" onclick="installBrokid()">폰에 설치하기</button>':'<p>크롬 오른쪽 위 ⋮ 를 누르고 "홈 화면에 추가"에서 "설치"를 고르세요. 그러면 갤러리의 공유 목록에 브로키드가 나와요.</p>'}</div>`;
   el.innerHTML=h;
 }
+// 쓸어서 여러 장 고르기: 폰은 사진을 꾹 누른 뒤, PC는 바로 끈다. 처음 사진부터 지금 사진까지 고른다(고른 사진에서 시작하면 뺀다)
+let _pbDrag=null;
+function _pbDragTo(x,y){
+  const d=_pbDrag,at=document.elementFromPoint(x,y)?.closest('.bx-ph')?.querySelector('img').dataset.id,to=d.ids.indexOf(at);
+  if(to<0||to===d.to)return;
+  d.to=to;const a=Math.min(d.from,to),b=Math.max(d.from,to);
+  _pb.sel=new Set(d.ids.filter((id,i)=>i>=a&&i<=b?d.on:d.was.has(id)));
+  _pbMarks();
+}
+// 다시 그리지 않고 표시만 바꾼다 (다시 그리면 손가락이 닿은 사진이 사라져 끌기가 끊긴다)
+function _pbMarks(){
+  document.querySelectorAll('#boxGroups .bx-pick').forEach(b=>{const on=_pb.sel.has(b.querySelector('img').dataset.id);b.parentNode.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+}
+function _pbDragOn(d){
+  d.live=true;const g=_pbGroups().find(g=>g.ps.some(p=>p.id===d.id));if(!g){_pbDrag=null;return;}
+  d.ids=g.ps.map(p=>p.id);d.from=d.ids.indexOf(d.id);d.to=-1;d.was=new Set(d.ids.filter(id=>_pb.sel.has(id)));d.on=!d.was.has(d.id);
+  $('boxGroups').classList.add('picking');navigator.vibrate?.(15);_pbDragTo(d.x,d.y);
+}
+function _pbDragEnd(){
+  const d=_pbDrag;if(!d)return;clearTimeout(d.wait);cancelAnimationFrame(d.raf);_pbDrag=null;
+  if(d.live){_pbDragged=Date.now();$('boxGroups').classList.remove('picking');renderPhotoBox();}
+}
+let _pbDragged=0;
+function _pbDragWire(){
+  const box=$('boxGroups');
+  box.addEventListener('pointerdown',e=>{
+    const b=e.target.closest('.bx-pick');if(!b||e.button||!e.isPrimary)return;
+    const d=_pbDrag={id:b.querySelector('img').dataset.id,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,touch:e.pointerType!=='mouse'};
+    if(d.touch)d.wait=setTimeout(()=>{if(_pbDrag===d)_pbDragOn(d);},350);
+  });
+  window.addEventListener('pointermove',e=>{
+    const d=_pbDrag;if(!d||!e.isPrimary)return;
+    const far=Math.hypot(e.clientX-d.x0,e.clientY-d.y0);
+    if(!d.live){
+      if(far<8)return;
+      if(d.touch){clearTimeout(d.wait);_pbDrag=null;return;}  // 꾹 누르기 전에 움직이면 화면을 넘기는 것
+      _pbDragOn(d);if(!_pbDrag)return;
+    }
+    d.x=e.clientX;d.y=e.clientY;_pbDragTo(d.x,d.y);
+    // 화면 위아래 끝에 가면 저절로 넘어간다
+    if(!d.raf){const step=()=>{if(_pbDrag!==d)return;const v=d.y<90?-9:d.y>innerHeight-90?9:0;if(v){_pbScroller().scrollBy(0,v);_pbDragTo(d.x,d.y);}d.raf=requestAnimationFrame(step);};d.raf=requestAnimationFrame(step);}
+  });
+  window.addEventListener('pointerup',_pbDragEnd);window.addEventListener('pointercancel',_pbDragEnd);
+  box.addEventListener('touchmove',e=>{if(_pbDrag?.live)e.preventDefault();},{passive:false});  // 고르는 동안 화면이 같이 움직이지 않게
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('.bx-pick')&&(_pbDrag?.touch||Date.now()-_pbDragged<600))e.preventDefault();});
+  box.addEventListener('click',e=>{if(Date.now()-_pbDragged<350){e.preventDefault();e.stopPropagation();}},true);
+}
+const _pbScroller=()=>{for(let e=$('boxGroups');e;e=e.parentElement)if(e.scrollHeight>e.clientHeight+1&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e;return document.scrollingElement;};
+_pbDragWire();
 function togglePhotoBox(id){
   const g=_pb.photos.find(p=>p.id===id)?.group_id;
   _pb.sel.forEach(x=>{if(_pb.photos.find(p=>p.id===x)?.group_id!==g)_pb.sel.delete(x);});  // 한 번에 한 묶음에서만 고른다
@@ -11552,7 +11619,13 @@ function viewPhotoBox(id){
   const ps=_pbGroups().find(g=>g.ps.some(p=>p.id===id))?.ps||[],i=ps.findIndex(p=>p.id===id);
   if(i<0)return;
   $('boxViewTitle').textContent=`${i+1} / ${ps.length}`;
-  $('boxViewImg').src=_pb.urls[id]||'';
+  const p=ps[i],img=$('boxViewImg');
+  if(_pb.viewUrl){URL.revokeObjectURL(_pb.viewUrl);_pb.viewUrl='';}
+  if(!_peEdited(p))img.src=_pb.urls[id]||'';
+  else{
+    img.removeAttribute('src');
+    _pbFinal(p).then(b=>{if(_pb.view===id&&$('mBoxView').classList.contains('open')&&!_pb.viewUrl)img.src=_pb.viewUrl=URL.createObjectURL(b);}).catch(e=>{console.error('[크게 보기]',e);toast('사진을 불러오지 못했어요. '+errText(e));});
+  }
   $('boxViewPrev').disabled=i===0;$('boxViewNext').disabled=i===ps.length-1;
   $('mBoxView').classList.add('open');
 }
@@ -11560,7 +11633,7 @@ function stepPhotoBox(d){
   const ps=_pbGroups().find(g=>g.ps.some(p=>p.id===_pb.view))?.ps||[],p=ps[ps.findIndex(x=>x.id===_pb.view)+d];
   if(p)viewPhotoBox(p.id);
 }
-function closeBoxView(){$('mBoxView').classList.remove('open');}
+function closeBoxView(){$('mBoxView').classList.remove('open');if(_pb.viewUrl){URL.revokeObjectURL(_pb.viewUrl);_pb.viewUrl='';}}
 
 // ── 나누기·합치기·지우기 ──
 async function _pbMove(ps,gid,start,name){
@@ -11626,7 +11699,7 @@ async function openBoxPut(gid,opt={}){
   if(_pb.busy)return;
   await commitUndo();
   const ps=opt.all?_pbGroups().find(g=>g.id===gid)?.ps||[]:_pbTarget(gid);if(!ps.length)return;
-  _pb.pick={gid,ps,counts:null,...opt};
+  _pb.pick={gid,ps,counts:null,name:_pbGroups().find(g=>g.id===gid)?.name||'',...opt};
   $('boxPickTitle').textContent=`사진 ${ps.length}장을 어느 매물에 넣을까요?`;
   $('boxPickSearch').value='';$('boxPickSearch').style.display='';$('boxPickNew').style.display='';$('boxPickNew').disabled=false;
   $('boxPickWhy').textContent='';
@@ -11645,35 +11718,47 @@ function renderBoxPick(){
   const q=$('boxPickSearch').value.replace(/\s/g,'').toLowerCase();
   // 사진은 본인이 등록한 매물에만 넣을 수 있다 (서버 규칙과 같음)
   const list=properties.filter(p=>p.user_id===currentUser?.id&&((p.title||'')+(p.address||'')).replace(/\s/g,'').toLowerCase().includes(q))
-    .sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
-  $('boxPickList').innerHTML=list.map(p=>{
+    .map(p=>({p,like:_pbAlike(pick.name,p)})).sort((a,b)=>b.like-a.like||(b.p.created_at||'').localeCompare(a.p.created_at||''));
+  $('boxPickList').innerHTML=list.map(({p,like})=>{
     const n=pick.counts[p.id]||0,room=PB_MAX-n,ok=pick.ps.length<=room,t=_propThumbs[String(p.id)];
-    return `<button type="button" class="bx-opt" data-id="${escHtml(String(p.id))}" onclick="putPhotoBox(this.dataset.id)">${t?`<img alt="" src="${escHtml(t)}">`:'<i aria-hidden="true">🏠</i>'}<span><b>${escHtml(p.title)}</b><small>${escHtml(p.address||'')}</small><small class="${ok?'ok':'no'}">지금 ${n}장, ${room>0?`${room}장 더 들어가요`:'가득 찼어요'}</small></span></button>`;
+    return `<button type="button" class="bx-opt" data-id="${escHtml(String(p.id))}" onclick="putPhotoBox(this.dataset.id)">${t?`<img alt="" src="${escHtml(t)}">`:'<i aria-hidden="true">🏠</i>'}<span>${like>2?'<em>이름이 비슷해요</em>':''}<b>${escHtml(p.title)}</b><small>${escHtml(p.address||'')}</small><small class="${ok?'ok':'no'}">지금 ${n}장, ${room>0?`${room}장 더 들어가요`:'가득 찼어요'}</small></span></button>`;
   }).join('')||'<div class="empty">맞는 매물이 없어요</div>';
+}
+const _pbFew=pick=>pick.all?'이 창을 닫고 필요 없는 사진을 지우거나 "나누기"로 나눠서 저장해주세요.':'사진을 골라서 넣거나 다른 매물을 골라주세요.';
+// 폴더 이름과 겹치는 정도. 지번(73-14)이 같으면 크게 친다
+function _pbAlike(name,p){
+  const t=((p.title||'')+' '+(p.address||'')).toLowerCase(),lot=/\d+-\d+/g,lots=new Set(t.match(lot)||[]);
+  let n=0;
+  for(const w of (name||'').toLowerCase().split(/\s+/)){
+    for(const l of w.match(lot)||[])if(lots.has(l))n+=10;
+    const k=w.replace(lot,'').replace(/[\d.]+$/,'');if(k.length>1&&t.includes(k))n+=k.length>2?2:1;
+  }
+  return n;
 }
 async function putPhotoBox(pid){
   const pick=_pb.pick,prop=properties.find(p=>idEq(p.id,pid));
   if(!pick?.counts||!prop||_pb.busy)return;
   const room=PB_MAX-(pick.counts[pid]||0),n=pick.ps.length;
-  if(n>room){$('boxPickWhy').textContent=room>0?`이 매물에는 ${room}장까지만 들어가요. 사진을 골라서 넣거나 다른 매물을 골라주세요.`:'이 매물은 사진 15장이 가득 찼어요. 다른 매물을 골라주세요.';return;}
+  if(n>room){$('boxPickWhy').textContent=room>0?`이 매물에는 ${room}장까지만 들어가요. ${_pbFew(pick)}`:'이 매물은 사진 15장이 가득 찼어요. 다른 매물을 골라주세요.';return;}
   _pb.busy=_pe.saving=true;$('boxPickList').inert=true;$('boxPickNew').disabled=true;
   const uidNow=currentUser.id;let done=[],err=null;
   try{
     // 지금 매물의 사진 수와 마지막 순서를 다시 확인한다 (다른 기기에서 넣었을 수 있음)
     const{data:cur,error}=await supabaseClient.from('property_photos').select('display_order,storage_path').eq('property_id',pid);
     if(error)throw error;
-    const had=new Set(cur.map(r=>r.storage_path));  // 전에 넣었지만 사진함에서 비우지 못한 사진은 다시 넣지 않는다
+    const had=new Set(cur.map(r=>r.storage_path));  // 전에 넣었지만 사진함에서 비우지 못한 사진은 줄을 또 만들지 않는다
     if(cur.length+pick.ps.filter(p=>!had.has(`${uidNow}/${pid}/${p.id}.jpg`)).length>PB_MAX)throw new Error(`이 매물에는 ${Math.max(0,PB_MAX-cur.length)}장까지만 들어가요`);
     if(pick.before){$('boxPickWhy').textContent='내 PC에 저장하는 중이에요';await pick.before().catch(e=>{throw new Error(_pePcErr(e));});}
     let order=cur.reduce((m,r)=>Math.max(m,r.display_order+1),0);
     for(const p of pick.ps){
       $('boxPickWhy').textContent=`넣는 중이에요 (${done.length+1} / ${n})`;
       const path=`${uidNow}/${pid}/${p.id}.jpg`;
+      const blob=await _pbFinal(p),bucket=supabaseClient.storage.from('property-photos');  // 밝기·수평·가리기를 넣은 사진
+      // 끊긴 전송이 남긴 가리기 전 파일이 쓰이지 않도록, 이미 있으면 지금 모습으로 덮어쓴다
+      let{error:upErr}=await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(upErr&&/exists|duplicate/i.test(upErr.message))({error:upErr}=await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:true}));
+      if(upErr)throw upErr;
       if(!had.has(path)){
-        const blob=await _pbFinal(p);  // 밝기·수평·가리기를 넣은 사진
-        const bucket=supabaseClient.storage.from('property-photos');
-        const{error:upErr}=await bucket.upload(path,blob,{contentType:'image/jpeg',upsert:false});
-        if(upErr&&!/exists|duplicate/i.test(upErr.message))throw upErr;
         const url=bucket.getPublicUrl(path).data.publicUrl;
         const{error:dbErr}=await supabaseClient.from('property_photos').insert({property_id:pid,user_id:uidNow,photo_url:url,storage_path:path,file_size:blob.size,display_order:order});
         if(dbErr){await bucket.remove([path]);throw dbErr;}
@@ -11702,7 +11787,7 @@ async function putPhotoBox(pid){
 // 새 매물 창에 사진을 담아 연다. 저장하면 uploadAllPhotos가 올라간 사진을 사진함에서 비운다
 async function newPropFromBox(){
   const pick=_pb.pick;if(!pick?.ps||_pb.busy)return;
-  if(pick.ps.length>PB_MAX){$('boxPickWhy').textContent=`매물 하나에는 15장까지만 들어가요. 사진을 골라서 넣어주세요.`;return;}
+  if(pick.ps.length>PB_MAX){$('boxPickWhy').textContent=`매물 하나에는 15장까지만 들어가요. ${_pbFew(pick)}`;return;}
   _pb.busy=_pe.saving=true;$('boxPickNew').disabled=true;$('boxPickWhy').textContent='사진을 가져오는 중이에요';
   const got=[];
   try{
@@ -11865,7 +11950,7 @@ function _peOpenGroup(gid,id){
   if(!g){_peClose();return;}
   _pe.gid=g.id;_pe.id=g.ps.some(p=>p.id===id)?id:g.ps[0].id;_pe.sel=new Set([_pe.id]);_pe.draw=null;_pe.hint=PE_HINT;
   // 처음 여는 사진에는 마지막에 쓴 밝기를 넣는다 (프로그램과 같음)
-  if(_peSet.br)g.ps.forEach(p=>{if(p.edits?.br==null)p.edits={...p.edits,br:_peSet.br};});
+  if(_peSet.br)g.ps.forEach(p=>{if(p.edits?.br==null)p.edits={...p.edits,br:_peSet.br};_peLater();});
   $('peName').value=g.name;
   renderPhotoEdit();
 }
@@ -11988,17 +12073,18 @@ async function _peThumbs(){
   const seq=_pb.seq;
   try{
     for(;;){
-      if(!_pe.open||seq!==_pb.seq)return;
-      const g=_peGroup(),list=[...(g?.ps||[]),..._pbGroups().map(x=>x.ps[0])];
+      if(seq!==_pb.seq||!_pe.open&&curPage!=='photobox')return;
+      // 편집창에서는 보이는 사진 전부, 사진함 목록에서는 편집한 사진만
+      const g=_peGroup(),list=_pe.open?[...(g?.ps||[]),..._pbGroups().map(x=>x.ps[0])]:_pbGroups().flatMap(x=>x.ps).filter(_peEdited);
       const p=list.find(q=>_pe.thumbs[q.id]?.key!==JSON.stringify(q.edits||{}));if(!p)return;
       const key=JSON.stringify(p.edits||{});let url='';
       try{
-        p.tiny=p.tiny||await _pixBase(await _pbBlob(p),260);
+        p.tiny=p.tiny||await _pixBase(await _pbBlob(p),400);
         url=URL.createObjectURL(await _pixJpg(_pixRender(p.tiny,p.edits||{}),.85));
       }catch(e){console.error('[작은 사진]',e);}
       const old=_pe.thumbs[p.id];if(old?.url)URL.revokeObjectURL(old.url);
       _pe.thumbs[p.id]={key,url};
-      if(url)document.querySelectorAll(`#photoEdit img[data-t="${p.id}"]`).forEach(el=>{el.src=url;});
+      if(url)document.querySelectorAll(`#photoEdit img[data-t="${p.id}"]${_peEdited(p)?`,#boxGroups img[data-id="${p.id}"]`:''}`).forEach(el=>{el.src=url;});
     }
   }finally{_peThumbing=false;}
 }
@@ -12044,7 +12130,11 @@ function _peDown(ev){
 function _peMove(ev){
   _pe.hover=_peAt(ev);const d=_pe.draw;
   if(d?.rect){const q=_pe.base.height/_pe.base.width;d.rect[1]=[Math.max(0,Math.min(1,_pe.hover[0])),Math.max(0,Math.min(q,_pe.hover[1]))];}
-  if(d?.op){d.op.p=d.op.p.concat(_peToBase(_pe.hover));_peDraw();}else _pePaint();
+  if(d?.op){
+    // 붓 굵기에 비해 아주 조금 움직인 점은 넣지 않는다 (모양은 같고 훨씬 가볍다)
+    const p=d.op.p,at=_peToBase(_pe.hover);
+    if(Math.hypot(at[0]-p[p.length-2],at[1]-p[p.length-1])>=Math.max(.003,d.op.r*.2)){p.push(...at);_peDraw();}else _pePaint();
+  }else _pePaint();
 }
 function _peUp(){
   const d=_pe.draw;if(!d)return;_pe.draw=null;
@@ -12187,15 +12277,15 @@ function _peWire(){
   new ResizeObserver(()=>{if(_pe.open)_pePaint();}).observe($('peStage'));
   document.addEventListener('keydown',e=>{
     if(!_pe.open||_pe.saving||document.querySelector('.modal.open'))return;
-    const t=e.target,name=t.id==='peName',range=t.type==='range',k=e.key,cmd=e.ctrlKey||e.metaKey;
+    const t=e.target,name=t.id==='peName',range=t.type==='range',k=e.key,cmd=e.ctrlKey||e.metaKey,c=/^Key/.test(e.code)?e.code.slice(3).toLowerCase():k.toLowerCase();  // 한글 상태에서도 되게 자판 위치로 본다
     if(e.isComposing)return;
     if(k==='Enter'&&name){e.preventDefault();savePhotoEdit();}
     else if(k==='PageUp'||(k==='ArrowUp'&&!range)){e.preventDefault();peGo(-1);}
     else if(k==='PageDown'||(k==='ArrowDown'&&!range)){e.preventDefault();peGo(1);}
     else if(k==='Delete'&&(!name||(t.selectionStart===t.selectionEnd&&t.selectionEnd===t.value.length))){e.preventDefault();_peDelete(_peSel());}
-    else if(cmd&&!name&&k.toLowerCase()==='z'){e.preventDefault();undoPhotoEdit();}
-    else if(cmd&&!name&&k.toLowerCase()==='c'){_pe.clip=_peSel().map(p=>p.id);_peSay(`사진 ${_pe.clip.length}장을 담았어요. 다른 매물에서 Ctrl+V 하면 붙어요`);}
-    else if(cmd&&!name&&k.toLowerCase()==='v'){const ps=_pe.clip.map(id=>_pb.photos.find(p=>p.id===id)).filter(Boolean);if(ps.length){e.preventDefault();_peCopyTo(ps,[_pe.gid]);}}
+    else if(cmd&&!name&&c==='z'){e.preventDefault();undoPhotoEdit();}
+    else if(cmd&&!name&&c==='c'){_pe.clip=_peSel().map(p=>p.id);_peSay(`사진 ${_pe.clip.length}장을 담았어요. 다른 매물에서 Ctrl+V 하면 붙어요`);}
+    else if(cmd&&!name&&c==='v'){const ps=_pe.clip.map(id=>_pb.photos.find(p=>p.id===id)).filter(Boolean);if(ps.length){e.preventDefault();_peCopyTo(ps,[_pe.gid]);}}
   });
 }
 
@@ -12251,7 +12341,7 @@ async function _pePutPc(plan,ps){
   if(plan.how==='add'&&!at)at=used.size;
   const wide=Math.max(2,String(at+ps.length).length),rec=[];
   for(const[i,p]of ps.entries()){
-    _peSay(`내 PC에 저장하는 중이에요 (${i+1} / ${ps.length})`);
+    _peStep('내 PC에 저장하는 중이에요',i+1,ps.length);
     const t=new Date(p.taken_at),stem=`${String(at+i+1).padStart(wide,'0')}_${t.getFullYear()}${_peTwo(t.getMonth()+1)}${_peTwo(t.getDate())}_${_peTwo(t.getHours())}${_peTwo(t.getMinutes())}${_peTwo(t.getSeconds())}`;
     let file=stem+'.jpg';for(let k=2;plan.how!=='swap'&&used.has(file.toLowerCase());k++)file=`${stem} (${k}).jpg`;
     used.add(file.toLowerCase());
@@ -12294,13 +12384,18 @@ async function savePhotoEdit(){
   _pb.busy=_pe.saving=true;_peBusy(true);
   try{
     await pc();
-    await _pbRemove(ps);
+    await _pbRemove(ps).catch(e=>{console.error('[사진함 비우기]',e);throw new Error('내 PC에는 저장했지만');});
     toast(`${ps.length}장을 내 PC에 저장하고 사진함에서 비웠어요${where?` (${where})`:''}`);
-  }catch(e){console.error('[PC 저장]',e);toast(_pePcErr(e));}
+  }catch(e){console.error('[PC 저장]',e);toast(e.message==='내 PC에는 저장했지만'?'내 PC에는 모두 저장했지만 사진함에서 비우지 못했어요. 저장을 다시 누르면 비우기만 다시 해요':_pePcErr(e));}
   finally{_pb.busy=_pe.saving=false;_peBusy(false);_peAfterSave();}
 }
 const _pePcErr=e=>e.name==='QuotaExceededError'?'PC에 남은 공간이 부족해요. 사진은 사진함에 그대로 있어요':['NotFoundError','NotAllowedError','NoModificationAllowedError','InvalidStateError'].includes(e.name)?'폴더에 저장하지 못했어요. 설정에서 폴더를 다시 골라주세요. 사진은 사진함에 그대로 있어요':'다 저장하지 못했어요. '+errText(e)+'. 남은 사진은 사진함에 그대로 있어요';
-function _peBusy(on){$('peSave').disabled=on;$('peSave').textContent=on?'저장 중...':'저장';$('peBody').inert=on;}
+// 몇 장째인지 크게 보여준다. 매물을 고르는 창이 위에 있으면 그 창에도 적는다
+function _peStep(t,i,n){
+  $('peBusyText').textContent=`${t} (${i} / ${n})`;$('peBusyBar').style.width=Math.round(i/n*100)+'%';
+  if($('mBoxPick').classList.contains('open'))$('boxPickWhy').textContent=$('peBusyText').textContent;
+}
+function _peBusy(on){$('peBusy').hidden=!on;if(on){$('peBusyText').textContent='저장하는 중이에요';$('peBusyBar').style.width='0';}$('peSave').disabled=on;$('peSave').textContent=on?'저장 중...':'저장';$('peBody').inert=on;}
 // 저장이 끝난 묶음은 빠졌으므로 다음 묶음을 연다. 지운 사진도 이때 실제로 지운다
 async function _peAfterSave(){
   if(!_pe.open)return;
