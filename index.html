@@ -7941,6 +7941,7 @@ let currentUser = null;
 let currentProfile = null;
 let currentOrganization = null;
 let _authInitialized = false;  // 프로필/조직 fetch 완료 여부
+let _authReady = null;         // 진행 중인 프로필/조직 fetch
 let _dataLoaded = false;       // Supabase 데이터 로드 완료 여부
 
 function initSupabase(){
@@ -8035,10 +8036,11 @@ async function handleSignedIn(user){
   currentUser = user;
   console.log('👤 로그인됨:', user.email);
 
-  // 프로필/조직 fetch는 한 번만 (중복 호출 안전)
+  // 프로필/조직 fetch는 한 번만. 새로고침하면 이 함수가 거의 동시에 두 번 불리므로,
+  // 나중 호출도 먼저 시작한 조회가 끝날 때까지 기다린다 (안 기다리면 데이터 로드가 통째로 건너뛰어짐)
   if(!_authInitialized){
     _authInitialized = true;
-    try {
+    _authReady = (async () => { try {
       // 1. 프로필 정보 가져오기 (없으면 생성)
       let { data: profile, error } = await supabaseClient
         .from('profiles')
@@ -8082,15 +8084,17 @@ async function handleSignedIn(user){
     } catch(err){
       _authInitialized = false;  // 오류 시 재시도 가능하도록 리셋
       console.error('프로필/조직 처리 실패:', err);
-    }
+    } })();
   }
+  await _authReady;
+  if(currentUser?.id !== user.id) return;  // 기다리는 동안 로그아웃됨
 
   // UI 갱신은 항상 실행 (중복 호출이어도 문제 없음)
   updateAuthUI(user);
   showSupabaseStatus('success', `${user.email} 로그인됨`);
 
-  // 데이터 로드는 한 번만
-  if(!_dataLoaded){
+  // 데이터 로드는 한 번만 (프로필·조직이 준비된 뒤에만)
+  if(!_dataLoaded && isUserLoggedIn()){
     _dataLoaded = true;
     await loadDataFromSupabase();
     checkKakaoAccess().catch(()=>{});
@@ -8298,6 +8302,12 @@ async function loadDataFromSupabase(){
   }
   
   console.log('📥 Supabase에서 데이터 로드 시작...');
+  // 아래에서 화면 목록을 서버 내용으로 바꾸므로, 이 PC에만 있던 항목은 처음 한 번 따로 남겨둔다
+  if(!ld('brokid_local_only')){
+    const only=l=>l.filter(x=>!x._supabase);
+    const keep={at:new Date().toISOString(),clients:only(clients),events:only(events),contracts:only(contracts),properties:only(properties),contacts:only(contacts)};
+    if([keep.clients,keep.events,keep.contracts,keep.properties,keep.contacts].some(l=>l.length))sv('brokid_local_only',keep);
+  }
   showSupabaseStatus('info', '데이터 불러오는 중...');
   
   try {
