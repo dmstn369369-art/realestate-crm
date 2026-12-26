@@ -1169,6 +1169,16 @@ button.btn:disabled{transform:none}
   .compact .app .contract-row{padding:9px 14px;margin-bottom:6px}
   .compact .app .month-row div{padding:7px 8px}
 
+  /* 긴 이름·큰 금액·긴 주소에도 버튼 글씨와 줄이 흐트러지지 않게 */
+  .compact :is(.app,.modal) :is(.btn,.tab,.team-tab,.admin-tab,.cl-chip,.badge,.prop-badge,.ncat,.inq-status,.stage-chip),.compact :is(.pick-btn,.ev-type-btn,.today-btn,.cal-month-btn,.topbar-title,.stat-val){white-space:nowrap}
+  .compact :is(#contactTable,#p-contacts thead) :is(td,th):is(:nth-child(1),:nth-child(3),:nth-child(5)){white-space:nowrap}
+  .compact .modal-body{overflow-wrap:break-word}
+  .compact .modal-title{min-width:0;overflow-wrap:anywhere}
+  .compact #adminSec_users .tbl-wrap{overflow-x:auto}
+  .compact .av{flex-shrink:0}
+  .compact .sf .av+div{min-width:0}
+  .compact :is(#sfName,#sfJobTitle){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
   /* 달력이 창 높이에 맞춰 늘고 줄어 한 달이 한 화면에 보임 */
   .compact #p-schedule.on{height:100%}
   .compact #p-schedule .cal-layout{height:100%;min-height:440px;align-items:stretch}
@@ -1261,6 +1271,10 @@ button.btn:disabled{transform:none}
   .compact .app{height:calc(100vh - 28px);margin:14px auto;border:1px solid var(--border2);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:var(--lift2)}
   .compact body{background:#dfe4ed}
 }
+@media(min-width:769px) and (max-width:1099px){
+  .compact .app .stat{padding:9px 8px}
+  .compact .app .stat-val{font-size:15px}
+}
 /* 좁은 창: 메뉴를 아이콘 위주로 줄여 달력과 오늘 일정을 나란히 유지 */
 @media(min-width:769px) and (max-width:1020px){
   .compact .sidebar{width:68px;min-width:68px}
@@ -1281,6 +1295,11 @@ button.btn:disabled{transform:none}
   .compact .cd-ev{padding:0 3px}
   .compact .cl-list{--cl-cols:150px minmax(0,1fr)}
   .compact .cl-panel{grid-template-columns:1fr}
+}
+@media(min-width:769px) and (max-width:860px){
+  .compact .app .stat-val{font-size:13.5px}
+  .compact .app .month-row{grid-template-columns:48px repeat(5,minmax(0,1fr)) repeat(3,110px)!important}
+  .compact .app .month-row div{padding:7px 2px;font-size:13px}
 }
 </style>
 <script>/* 아이폰에서도 누르는 효과(:active)가 보이게 함 */document.addEventListener('touchstart',function(){},{passive:true});</script>
