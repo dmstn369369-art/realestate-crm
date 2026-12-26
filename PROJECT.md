@@ -165,11 +165,12 @@ const canUseCloud = (
 |------|------|----------|
 | `join_team(p_code text)` | 팀 합류: 코드 확인 · 소속 이동 · role=member · 매물 이전 | ✕ |
 | `get_shared_property(p_id uuid)` | 공유링크: 매물 1건 + 사진 + 사무소명 + 담당자 명함 반환 | ✓ |
-| `join_by_invite_code(code text)` | (앱에서 미사용, `join_team`으로 대체) 초대코드 일치 사무소 id·name 반환 | ✕ |
-| `get_org_name(org_id uuid)` | (앱에서 미사용, `get_shared_property`로 대체) 사무소 이름 조회 | ✓ |
+| `delete_my_account(p_reason text)` | 회원 탈퇴: 본인 계정·데이터를 한 번에 삭제 (전부 성공 또는 전부 취소) | ✕ |
+| `join_by_invite_code(code text)` | (미사용 — 실행 권한 회수, `join_team`으로 대체) | ✕ |
+| `get_org_name(org_id uuid)` | (미사용 — 실행 권한 회수, `get_shared_property`로 대체) | ✕ |
 | `separate_member_to_personal_org(target_member_id uuid)` | 내보내기(팀장)·팀 나가기(팀원 본인): 개인 사무소 조회/생성 · 소속 이동 · 매물 이전 | ✕ |
 
-모두 `SECURITY DEFINER`(RLS 우회). `get_org_name`·`get_shared_property` 외에는 `authenticated` 역할만 호출 가능.
+모두 `SECURITY DEFINER`(RLS 우회). `get_shared_property` 외에는 `authenticated` 역할만 호출 가능.
 
 ### profiles 소속·권한 보호 (2026-12 추가 — 절대 제거 금지)
 
@@ -191,6 +192,18 @@ const canUseCloud = (
 - **업로드 경로는 반드시 `{user_id}/`로 시작할 것** (아니면 업로드 거부)
 - 버킷은 공개 상태 — 파일 주소를 아는 사람은 열람 가능 (공유링크 사진 표시에 필요)
 - `property_photos` INSERT/UPDATE: **본인이 등록한 매물에만** 사진 추가·이동 가능 (같은 팀 팀원도 불가)
+
+### 회원 탈퇴 (`deleteAccount`, 2026-12 변경)
+
+- 순서: 비밀번호 확인 → 사진 경로 확보 → `delete_my_account()` → 사진 파일 삭제 → 로그아웃
+- 팀원이 남아 있는 팀장은 탈퇴 불가 (팀원을 먼저 내보내야 함)
+- 새 테이블에 회원 데이터를 저장하게 되면 `delete_my_account()`에도 삭제를 추가할 것
+
+### 저장·로그아웃 원칙 (2026-12 변경)
+
+- 계약·수수료 저장(`_saveContract`)은 하나라도 실패하면 예외 → 창을 닫지 않고 실패 안내. **실패를 console에만 남기고 성공 메시지를 띄우지 말 것**
+- 로그아웃(`handleSignedOut`) 시 `_supabase` 데이터는 매물 포함 전부 PC에서 제거. 새 localStorage 데이터를 추가하면 여기에도 추가할 것
+- 백업 파일은 매물·전화번호부 포함 (불러오기 `importData`는 고객·일정·계약만 복원)
 
 ### team_notices 수정 규칙 (2026-12 변경)
 
