@@ -155,7 +155,7 @@ const canUseCloud = (
 
 **삭제된 정책 — 절대 복구 금지**: `invite_code IS NOT NULL`
 - 비로그인 포함 모든 사용자가 전체 사무소·초대코드를 조회할 수 있던 보안 구멍
-- 대체 방식: `join_by_invite_code()` DB 함수 (코드 일치 사무소만 반환, invite_code 값은 미노출)
+- 대체 방식: `join_team()` DB 함수 (코드 확인과 합류를 한 번에 처리, invite_code 값은 미노출)
 
 **교훈**: 팀원 소속(`organization_id`)을 클라이언트에서 직접 UPDATE하면, 변경된 행이 팀장의 SELECT 정책에서 사라져 RLS 403으로 막힘 → 소속 변경은 반드시 `SECURITY DEFINER` DB 함수로 처리
 
@@ -163,11 +163,26 @@ const canUseCloud = (
 
 | 함수 | 역할 | anon 허용 |
 |------|------|----------|
-| `join_by_invite_code(code text)` | 초대코드 일치 사무소 id·name 반환 (invite_code 미노출) | ✕ |
-| `get_org_name(org_id uuid)` | 공유 매물 페이지용 사무소 이름 조회 | ✓ |
-| `separate_member_to_personal_org(target_member_id uuid)` | 내보내기: 개인 사무소 조회/생성 · 소속 이동 · 매물 이전 | ✕ |
+| `join_team(p_code text)` | 팀 합류: 코드 확인 · 소속 이동 · role=member · 매물 이전 | ✕ |
+| `get_shared_property(p_id uuid)` | 공유링크: 매물 1건 + 사진 + 사무소명 + 담당자 명함 반환 | ✓ |
+| `join_by_invite_code(code text)` | (앱에서 미사용, `join_team`으로 대체) 초대코드 일치 사무소 id·name 반환 | ✕ |
+| `get_org_name(org_id uuid)` | (앱에서 미사용, `get_shared_property`로 대체) 사무소 이름 조회 | ✓ |
+| `separate_member_to_personal_org(target_member_id uuid)` | 내보내기(팀장)·팀 나가기(팀원 본인): 개인 사무소 조회/생성 · 소속 이동 · 매물 이전 | ✕ |
 
-모두 `SECURITY DEFINER`(RLS 우회). `get_org_name` 외에는 `authenticated` 역할만 호출 가능.
+모두 `SECURITY DEFINER`(RLS 우회). `get_org_name`·`get_shared_property` 외에는 `authenticated` 역할만 호출 가능.
+
+### profiles 소속·권한 보호 (2026-12 추가 — 절대 제거 금지)
+
+- 트리거 `guard_profile_org_role`: 앱에서 `profiles.organization_id`·`role`을 직접 INSERT/UPDATE하면 거부
+- 이유: 가입자가 스스로 남의 사무소 팀장이 될 수 있던 보안 구멍
+- 소속·권한 변경은 반드시 `join_team()` / `separate_member_to_personal_org()`로만 처리
+- 유일한 예외: 소속이 비어 있는 본인이 본인 소유 사무소를 처음 연결 (`createDefaultOrganization`)
+- 트리거 함수의 `search_path`는 `public` 유지 (비우면 `my_org_id()` 등이 실패해 프로필 저장이 막힘)
+
+### properties 공개 조회 (2026-12 변경)
+
+- **삭제된 정책 — 절대 복구 금지**: `anyone can view properties for sharing` (비로그인 사용자가 전체 매물 조회 가능)
+- 공유링크는 `get_shared_property()`로 해당 매물 1건만 조회
 
 ### INSERT 규칙
 
