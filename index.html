@@ -873,12 +873,17 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .kk-line{height:1px;background:var(--border);margin:18px 0}
 .kk-dup{margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #d9a400;background:#fffaeb;font-size:14px;line-height:1.6}
 .kk-dup button{border:none;background:none;padding:0;color:var(--gold);font:700 14px var(--font);text-decoration:underline;cursor:pointer}
+.dup-note{display:none}
+/* 자주 쓰는 시간 */
+.qt{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.qt .pick-btn{min-height:40px;padding:0;font-size:14px;white-space:nowrap}
+@media(max-width:768px){.qt{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kk-meet{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--gold-dim);border:1px solid transparent;font-size:15px}
 .kk-meet label{display:flex;align-items:center;gap:12px;cursor:pointer}
 .kk-meet input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0}
 .kk-when{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .kk-when .fg{margin:0}
-#mClient .modal-foot{position:sticky;bottom:0;z-index:1}  /* 창이 길어도 저장 버튼이 항상 보이게 */
+:is(#mClient,#mEvent) .modal-foot{position:sticky;bottom:0;z-index:1}  /* 창이 길어도 저장 버튼이 항상 보이게 */
 .kk-foot{position:sticky;bottom:0;margin:4px -26px -16px;padding:14px 26px 22px;background:var(--bg2)}
 #kkCheck input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #kkCheck input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
@@ -996,7 +1001,7 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
   .ev-type-sel{display:none}
   .ev-when{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
   .ev-when>.fr{display:contents}
-  .ev-when .ev-title-fg{grid-column:1/-1}
+  .ev-when :is(.ev-title-fg,.qt){grid-column:1/-1}
   body[data-page="clients"] .topbar .btn-event,body[data-page="schedule"].ai-on .topbar .btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text)}
   .page>div[style*="max-width"]{max-width:1100px!important;margin:0!important}
   #p-settings>div[style*="max-width"]{max-width:680px!important}
@@ -1104,6 +1109,8 @@ button.btn-gold,.sv-btn-call,.ld-btn-primary{background:linear-gradient(180deg,#
 button.btn-red{box-shadow:0 2px 0 #efc4c4,0 5px 10px -6px rgba(179,38,30,.25)}
 button.btn:active,.pick-btn:active,.prop-action-btn:active,.cal-nav-btn:active,.today-btn:active,.ev-type-btn:active,.sv-btn-call:active,.sv-btn-copy:active,.ld-btn-primary:active{transform:translateY(2px);box-shadow:0 0 0 var(--edge),0 1px 2px rgba(40,60,110,.2);transition-duration:.06s}
 button.btn:disabled{transform:none}
+#propSaveBtn:disabled{opacity:.65;cursor:default}
+@media(max-width:768px){#mProperty .modal-foot .btn{min-width:44px;padding:0 9px;white-space:nowrap}}
 /* 고른 탭·단계·메뉴 */
 .tab,.cl-chip,.ni{transition:transform .22s var(--spring),box-shadow .15s,background .15s,color .15s}
 .tab:active,.cl-chip:active,.ni:active{transform:scale(.96);transition-duration:.06s}
@@ -1255,6 +1262,8 @@ button.btn:disabled{transform:none}
   .compact .pick{gap:6px;margin-bottom:10px}
   .compact .pick-btn{min-height:36px;padding:0 11px;font-size:14px;border-radius:8px}
   .compact .pick-next .pick-btn{height:50px;padding:0}
+  .compact .qt{gap:5px;margin-bottom:9px}
+  .compact .qt .pick-btn{min-height:32px;padding:0;font-size:13.5px}
   .compact .lease{padding:12px;gap:8px}
   .compact .lease-terms .pick-btn{min-height:34px}
   .compact #kkPaste textarea{height:min(260px,calc(100vh - 330px))}
@@ -2666,7 +2675,7 @@ button.btn:disabled{transform:none}
   <div class="modal-box">
     <div class="modal-head">
       <div class="modal-title" id="evModalTitle">일정 추가</div>
-      <button type="button" class="modal-close" onclick="closeEventModal()">✕</button>
+      <button type="button" class="modal-close" onclick="askClose('mEvent')">✕</button>
     </div>
     <div class="modal-body">
       <div class="ev-types" id="evTypeBtns" role="group" aria-label="일정 유형"></div>
@@ -2686,7 +2695,8 @@ button.btn:disabled{transform:none}
         <div class="fg"><label>날짜 *</label><input type="date" id="ev-date" onchange="renderLease('ev')"></div>
       </div>
       <div class="fr">
-        <div class="fg"><label>시간</label><input type="time" id="ev-time" value="12:00"></div>
+        <div class="fg"><label>시간 (비우면 종일)</label><input type="time" id="ev-time" oninput="renderQuickTimes()"></div>
+        <div class="qt" id="evQuickTimes" role="group" aria-label="자주 쓰는 시간"></div>
         <div class="fg ev-title-fg"><label>제목 (선택)</label><input type="text" id="ev-title" placeholder="비워두면 일정유형으로 자동입력"></div>
       </div>
       </div>
@@ -2695,8 +2705,9 @@ button.btn:disabled{transform:none}
         <div class="info-box" id="inipInfoBox">고객 정보 입력 시 고객 DB에 자동 추가됩니다 · 비워두면 일정만 등록</div>
         <div class="fr">
           <div class="fg"><label>고객명</label><input type="text" id="inip-name" placeholder="홍길동"></div>
-          <div class="fg"><label>전화번호</label><input type="tel" id="inip-phone" placeholder="010-0000-0000" inputmode="tel"></div>
+          <div class="fg"><label>전화번호</label><input type="tel" id="inip-phone" placeholder="010-0000-0000" inputmode="tel" oninput="showPhoneDup('inip-phone','inipDup','openDupFromEvent')"></div>
         </div>
+        <div class="kk-dup dup-note" id="inipDup" role="status"></div>
         <div class="fr">
           <div class="fg"><label>고객 유형</label><select id="inip-ctype"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div>
           <div class="fg"><label>중요도</label><select id="inip-priority"><option value="1">★ 낮음</option><option value="2" selected>★★ 중간</option><option value="3">★★★ 최고</option></select></div>
@@ -2727,7 +2738,7 @@ button.btn:disabled{transform:none}
         <button type="button" class="btn btn-red" id="evDelBtn" data-action="del-event-modal" style="display:none">삭제</button>
       </div>
       <div class="modal-foot-right">
-        <button type="button" class="btn" onclick="closeEventModal()">취소</button>
+        <button type="button" class="btn" onclick="askClose('mEvent')">취소</button>
         <button type="button" class="btn btn-gold" onclick="saveEvent()">저장</button>
       </div>
     </div>
@@ -2739,13 +2750,14 @@ button.btn:disabled{transform:none}
   <div class="modal-box">
     <div class="modal-head">
       <div class="modal-title" id="cModalTitle">고객 추가</div>
-      <button type="button" class="modal-close" onclick="closeClientModal()">✕</button>
+      <button type="button" class="modal-close" onclick="askClose('mClient')">✕</button>
     </div>
     <div class="modal-body">
       <div class="fr">
         <div class="fg"><label>고객명 *</label><input type="text" id="c-name" placeholder="홍길동" oninput="showDatedName('c')"></div>
-        <div class="fg"><label>전화번호 *</label><input type="tel" id="c-phone" placeholder="010-0000-0000" inputmode="tel"></div>
+        <div class="fg"><label>전화번호 *</label><input type="tel" id="c-phone" placeholder="010-0000-0000" inputmode="tel" oninput="showPhoneDup('c-phone','cDup','openDupFromClient',editClientId)"></div>
       </div>
+      <div class="kk-dup dup-note" id="cDup" role="status"></div>
       <div class="fr" id="c-preRow">
         <div class="fg"><label for="c-inDate">인입일 (달력에 고객인입으로 추가)</label><input type="date" id="c-inDate" oninput="showDatedName('c')"></div>
         <label class="name-pre"><input type="checkbox" id="c-pre" onchange="showDatedName('c')"><span>이름 앞에 인입일 붙이기<b id="c-preText"></b></span></label>
@@ -2791,7 +2803,7 @@ button.btn:disabled{transform:none}
         <div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px">일정 이력</div>
-          <span style="display:flex;gap:6px"><button type="button" class="btn btn-sm" onclick="const id=editClientId;closeClientModal();openContactDone(id)" style="font-size:13px;min-height:26px;padding:3px 10px">연락 기록</button>
+          <span style="display:flex;gap:6px"><button type="button" class="btn btn-sm" onclick="const id=editClientId;if(askClose('mClient'))openContactDone(id)" style="font-size:13px;min-height:26px;padding:3px 10px">연락 기록</button>
           <button type="button" class="btn btn-sm" onclick="openClientAddEvent()" style="font-size:13px;min-height:26px;padding:3px 10px">+ 일정 추가</button></span>
         </div>
         <div id="cEvAddForm" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
@@ -2820,7 +2832,7 @@ button.btn:disabled{transform:none}
         <button type="button" class="btn btn-red" id="cDelBtn" data-action="del-client-modal" style="display:none">삭제</button>
       </div>
       <div class="modal-foot-right">
-        <button type="button" class="btn" onclick="closeClientModal()">취소</button>
+        <button type="button" class="btn" onclick="askClose('mClient')">취소</button>
         <button type="button" class="btn btn-gold" onclick="saveClient()">저장</button>
       </div>
     </div>
@@ -2889,7 +2901,7 @@ button.btn:disabled{transform:none}
   <div class="modal-box">
     <div class="modal-head">
       <div class="modal-title" id="contactModalTitle">연락처 추가</div>
-      <button type="button" class="modal-close" onclick="closeContactModal()">✕</button>
+      <button type="button" class="modal-close" onclick="askClose('mContact')">✕</button>
     </div>
     <div class="modal-body">
       <div class="fr">
@@ -2912,7 +2924,7 @@ button.btn:disabled{transform:none}
         <button type="button" class="btn btn-red" id="contactDelBtn" style="display:none" onclick="deleteContactFromModal()">삭제</button>
       </div>
       <div class="modal-foot-right">
-        <button type="button" class="btn" onclick="closeContactModal()">취소</button>
+        <button type="button" class="btn" onclick="askClose('mContact')">취소</button>
         <button type="button" class="btn btn-gold" onclick="saveContact()">저장</button>
       </div>
     </div>
@@ -2924,7 +2936,7 @@ button.btn:disabled{transform:none}
   <div class="modal-box" style="width:800px;max-width:calc(100vw - 32px)">
     <div class="modal-head">
       <div class="modal-title" id="propModalTitle">매물 등록</div>
-      <button type="button" class="modal-close" onclick="closePropertyModal()">✕</button>
+      <button type="button" class="modal-close" onclick="askClose('mProperty')">✕</button>
     </div>
     <div class="modal-body" style="overflow-x:hidden">
       <!-- 갤러리 (수정 시 사진 있을 때) -->
@@ -3126,8 +3138,8 @@ button.btn:disabled{transform:none}
         <button type="button" class="btn" id="propShareBtn" style="display:none" onclick="sharePropertyLink()">🌐 공유</button>
       </div>
       <div class="modal-foot-right">
-        <button type="button" class="btn" onclick="closePropertyModal()">취소</button>
-        <button type="button" class="btn btn-gold" onclick="saveProperty()">저장</button>
+        <button type="button" class="btn" onclick="askClose('mProperty')">취소</button>
+        <button type="button" class="btn btn-gold" id="propSaveBtn" onclick="saveProperty()">저장</button>
       </div>
     </div>
   </div>
@@ -3267,7 +3279,7 @@ button.btn:disabled{transform:none}
   <div class="modal-box" style="width:560px">
     <div class="modal-head">
       <div class="modal-title" id="contractModalTitle">계약 정산 입력</div>
-      <button type="button" class="modal-close" onclick="closeContractModal()">✕</button>
+      <button type="button" class="modal-close" onclick="askClose('mContract')">✕</button>
     </div>
     <div class="modal-body">
       <!-- 고객 정보 헤더 -->
@@ -3348,7 +3360,7 @@ button.btn:disabled{transform:none}
         <button type="button" class="btn btn-red" data-action="del-contract-modal">계약 삭제</button>
       </div>
       <div class="modal-foot-right">
-        <button type="button" class="btn" onclick="closeContractModal()">취소</button>
+        <button type="button" class="btn" onclick="askClose('mContract')">취소</button>
         <button type="button" class="btn btn-gold" onclick="saveContractFromModal()">저장</button>
       </div>
     </div>
@@ -4180,7 +4192,8 @@ const HIST_LABEL={change:'조건 변경',lease:'임대 만기'};
 function evTime(e){return e.noTime?'':(e.time||'').slice(0,5);}
 function nowStamp(){const n=new Date();return `${todayStr()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;}
 // 시간 없는 일정은 그날이 지나야 끝난 것으로 본다
-function isPastEvent(e,now){const t=evTime(e);return t?`${e.date} ${t}`<=now:e.date<now.slice(0,10);}
+// 시간 없는 고객인입은 이미 있었던 일이므로 오늘 것도 지난 일로 본다
+function isPastEvent(e,now){const t=evTime(e),today=now.slice(0,10);return t?`${e.date} ${t}`<=now:e.type==='inip'?e.date<=today:e.date<today;}
 function shortDate(ds){return (ds.slice(0,4)===todayStr().slice(0,4)?'':ds.slice(2,4)+'.')+ds.slice(5,7)+'.'+ds.slice(8,10);}
 function eventsByClient(){
   const m=new Map();
@@ -4276,6 +4289,7 @@ function toggleClientRow(id){
 function addEventForClient(id){
   openEventModal(null,todayStr(),'meeting');
   renderLinkedClientBox(id);
+  _markForm('mEvent');
 }
 
 function renderClients(){
@@ -4962,6 +4976,7 @@ function openContractModal(contractId){
   editContractId=contractId;
   const ct=getEditingContract();
   if(!ct){toast('계약 정보를 찾을 수 없습니다');return;}
+  _contractSnap=structuredClone(ct);
   const c=ct.cid?clients.find(x=>idEq(x.id, ct.cid)):null;
 
   // 헤더 정보
@@ -4973,7 +4988,7 @@ function openContractModal(contractId){
   const cBtn=$('ctm-client-btn');
   if(c){
     cBtn.style.display='inline-flex';
-    cBtn.onclick=()=>{closeContractModal();openClientModal(c.id);};
+    cBtn.onclick=()=>{if(askClose('mContract'))openClientModal(c.id);};
   } else {
     cBtn.style.display='none';
   }
@@ -5022,10 +5037,20 @@ function openContractModal(contractId){
   // 수령 내역 렌더링
   renderPaymentsList();
   updateModalTotal();
+  _markForm('mContract');
   $('mContract').classList.add('open');
 }
 
+// 계약 창은 적는 즉시 목록의 계약을 바꾸므로, 저장하지 않고 닫으면 열기 전(또는 서버에 저장된 데까지)으로 되돌린다
+let _contractSnap=null;
+function _restoreContract(){
+  const i=contracts.findIndex(c=>idEq(c.id,editContractId));
+  if(i<0||!_contractSnap)return;
+  contracts[i]=_contractSnap;
+  renderContracts();
+}
 function closeContractModal(){
+  _contractSnap=null;
   $('mContract').classList.remove('open');
   editContractId=null;
   _originalPaymentIds=[];
@@ -5220,6 +5245,7 @@ async function _saveContract(ct){
       ct._supabase=true;
       editContractId=created.id;
     }
+    if(_contractSnap)_contractSnap={...structuredClone(ct),_saved:true,payments:_contractSnap.payments};
 
     // ── payments 동기화 ──
     const contractUUID=ct.id;
@@ -5231,6 +5257,7 @@ async function _saveContract(ct){
       const{error}=await supabaseClient.from('payments').delete().in('id',removedPids);
       if(error)throw error;
       _originalPaymentIds=_originalPaymentIds.filter(id=>currentPids.includes(id));
+      if(_contractSnap)_contractSnap.payments=_contractSnap.payments.filter(p=>!removedPids.includes(String(p.id)));
     }
 
     // 2) 현재 payments upsert (아직 저장된 적 없는 빈 항목은 제외)
@@ -5254,6 +5281,7 @@ async function _saveContract(ct){
         p.id=cp.id;
         p._supabase=true;
       }
+      if(_contractSnap)_contractSnap.payments=_contractSnap.payments.filter(x=>!idEq(x.id,p.id)).concat({...p});
     }
     // 저장된 ID로 스냅샷 갱신
     _originalPaymentIds=(ct.payments||[]).filter(p=>p._supabase).map(p=>String(p.id));
@@ -5265,6 +5293,54 @@ async function _saveContract(ct){
 // ═══════════════════════════════════════════════════════
 let editEvId=null;
 let editClientId=null;
+
+// ── 닫기 전 확인: 창을 열었을 때와 내용이 다르면 물어본다 ──
+// 창을 열며 자동으로 채운 값은 _markForm 전에 넣어야 "바꾼 것"으로 보지 않는다
+const _formSnap={};
+let _photoSnap='';
+const _photoState=()=>propPhotos.map(p=>p.id||p.url).join();
+const FORMS={
+  mEvent:{close:()=>closeEventModal(),saving:()=>_evSaving,extra:()=>String(leaseValue('ev'))},
+  mClient:{close:()=>closeClientModal(),saving:()=>_clientSaving},
+  mContact:{close:()=>closeContactModal()},
+  mContract:{close:()=>{_restoreContract();closeContractModal();},saving:()=>_contractSaving,extra:()=>String(leaseValue('ct'))},
+  mProperty:{close:()=>closePropertyModal(),saving:()=>_propSaving}
+};
+function _formState(id){
+  const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease'));
+  return JSON.stringify([els.map(el=>el.type==='checkbox'?el.checked:el.value),FORMS[id].extra?.()]);
+}
+function _markForm(id){_formSnap[id]=_formState(id);}
+function _formDirty(id){return _formState(id)!==_formSnap[id]||(id==='mProperty'&&_photoState()!==_photoSnap);}
+// 사람이 닫을 때(바깥 클릭·Esc·✕·취소) 쓴다. 저장·삭제 뒤에는 close…Modal()을 바로 부른다. 닫았으면 true
+function askClose(id){
+  const f=FORMS[id];
+  if(f.saving?.()){toast('저장하는 중입니다. 잠시만 기다려주세요');return false;}
+  if(_formDirty(id)&&!confirm('저장하지 않고 닫을까요?'))return false;
+  f.close();
+  return true;
+}
+
+// ── 자주 쓰는 시간 (다시 누르면 비움) ──
+const QUICK_TIMES=[['10시','10:00'],['11시','11:00'],['1시','13:00'],['2시','14:00'],['3시','15:00'],['4시','16:00'],['5시','17:00'],['6시','18:00']];
+function renderQuickTimes(){
+  const cur=$('ev-time').value;
+  $('evQuickTimes').innerHTML=QUICK_TIMES.map(([label,t])=>`<button type="button" class="pick-btn" aria-label="${t<'12'?'오전':'오후'} ${label}" aria-pressed="${t===cur}" onclick="pickQuickTime('${t}')">${label}</button>`).join('');
+}
+function pickQuickTime(t){$('ev-time').value=$('ev-time').value===t?'':t;renderQuickTimes();}
+
+// ── 같은 전화번호 고객 알림 (저장은 막지 않음) ──
+// 하이픈·띄어쓰기·+82가 달라도 같은 번호로 본다
+function _phoneKey(v){const d=String(v||'').replace(/\D/g,'');return d.length>=11&&d.startsWith('82')?'0'+d.slice(2).replace(/^0/,''):d;}
+function showPhoneDup(inputId,boxId,openFn,exceptId){
+  const p=_phoneKey($(inputId).value);
+  const same=p.length>=8?clients.filter(x=>_phoneKey(x.phone)===p&&!idEq(x.id,exceptId)):[];
+  const c=same[0],box=$(boxId);
+  box.style.display=c?'block':'none';
+  box.innerHTML=c?`같은 전화번호의 ${exceptId?'다른 ':''}고객이 이미 있어요: <b>${escHtml(c.name)}</b>${c.company?' · '+escHtml(c.company):''}${same.length>1?` 외 ${same.length-1}명`:''}<br><button type="button" data-id="${escHtml(String(c.id))}" onclick="${openFn}(this.dataset.id)">기존 고객 열기</button>${exceptId?'':' 저장하면 새 고객으로 따로 등록됩니다.'}`:'';
+}
+function openDupFromClient(id){if(askClose('mClient'))openClientModal(id);}
+function openDupFromEvent(id){if(askClose('mEvent'))openClientModal(id);}
 
 // ── EVENT MODAL ──
 function openEventModal(eventId, date, presetType){
@@ -5294,7 +5370,7 @@ function openEventModal(eventId, date, presetType){
     $('evModalTitle').textContent='일정 추가';
     $('evDelBtn').style.display='none';
     $('ev-date').value=date||selDate||todayStr();
-    $('ev-time').value='12:00';
+    $('ev-time').value='';  // 시간은 직접 고른다. 비우면 종일 일정
     $('ev-title').value='';
     $('ev-type').value=presetType||'inip';
     $('inip-name').value='';
@@ -5307,6 +5383,9 @@ function openEventModal(eventId, date, presetType){
     initLease('ev','','');
     onEvTypeChange();
   }
+  $('inipDup').style.display='none';
+  renderQuickTimes();
+  _markForm('mEvent');
   $('mEvent').classList.add('open');
 }
 
@@ -5341,12 +5420,6 @@ function onEvTypeChange(){
   const isContact=t==='contact';
   document.querySelector('.ev-title-fg').style.display=isContact?'none':'';
   $('ev-client-opt').style.display=isContact?'none':'';
-  if(!editEvId&&!editLogId){
-    // 연락은 시간을 비워 두고, 다른 일정으로 돌아오면 기본 시간으로
-    if(isContact&&$('ev-time').value==='12:00')$('ev-time').value='';
-    else if(!isContact&&!$('ev-time').value&&_evWasContact)$('ev-time').value='12:00';
-  }
-  _evWasContact=isContact;
   renderLease('ev');
   // 신규 inip 모드에선 황금색 박스 강제 숨김 + hidden cid 비우기 (다른 고객 매칭 방지)
   if(isInipNew){
@@ -5595,6 +5668,9 @@ function openClientModal(id){
     $('c-ev-date').value='';
     $('c-ev-type').value='meeting';
   }
+  $('c-ev-add-date').value=todayStr();$('c-ev-add-type').value='meeting';
+  $('cDup').style.display='none';
+  _markForm('mClient');
   $('mClient').classList.add('open');
 }
 
@@ -5783,7 +5859,10 @@ function openClientAddEvent(){
   $('c-ev-add-date').focus();
 }
 
-function closeClientAddEvent(){ $('cEvAddForm').style.display='none'; }
+function closeClientAddEvent(){
+  $('cEvAddForm').style.display='none';
+  $('c-ev-add-date').value=todayStr();$('c-ev-add-type').value='meeting';
+}
 
 async function saveClientEvent(){
   if(!editClientId){toast('고객 정보를 먼저 저장해주세요');return;}
@@ -6000,6 +6079,7 @@ function openContactModal(id){
     $('ct-category-custom').style.display = 'none'; $('ct-category-custom').value = '';
     $('ct-phone').value = ''; $('ct-memo').value = '';
   }
+  _markForm('mContact');
   $('mContact').classList.add('open');
 }
 
@@ -6864,7 +6944,7 @@ function refreshContactViews(){
   if(curPage==='clients')renderClients();
   if(curPage==='alerts')renderAlerts();
 }
-let editLogId=null,_evWasContact=false,_logSaving=false;
+let editLogId=null,_logSaving=false;
 
 // 앞으로 할 연락 고치기 (일정 창을 함께 씀)
 function openContactPlan(logId){
@@ -6878,6 +6958,8 @@ function openContactPlan(logId){
   $('ev-memo').value=l.memo;
   renderLinkedClientBox(l.cid);
   onEvTypeChange();
+  renderQuickTimes();
+  _markForm('mEvent');
 }
 async function saveContactPlan(){
   if(_logSaving)return;
@@ -7129,13 +7211,7 @@ function _kkMeetText(){
 }
 const _kkMeetOn=()=>$('kkMeet').style.display!=='none'&&$('kkMeetOn').checked;
 function _kkSaveText(){$('kkSave').textContent=_kkMeetOn()?'고객과 미팅 저장':'고객으로 저장';}
-function _kkDup(){
-  const digits=v=>String(v||'').replace(/\D/g,'');
-  const p=digits($('kk-phone').value);
-  const c=p.length>=8&&clients.find(x=>digits(x.phone)===p);
-  $('kkDup').style.display=c?'':'none';
-  $('kkDup').innerHTML=c?`같은 전화번호의 고객이 이미 있어요: <b>${escHtml(c.name)}</b>${c.company?' · '+escHtml(c.company):''}<br><button type="button" data-id="${escHtml(String(c.id))}" onclick="_kkOpenDup(this.dataset.id)">기존 고객 열기</button> 저장하면 새 고객으로 따로 등록됩니다.`:'';
-}
+function _kkDup(){showPhoneDup('kk-phone','kkDup','_kkOpenDup');}
 function _kkOpenDup(id){
   if(!confirm('정리한 내용은 저장하지 않고 기존 고객을 열까요?'))return;
   closeKakao(true);openClientModal(id);
@@ -7754,10 +7830,11 @@ document.querySelectorAll('.modal').forEach(m=>{
     // 백드롭에서 mousedown + click 모두 발생했을 때만 닫기
     if(e.target===m && _backdropDown){
       _backdropDown=false;
-      if(m.id==='mEvent')closeEventModal();
-      else if(m.id==='mClient')closeClientModal();
-      else if(m.id==='mContact')closeContactModal();
-      else if(m.id==='mContract')closeContractModal();
+      if(m.id==='mEvent')askClose('mEvent');
+      else if(m.id==='mClient')askClose('mClient');
+      else if(m.id==='mContact')askClose('mContact');
+      else if(m.id==='mContract')askClose('mContract');
+      else if(m.id==='mProperty')askClose('mProperty');
       else if(m.id==='mClientDelChoice')closeClientDelChoice();
       else if(m.id==='mProfile')closeProfileModal();
       else if(m.id==='mRatio')closeRatioModal();
@@ -7999,11 +8076,14 @@ document.addEventListener('keydown',e=>{
       window.__confirmCallback=null;
       $('mConfirm').classList.remove('open');
     }
-    else if($('mEvent').classList.contains('open'))closeEventModal();
-    else if($('mClient').classList.contains('open'))closeClientModal();
-    else if($('mContact').classList.contains('open'))closeContactModal();
-    else if($('mContract').classList.contains('open'))closeContractModal();
+    // 위에 떠 있는 창부터 닫는다
     else if($('mClientDelChoice').classList.contains('open'))closeClientDelChoice();
+    else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
+    else if($('mEvent').classList.contains('open'))askClose('mEvent');
+    else if($('mClient').classList.contains('open'))askClose('mClient');
+    else if($('mContact').classList.contains('open'))askClose('mContact');
+    else if($('mContract').classList.contains('open'))askClose('mContract');
+    else if($('mProperty').classList.contains('open'))askClose('mProperty');
     else if($('mProfile').classList.contains('open'))closeProfileModal();
     else if($('mRatio').classList.contains('open'))closeRatioModal();
     else if($('mAuth').classList.contains('open'))closeAuthModal();
@@ -10841,12 +10921,15 @@ if($('p-movein-immediate'))$('p-movein-immediate').checked=false;
   }
   _syncNotesCounter($('p-notes'));
   onPropTxChange();
+  _photoSnap='';
+  _markForm('mProperty');
   $('mProperty').classList.add('open');
   renderPhotoGrid();
   renderGallery();
   initPhotoDrop();
   if(id){
     await loadPropertyPhotos(id);
+    _photoSnap=_photoState();
     renderPhotoGrid();
     renderGallery();
     // 저장된 주소가 있으면 지도 표시 (모달 오픈 후 렌더)
@@ -10878,7 +10961,16 @@ function _syncNotesCounter(el){
   cnt.style.color=n>=7?'var(--gold)':'var(--text3)';
 }
 
+let _propSaving=false;
 async function saveProperty(){
+  if(_propSaving)return;  // 사진을 올리는 동안 저장을 또 눌러도 한 번만 저장
+  const btn=$('propSaveBtn'),body=$('mProperty').querySelector('.modal-body');
+  _propSaving=true;btn.disabled=true;btn.textContent='저장 중...';
+  body.inert=true;  // 저장하는 동안 고친 내용은 저장되지 않으므로 잠시 막는다
+  try{await _saveProperty();}
+  finally{_propSaving=false;btn.disabled=false;btn.textContent='저장';body.inert=false;}
+}
+async function _saveProperty(){
   const title=$('p-title').value.trim();
   const _baseAddr=$('p-address').value.trim();
   const _unit=($('p-unit')?.value||'').trim();
@@ -10931,6 +11023,7 @@ async function saveProperty(){
         }).select().single();
         if(error){console.error('[saveProperty] 추가 에러:',{code:error.code,message:error.message,details:error.details,hint:error.hint});throw error;}
         properties.unshift({...row,id:data.id,created_at:data.created_at,_supabase:true});
+        editPropertyId=data.id;  // 이 뒤에서 실패해 다시 저장해도 새로 등록되지 않게
         await uploadAllPhotos(data.id);
         _savePropCoords(data.id,_propAddrLat,_propAddrLng);
         toast('매물 등록 완료');
@@ -10953,7 +11046,7 @@ async function saveProperty(){
 }
 
 async function deletePropertyFromModal(){
-  if(!editPropertyId)return;
+  if(!editPropertyId||_propSaving)return;
   const p=properties.find(x=>idEq(x.id,editPropertyId));
   if(!p)return;
   if(!confirm(`"${p.title}" 매물을 삭제하시겠습니까?`))return;

@@ -346,6 +346,15 @@ const canUseCloud = (
 - 저장소가 공개이므로 지시문 예시에 실제 손님 정보를 넣지 말 것
 - 다른 회원에게 열기 전에 개인정보처리방침부터 정리할 것
 
+### 입력 창 (2026-12 추가)
+
+- 고객·일정·계약·연락처·매물 창은 바깥 클릭·Esc·✕·취소로 닫을 때 `askClose(창 id)`를 쓴다. 연 뒤에 바뀐 내용이 있으면 "저장하지 않고 닫을까요?"를 묻는다. 저장·삭제가 끝난 뒤에는 `close…Modal()`을 바로 부른다
+- 창을 열며 자동으로 채우는 값은 `_markForm(창 id)` **전에** 넣을 것. 뒤에 넣으면 바꾼 게 없어도 묻는다
+- 계약 창은 적는 즉시 `contracts`를 바꾸므로, 저장하지 않고 닫으면 `_restoreContract()`가 되돌린다
+- 새 일정의 시간은 빈칸이 기본이고 비우면 "종일"이다. 시간 없는 고객인입은 오늘 것도 지난 일로 본다 (`isPastEvent`)
+- 같은 전화번호 알림은 `showPhoneDup()` 하나를 직접 추가·고객인입·카톡으로 추가가 함께 쓴다. 알리기만 하고 저장은 막지 않는다
+- 매물 저장(`saveProperty`)은 사진까지 올린 뒤 끝난다. 그동안 `_propSaving`으로 다시 저장·닫기·삭제를 막는다
+
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`
 - 인증: JavaScript 키 (`KAKAO_JS_KEY` 상수) — 값은 소스에만 보관, 문서에 기재 금지
