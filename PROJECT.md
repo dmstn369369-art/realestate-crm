@@ -26,9 +26,10 @@
 |--------|------|
 | `organizations` | 사무소 (1인 또는 팀) |
 | `profiles` | 사용자 (owner / member) |
-| `clients` | 고객 |
+| `clients` | 고객 (찾는 조건 `want_*`·회사 `company`·진행 단계 `stage` 포함) |
+| `client_logs` | 고객 연락 기록·조건 변경 기록 (본인만) |
 | `events` | 일정 |
-| `contracts` | 계약 |
+| `contracts` | 계약 (임대 만기 `lease_end`, 만기 연락 완료 `lease_contacted_for` 포함) |
 | `payments` | 수수료 |
 | `transfers` | 이관 (팀 모드용) — 현재 미사용, 팀 모드 확장 시 사용 예정 (유지) |
 | `properties` | 매물 |
@@ -128,6 +129,7 @@ const canUseCloud = (
 | `contracts` | 개인 소유 | `user_id = currentUser.id` |
 | `payments` | 개인 소유 | `user_id = currentUser.id` |
 | `contacts` | 개인 소유 | `user_id = currentUser.id` |
+| `client_logs` | 개인 소유 | `user_id = currentUser.id` (팀장·관리자도 조회 불가) |
 | `properties` | **팀 공유** | `organization_id = currentOrganization.id` |
 
 ### 이유
@@ -203,7 +205,7 @@ const canUseCloud = (
 
 - 계약·수수료 저장(`_saveContract`)은 하나라도 실패하면 예외 → 창을 닫지 않고 실패 안내. **실패를 console에만 남기고 성공 메시지를 띄우지 말 것**
 - 로그아웃(`handleSignedOut`) 시 `_supabase` 데이터는 매물 포함 전부 PC에서 제거. 새 localStorage 데이터를 추가하면 여기에도 추가할 것
-- 백업 파일은 일정·매물·전화번호부 포함. 하나라도 읽기에 실패하면 파일을 만들지 않고 실패로 안내한다 (불러오기 `importData`는 고객·일정·계약만 복원)
+- 백업 파일은 일정·연락 기록·매물·전화번호부 포함. 하나라도 읽기에 실패하면 파일을 만들지 않고 실패로 안내한다 (불러오기 `importData`는 고객·일정·계약만 복원)
 
 ### team_notices 수정 규칙 (2026-12 변경)
 
@@ -380,14 +382,28 @@ saveEvent  ↔ (고객인입 시 clients에도 저장)
 - 휴대폰(768px 이하)은 색·글꼴만 바뀌고 배치는 예전 그대로. 매물소개서 PDF(`generatePropertyPDF`)는 옛 디자인 유지
 - 화면에 이름·메모 등 입력값을 넣을 때는 반드시 `escHtml()`을 거칠 것
 
-### 고객 목록·히스토리·진행 상태 (2026-12 추가)
+### 고객 목록·히스토리 (2026-12 추가)
 
 - PC는 `_renderClientList`(누르면 히스토리 펼침), 휴대폰은 `_renderClientTable`(기존 표, 누르면 수정 창)
-- 진행 상태(`clientProgress`)와 히스토리(`clientHistory`)는 본인 `events`·`contracts` 배열로 **그때그때 계산만** 한다. DB에 저장하지 않고 새 조회도 없다
-- 상태: 문의 → 미팅 예정 → 미팅함 → 계약금 → 계약 → 잔금 완료. 지난 미팅이 있으면 다음 미팅이 있어도 "미팅함"이고, 다음 일정은 옆에 표시
+- 진행 상태(`clientProgress`)와 히스토리(`clientHistory`)는 본인 `events`·`contracts`·`logs` 배열로 **그때그때 계산만** 한다
+- 일정으로 계산한 상태(목록 오른쪽 메모와 자동 단계에 사용): 문의 → 미팅 예정 → 미팅함 → 계약금 → 계약 → 잔금 완료. 지난 미팅이 있으면 다음 미팅이 있어도 "미팅함"이고, 다음 일정은 옆에 표시
 - 잔금 이후 새 인입·계약이 있거나 30일 넘어 다시 미팅하면 새 거래로 보고 처음부터 계산
 - 시간 없이 저장된 일정은 불러올 때 `time`이 12:00으로 채워지므로 `noTime`으로 구분. 표시할 때는 `evTime(e)` 사용
 - 오늘 날짜는 `todayStr()`(현지 시간)만 사용. `toISOString()`은 UTC라 오전 9시 전에 어제가 된다
+
+### 조건·단계·연락·만기·알림 (2026-12 추가, 2단계)
+
+DB 변경 내용은 `supabase/stage2_conditions_contacts_lease.sql`에 있고 이미 적용됨.
+
+**볼 수 있는 사람**: 고객 조건·단계는 `clients`, 만기는 `contracts`의 기존 규칙을 따른다. `client_logs`는 **본인만** 조회·추가·수정·삭제 (팀장·관리자·비로그인 불가, 남의 고객에 기록 추가도 불가)
+- 연락을 `events`에 넣지 말 것: 팀장이 DB 규칙상 팀원 일정을 볼 수 있다
+
+- **조건**: 보증금·월세는 만원 단위. 값이 바뀌면 DB 트리거 `log_client_condition_change`가 "조건 변경"을 기록한다 (앱에서 따로 넣지 않음. 처음 입력은 기록하지 않음)
+- **진행 단계**: 문의 / 추천 / 미팅 / 협상 / 계약 / 종료. `stage`가 비어 있으면 일정으로 자동 계산, 직접 고른 뒤에는 미팅·계약 일정을 추가할 때 앞으로만 이동(`advanceStage`)
+- **연락**: `client_logs`의 `kind='contact'`. `done=false`가 앞으로 할 연락(`memo`=할 일), `done=true`가 한 연락(`reaction`·`note`). 앞으로 할 연락만 달력에 표시
+- **임대 만기**: 잔금일 + n년의 하루 전날(`leaseEndOf`). 매매는 숨기고 저장하지 않음
+- **알림**(`alertTick`, 30초마다): 브로키드가 열려 있을 때만 카드 표시. 만기는 90일(`LEASE_DAYS`) 전부터. 휴대폰 푸시 알림이 아님
+- `logs`는 메모리에만 두고 localStorage에 저장하지 않는다. 로그아웃 때 `logs`와 `crm5_alert_seen`을 비운다
 
 ### 인증 초기화 순서
 - `_authInitialized`, `_dataLoaded` 플래그로 `handleSignedIn` 중복 실행 방지

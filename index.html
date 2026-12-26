@@ -33,6 +33,9 @@
   --c-deposit:#735400;--c-deposit-dim:#fcf1cc;--c-deposit-dot:#d9a400;
   --c-sign:#a03a06;--c-sign-dim:#ffeadb;--c-sign-dot:#ea6a1f;
   --c-balance:#12693a;--c-balance-dim:#dff5e6;--c-balance-dot:#23a559;
+  --c-contact:#0b5f57;--c-contact-dim:#d9f3ef;--c-contact-dot:#159a8c;
+  --c-change:#6a2fb0;--c-change-dot:#9a5be0;
+  --c-lease:#b3261e;--c-lease-dot:#d9463d;
   --c-general:#6a2fb0;--c-general-dim:#f2e8fe;--c-general-dot:#9a5be0;
 }
 body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;height:100vh;overflow:hidden;line-height:1.5;color-scheme:light}
@@ -224,6 +227,7 @@ tbody td.td-name{color:var(--text);font-weight:500}
 .ev-deposit{background:var(--c-deposit-dim);color:var(--c-deposit)}
 .ev-sign{background:var(--c-sign-dim);color:var(--c-sign)}
 .ev-balance{background:var(--c-balance-dim);color:var(--c-balance)}
+.ev-contact{background:var(--c-contact-dim);color:var(--c-contact)}
 .ev-general{background:var(--c-general-dim);color:var(--c-general)}
 /* 클릭 가능한 고객 링크 */
 .client-link{color:var(--gold);cursor:pointer;font-weight:500;text-decoration:underline;text-decoration-color:rgba(63,91,217,.4);text-underline-offset:2px;transition:color .15s}
@@ -819,23 +823,23 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .panel-count{font-size:13.5px;font-weight:400;color:var(--text3)}
 
 /* 진행 상태 (달력 일정으로 자동 계산) */
-.pg{display:inline-flex;align-items:center;justify-content:center;min-width:86px;height:34px;box-sizing:border-box;padding:0 10px;border-radius:10px;font-size:14.5px;font-weight:700;white-space:nowrap}
-.pg-before{background:var(--c-inip-dim);color:var(--c-inip)}
-.pg-soon,.pg-met{background:var(--c-meeting-dim);color:var(--c-meeting)}
-.pg-deposit{background:var(--c-deposit-dim);color:var(--c-deposit)}
-.pg-contract{background:var(--c-sign-dim);color:var(--c-sign)}
-.pg-paid{background:var(--c-balance-dim);color:var(--c-balance)}
-
-/* 고객 목록 (PC) */
+.pg{flex:0 0 82px;width:82px;height:44px;box-sizing:border-box;padding:0 8px;border:none;border-radius:10px;font-family:var(--font);font-size:14.5px;font-weight:700;cursor:pointer}
+.pg option{background:#fff;color:var(--text)}
+.pg-문의{background:#eceff4;color:#465064}.pg-추천{background:#f2e8fe;color:#6a2fb0}.pg-미팅{background:#e6ecff;color:#2f49c2}
+.pg-협상{background:#ffeadb;color:#a03a06}.pg-계약{background:#dff5e6;color:#12693a}.pg-종료{background:#e3e7ee;color:#465064}
 .cl-selects{display:contents}
 .cl-chips,.cl-filter-btn,.cl-list,.pc-only,.ev-types{display:none}
-.cl-cols{display:grid;grid-template-columns:220px minmax(0,1fr) 78px 212px;gap:16px;align-items:center}
-.cl-head{padding:11px 24px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text3)}
+.cl-list{--cl-cols:220px minmax(0,1fr) 78px;--cl-gap:16px;--cl-stage:196px}
+.cl-line{display:flex;align-items:center}
+.cl-cols{flex:1;min-width:0;display:grid;grid-template-columns:var(--cl-cols);gap:var(--cl-gap);align-items:center}
+.cl-head>.cl-cols{padding:11px var(--cl-gap) 11px 24px}
+.cl-head{border-bottom:1px solid var(--border);font-size:13px;font-weight:600;color:var(--text3)}
 .cl-item{border-bottom:1px solid var(--bg4)}
 .cl-item:last-child{border-bottom:none}
-.cl-row{width:100%;padding:15px 24px;border:none;background:transparent;text-align:left;color:var(--text);font-size:14px;line-height:1.5;cursor:pointer}
+.cl-row{padding:15px var(--cl-gap) 15px 24px;border:none;background:transparent;text-align:left;color:var(--text);font-size:14px;line-height:1.5;cursor:pointer}
 .cl-row:hover{background:#f7f9ff}
-.cl-item.open .cl-row{background:#f3f6ff}
+.cl-item.open .cl-line{background:#f3f6ff}
+.cl-item.open .cl-row:hover{background:transparent}
 .cl-row:focus-visible{outline-offset:-2px}
 .cl-cell{display:flex;flex-direction:column;min-width:0;gap:1px}
 .cl-name{display:flex;align-items:center;gap:7px;font-size:16.5px;font-weight:700}
@@ -844,15 +848,15 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .cl-line1,.cl-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-sub{color:var(--text3)}
 .cl-date{color:var(--text3);font-variant-numeric:tabular-nums}
-.cl-stage{display:flex;align-items:center;gap:12px}
+.cl-stage{flex:0 0 var(--cl-stage);margin-right:24px;display:flex;align-items:center;gap:12px}
 .cl-note{color:var(--text2);line-height:1.35;white-space:pre-line}
+.cl-note.late{color:var(--red);font-weight:700}
 .cl-panel{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:28px;padding:18px 24px 20px;background:#f8faff;border-top:1px solid #e1e8fb}
 .cl-info{display:grid;grid-template-columns:52px minmax(0,1fr);gap:7px 10px;font-size:14.5px;margin-bottom:14px}
 .cl-info dt{color:var(--text3)}
 .cl-info dd{white-space:pre-wrap;overflow-wrap:anywhere}
 .cl-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cl-btns .btn{justify-content:center}
-.cl-btns .btn-gold{grid-column:1/-1}
 .cl-empty{padding:34px 24px;color:var(--text2)}
 .hs{list-style:none}
 .hs li{display:grid;grid-template-columns:16px 66px 44px minmax(0,1fr);gap:10px}
@@ -960,13 +964,63 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 }
 @media(min-width:769px) and (max-width:1180px){
   .cal-layout{grid-template-columns:1fr}
-  .cl-cols{grid-template-columns:180px minmax(0,1fr) 60px 196px;gap:12px}
+  .cl-list{--cl-cols:180px minmax(0,1fr) 60px;--cl-gap:12px;--cl-stage:184px}
 }
 @media(min-width:769px) and (max-width:980px){
-  .cl-cols{grid-template-columns:140px minmax(0,1fr) 190px}
+  .cl-list{--cl-cols:140px minmax(0,1fr)}
   .cl-cols>:nth-child(3){display:none}
   .cl-panel{grid-template-columns:1fr}
 }
+
+/* 연락·임대 만기·알림 (2단계) */
+.react{display:inline-block;padding:0 8px;border-radius:6px;font-size:12.5px;font-weight:700;margin-right:8px;background:#eceff4;color:#465064}
+.react[data-r="관심 있음"]{background:#dff5e6;color:#12693a}.react[data-r="고민 중"]{background:#fcf1cc;color:#735400}
+.react[data-r="다음에"]{background:#e6ecff;color:#2f49c2}.react[data-r="관심 없음"]{background:#fde5e3;color:#a3211a}
+.hs-text .hs-late{color:var(--red)}
+.hs-edit{border:none;background:transparent;color:var(--text3);font-size:12.5px;text-decoration:underline;cursor:pointer;padding:2px 6px;margin-left:4px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pick-btn{min-height:46px;padding:0 15px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:15px;font-weight:600;cursor:pointer}
+.pick-btn[aria-pressed="true"]{border-color:var(--gold);background:#eef2ff;color:var(--gold2)}
+.pick-btn[data-r="관심 있음"][aria-pressed="true"]{border-color:#23a559;background:#dff5e6;color:#12693a}
+.pick-btn[data-r="고민 중"][aria-pressed="true"]{border-color:#d9a400;background:#fcf1cc;color:#735400}
+.pick-btn[data-r="관심 없음"][aria-pressed="true"]{border-color:#d9463d;background:#fde5e3;color:#a3211a}
+.pick-btn[data-r="연락 안 됨"][aria-pressed="true"]{border-color:#737c8d;background:#eceff4;color:#465064}
+.pick-next{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pick-next .pick-btn{height:62px;padding:0;line-height:1.35}
+.pick-next .pick-btn span{display:block;font-size:13px;font-weight:400}
+.mini-h{font-size:15.5px;font-weight:700;color:var(--text);margin-bottom:10px}
+.lease{display:flex;flex-direction:column;gap:10px;padding:16px;margin-bottom:12px;border-radius:12px;background:var(--bg3)}
+.lease-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px;color:var(--text2)}
+.lease-top b{font-size:15.5px;color:var(--text)}
+.lease-terms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lease-terms .pick-btn{min-height:44px;padding:0;font-weight:700}
+.lease-terms .pick-btn[aria-pressed="true"]{background:var(--gold);color:#fff}
+.lease .fg{margin:0}
+.lease-end{font-size:16px;color:var(--text)}
+.range{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;color:var(--text3)}
+.ni-badge{margin-left:auto;min-width:22px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:11px;background:#c93a31;color:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.ni-badge:empty{display:none}
+.al-layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px}
+.al-main{flex:999 1 480px;min-width:0;display:flex;flex-direction:column;gap:18px}
+.al-side{flex:1 1 300px;min-width:0}
+.al-box{background:var(--bg2);border:1px solid #e6eaf3;border-radius:14px;padding:18px 22px 8px;box-shadow:var(--lift1)}
+.al-box h2{margin:0 0 12px;font-size:17px;font-weight:700}
+.al-box h2 span{margin-left:8px;font-size:14.5px;font-weight:400;color:var(--text3)}
+.al-row{display:flex;align-items:center;gap:16px;padding:15px 0;border-top:1px solid #edf0f6}
+.al-when{flex:0 0 92px;box-sizing:border-box;text-align:center;padding:4px 0;border-radius:8px;font-size:13.5px;font-weight:700;background:#eceff4;color:#465064}
+.al-when.late{background:#fde5e3;color:#a3211a}.al-when.due{background:#fcf1cc;color:#735400}.al-when.ev{background:#e6ecff;color:#2f49c2}
+.al-who{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;font-size:14px;color:var(--text3)}
+.al-who b{font-size:16.5px;color:var(--text)}
+.al-none{padding:14px 0 18px;border-top:1px solid #edf0f6;color:var(--text3)}
+.al-set{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid #edf0f6;font-size:14px;color:var(--text3);cursor:pointer}
+.al-set input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
+.al-set b{flex:1;font-size:15px;font-weight:600;color:var(--text)}
+.al-cards{position:fixed;right:20px;bottom:76px;z-index:480;display:flex;flex-direction:column;gap:10px;width:340px;max-width:calc(100vw - 32px)}
+.al-card{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:14px 16px;box-shadow:0 20px 44px -16px rgba(40,60,110,.5),0 3px 10px rgba(40,60,110,.12);display:flex;align-items:flex-start;gap:10px}
+.al-card-txt{flex:1;min-width:0;border:none;background:transparent;text-align:left;font-family:var(--font);font-size:14.5px;line-height:1.5;color:var(--text2);white-space:pre-line;overflow-wrap:anywhere;cursor:pointer;padding:0}
+.al-card-txt b{display:block;font-size:15.5px;color:var(--text)}
+.al-card-x{width:36px;height:36px;margin:-6px -8px 0 0;border:none;background:transparent;font-size:16px;color:var(--text3);cursor:pointer}
+@media(max-width:768px){.al-box{padding:16px 16px 6px}.al-row{gap:10px}.al-when{flex-basis:78px;font-size:12.5px}.al-cards{right:16px;bottom:84px}.pick-next .pick-btn{font-size:13px}.pick-next .pick-btn span{font-size:12px}}
 
 /* 공휴일: 날짜는 빨갛게, 이름은 날짜 옆 (휴대폰은 칸이 좁아 날짜만, 이름은 날짜를 누르면 목록 위에) */
 .cd.holiday .cd-num{color:#c62828}
@@ -990,10 +1044,10 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 /* 누를 수 있는 카드만 올리면 떠오름 */
 .contract-row,.prop-card,.notice-card,.inq-card{transition:transform .22s var(--spring),box-shadow .22s,border-color .15s,background .15s}
 /* 버튼: 아래 두께가 있고 누르면 들어갔다 튀어나옴 */
-button.btn,.prop-action-btn,.cal-nav-btn,.today-btn,.ev-type-btn,.sv-btn-call,.sv-btn-copy,.ld-btn-primary{box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3);transition:transform .22s var(--spring),box-shadow .15s,background .15s,border-color .15s}
+button.btn,.pick-btn,.prop-action-btn,.cal-nav-btn,.today-btn,.ev-type-btn,.sv-btn-call,.sv-btn-copy,.ld-btn-primary{box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3);transition:transform .22s var(--spring),box-shadow .15s,background .15s,border-color .15s}
 button.btn-gold,.sv-btn-call,.ld-btn-primary{background:linear-gradient(180deg,#5068e2,#3f5bd9);border-color:transparent;box-shadow:0 2px 0 var(--edge-gold),0 8px 14px -6px rgba(63,91,217,.5),inset 0 1px 0 rgba(255,255,255,.2)}
 button.btn-red{box-shadow:0 2px 0 #efc4c4,0 5px 10px -6px rgba(179,38,30,.25)}
-button.btn:active,.prop-action-btn:active,.cal-nav-btn:active,.today-btn:active,.ev-type-btn:active,.sv-btn-call:active,.sv-btn-copy:active,.ld-btn-primary:active{transform:translateY(2px);box-shadow:0 0 0 var(--edge),0 1px 2px rgba(40,60,110,.2);transition-duration:.06s}
+button.btn:active,.pick-btn:active,.prop-action-btn:active,.cal-nav-btn:active,.today-btn:active,.ev-type-btn:active,.sv-btn-call:active,.sv-btn-copy:active,.ld-btn-primary:active{transform:translateY(2px);box-shadow:0 0 0 var(--edge),0 1px 2px rgba(40,60,110,.2);transition-duration:.06s}
 button.btn:disabled{transform:none}
 /* 고른 탭·단계·메뉴 */
 .tab,.cl-chip,.ni{transition:transform .22s var(--spring),box-shadow .15s,background .15s,color .15s}
@@ -1198,6 +1252,9 @@ button.btn:disabled{transform:none}
     <div class="ni" onclick="go('clients',this)">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3 2.2-5 5-5s5 2 5 5M11 3c2 0 4 1.5 4 4.5M11 8.5c1.5.5 4 2 4 5.5"/></svg>고객관리
     </div>
+    <div class="ni" id="navAlerts" onclick="go('alerts',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1.5A4.5 4.5 0 003.5 6c0 4-1.5 5-1.5 5h12s-1.5-1-1.5-5A4.5 4.5 0 008 1.5zM6.500 13.500a1.600 1.600 0 003 0"/></svg>알림<span class="ni-badge" id="alertBadge"></span>
+    </div>
     <div class="ni" onclick="go('settlement',this)">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 12V4M6 12V7M10 12V5M14 12V2"/><path d="M1 14h14"/></svg>정산관리
     </div>
@@ -1301,7 +1358,7 @@ button.btn:disabled{transform:none}
       <div class="filters">
         <div class="sbar">
           <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="4"/><path d="M9 9l2.5 2.5"/></svg>
-          <input type="text" id="csearch" placeholder="이름, 전화번호, 메모 검색..." oninput="renderClients()">
+          <input type="text" id="csearch" placeholder="이름, 전화번호, 지역, 메모 검색..." oninput="renderClients()">
         </div>
         <button type="button" class="btn cl-filter-btn" id="clFilterBtn" aria-expanded="false" onclick="toggleClientFilters()">필터</button>
         <div class="cl-selects" id="clSelects">
@@ -1313,7 +1370,7 @@ button.btn:disabled{transform:none}
       </div>
       </div>
       <div class="cl-list" aria-label="고객 목록">
-        <div class="cl-head cl-cols"><span>고객</span><span>찾는 조건 / 메모</span><span>인입일</span><span>진행</span></div>
+        <div class="cl-head cl-line"><div class="cl-cols"><span>고객</span><span>찾는 조건 / 메모</span><span>인입일</span></div><span class="cl-stage">진행</span></div>
         <div id="clientRows"></div>
       </div>
       <div class="tbl-wrap">
@@ -1322,6 +1379,18 @@ button.btn:disabled{transform:none}
           <thead><tr><th>중요도</th><th>인입일</th><th>고객명</th><th>전화번호</th><th>유형</th><th>진행단계</th><th>찾는 조건 / 메모</th><th>관리</th></tr></thead>
           <tbody id="clientTable"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- ALERTS (알림) -->
+    <div class="page" id="p-alerts">
+      <div class="al-layout">
+        <div class="al-main" id="alertLists"></div>
+        <section class="al-box al-side">
+          <h2>언제 알려드릴까요?</h2>
+          <div id="alertSettings"></div>
+          <p style="padding:12px 0 14px;border-top:1px solid #edf0f6;font-size:13.5px;color:var(--text3)">브로키드를 열어 둔 동안에만 화면 오른쪽 아래에 떠요.</p>
+        </section>
       </div>
     </div>
 
@@ -2063,6 +2132,7 @@ button.btn:disabled{transform:none}
   <div class="quick-pop-head" id="qpDate"></div>
   <div class="quick-pop-item" onclick="qpAdd('inip')"><span class="qp-dot" style="background:var(--c-inip-dot)"></span>고객인입</div>
   <div class="quick-pop-item" onclick="qpAdd('meeting')"><span class="qp-dot" style="background:var(--c-meeting-dot)"></span>미팅</div>
+  <div class="quick-pop-item" onclick="qpAdd('contact')"><span class="qp-dot" style="background:var(--c-contact-dot)"></span>연락</div>
   <div class="quick-pop-item" onclick="qpAdd('deposit')"><span class="qp-dot" style="background:var(--c-deposit-dot)"></span>계약금 입금</div>
   <div class="quick-pop-item" onclick="qpAdd('sign')"><span class="qp-dot" style="background:var(--c-sign-dot)"></span>계약서 작성</div>
   <div class="quick-pop-item" onclick="qpAdd('balance')"><span class="qp-dot" style="background:var(--c-balance-dot)"></span>잔금</div>
@@ -2360,13 +2430,14 @@ button.btn:disabled{transform:none}
           <select id="ev-type" onchange="onEvTypeChange()">
             <option value="inip">고객인입</option>
             <option value="meeting">미팅</option>
+            <option value="contact">연락</option>
             <option value="deposit">계약금 입금</option>
             <option value="sign">계약서 작성</option>
             <option value="balance">잔금</option>
             <option value="general">일반일정</option>
           </select>
         </div>
-        <div class="fg"><label>날짜 *</label><input type="date" id="ev-date"></div>
+        <div class="fg"><label>날짜 *</label><input type="date" id="ev-date" onchange="renderLease('ev')"></div>
       </div>
       <div class="fr">
         <div class="fg"><label>시간</label><input type="time" id="ev-time" value="12:00"></div>
@@ -2389,7 +2460,7 @@ button.btn:disabled{transform:none}
       <!-- 기존 고객 연결 -->
       <div id="link-section" style="display:none">
         <div class="fg">
-          <label>연결 고객 <span style="color:var(--text3);font-weight:400">(선택사항)</span></label>
+          <label>연결 고객 <span id="ev-client-opt" style="color:var(--text3);font-weight:400">(선택사항)</span></label>
           <div class="client-search-wrap" id="clientSearchWrap">
             <div class="client-search-input-row">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" style="flex-shrink:0;color:var(--text3)"><circle cx="5" cy="5" r="4"/><path d="M9 9l2.5 2.5"/></svg>
@@ -2402,6 +2473,7 @@ button.btn:disabled{transform:none}
         </div>
         <div id="linked-client-box" style="display:none;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:9px 12px;margin-bottom:12px;font-size:14px"></div>
         <div class="fg"><label>메모</label><textarea id="ev-memo" placeholder="장소, 상세 내용..."></textarea></div>
+        <div id="lease-ev"></div>
       </div>
     </div>
     <div class="modal-foot">
@@ -2432,7 +2504,20 @@ button.btn:disabled{transform:none}
         <div class="fg"><label>고객 유형</label><select id="c-type"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div>
         <div class="fg"><label>중요도</label><select id="c-priority"><option value="1">★ 낮음</option><option value="2" selected>★★ 중간</option><option value="3">★★★ 최고</option></select></div>
       </div>
-      <div class="fg"><label>찾는 조건 / 메모</label><textarea id="c-memo" placeholder="강남구 역세권, 30평 이상, 특이사항..."></textarea></div>
+      <div class="fr">
+        <div class="fg"><label>회사</label><input type="text" id="c-company" maxlength="60"></div>
+        <div class="fg"><label>진행 단계</label><select id="c-stage"><option value="">일정에 맞춰 자동</option><option>문의</option><option>추천</option><option>미팅</option><option>협상</option><option>계약</option><option>종료</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>지역</label><input type="text" id="c-region" maxlength="60" placeholder="역삼동"></div>
+        <div class="fg"><label>평수</label><div class="range"><input type="number" id="c-areaMin" min="0" step="any" inputmode="decimal" aria-label="최소 평수" placeholder="30"><span>~</span><input type="number" id="c-areaMax" min="0" step="any" inputmode="decimal" aria-label="최대 평수" placeholder="50"></div></div>
+      </div>
+      <div class="gr3">
+        <div class="fg"><label>보증금 (만원 이내)</label><input type="text" id="c-deposit" inputmode="numeric" placeholder="5,000" oninput="this.value=formatMoney(this.value)"></div>
+        <div class="fg"><label>월세 (만원 이내)</label><input type="text" id="c-rent" inputmode="numeric" placeholder="350" oninput="this.value=formatMoney(this.value)"></div>
+        <div class="fg"><label>입주 시기</label><input type="text" id="c-moveIn" maxlength="60" placeholder="2월 초"></div>
+      </div>
+      <div class="fg"><label>메모</label><textarea id="c-memo" placeholder="주차 2대, 역 도보 5분, 특이사항..."></textarea></div>
 
       <!-- 신규 고객: 일정 추가 -->
       <div id="cNewSchedule" style="display:none">
@@ -2457,7 +2542,8 @@ button.btn:disabled{transform:none}
         <div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px">일정 이력</div>
-          <button type="button" class="btn btn-sm" onclick="openClientAddEvent()" style="font-size:13px;min-height:26px;padding:3px 10px">+ 일정 추가</button>
+          <span style="display:flex;gap:6px"><button type="button" class="btn btn-sm" onclick="const id=editClientId;closeClientModal();openContactDone(id)" style="font-size:13px;min-height:26px;padding:3px 10px">연락 기록</button>
+          <button type="button" class="btn btn-sm" onclick="openClientAddEvent()" style="font-size:13px;min-height:26px;padding:3px 10px">+ 일정 추가</button></span>
         </div>
         <div id="cEvAddForm" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border)">
           <div class="fr">
@@ -2491,6 +2577,26 @@ button.btn:disabled{transform:none}
     </div>
   </div>
 </div>
+
+<!-- 연락 기록 -->
+<div class="modal" id="mContactDone">
+  <div class="modal-box" role="dialog" aria-labelledby="cdTitle">
+    <div class="modal-head">
+      <div><div class="modal-title" id="cdTitle"></div><div id="cdSub" style="font-size:14.5px;color:var(--text3)"></div></div>
+      <button type="button" class="modal-close" aria-label="닫기" onclick="closeContactDone()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="pick" id="cdReact" role="group" aria-label="손님 반응"></div>
+      <div class="fg"><input type="text" id="cdNote" maxlength="300" aria-label="메모" placeholder="한 줄 메모 (선택)" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveContactDone()"></div>
+      <div id="cdNextWrap"><div class="mini-h" style="margin-top:18px">다음 연락</div><div class="pick pick-next" id="cdNext" role="group" aria-label="다음 연락"></div></div>
+    </div>
+    <div class="modal-foot">
+      <div><button type="button" class="btn btn-red" id="cdDel" onclick="deleteLog(_cd.editId)">삭제</button></div>
+      <div class="modal-foot-right" style="flex:1"><button type="button" class="btn btn-gold" id="cdSave" style="flex:1" onclick="saveContactDone()"></button></div>
+    </div>
+  </div>
+</div>
+<div class="al-cards" id="alertCards" role="status"></div>
 
 <!-- CONTACT MODAL (주소록) -->
 <div class="modal" id="mContact">
@@ -2893,7 +2999,7 @@ button.btn:disabled{transform:none}
       </div>
       <div class="fr">
         <div class="fg"><label>계약 유형</label>
-          <select id="ctm-contractType" onchange="updateContractField('contractType',this.value)">
+          <select id="ctm-contractType" onchange="updateContractField('contractType',this.value);renderLease('ct')">
             <option value="">선택</option>
             <option value="매매">매매</option>
             <option value="전세">전세</option>
@@ -2916,6 +3022,8 @@ button.btn:disabled{transform:none}
           <input type="text" id="ctm-maintenance" inputmode="numeric" placeholder="0" oninput="onMoneyInput(this,'maintenance')">
         </div>
       </div>
+
+      <div id="lease-ct"></div>
 
       <hr class="section-divider" style="border:none;border-top:1px solid var(--border);margin:16px 0 12px">
 
@@ -3087,6 +3195,7 @@ function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.
 // UUID(문자열)와 로컬 숫자 ID 모두 안전하게 비교
 function idEq(a,b){return a!=null&&b!=null&&String(a)===String(b);}
 
+let logs = [];  // 연락·조건 변경 기록 (본인 것만, 이 PC에는 저장하지 않음)
 let clients    = ld(KEY.clients)    || mkClients();
 let events     = ld(KEY.events)     || mkEvents();
 let fees       = ld(KEY.fees)       || [];
@@ -3233,10 +3342,11 @@ function go(id,el){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   $('p-'+id).classList.add('on');
   if(el)el.classList.add('on');
-  $('ptitle').textContent={schedule:'일정관리',clients:'고객관리',settlement:'정산관리',properties:'매물관리',team:'팀 관리',contacts:'전화번호',juso:'주소검색',settings:'설정',notices:'공지사항',inquiries:'문의하기',admin:'관리자'}[id]||id;
+  $('ptitle').textContent={schedule:'일정관리',clients:'고객관리',alerts:'알림',settlement:'정산관리',properties:'매물관리',team:'팀 관리',contacts:'전화번호',juso:'주소검색',settings:'설정',notices:'공지사항',inquiries:'문의하기',admin:'관리자'}[id]||id;
   curPage=id;document.body.dataset.page=id;
   if(id==='schedule')drawCal();
   else if(id==='clients'){buildMF();renderClients();}
+  else if(id==='alerts')renderAlerts();
   else if(id==='settlement')renderSettlement();
   else if(id==='properties'){renderProperties();syncPropertiesFromCloud();}
   else if(id==='team'){switchTeamTab('properties');syncTeamPropertiesFromCloud();}
@@ -3504,6 +3614,7 @@ let qpDate=null;
 const EV={
   inip:   {label:'고객인입',cls:'ev-inip',   color:'var(--c-inip)'},
   meeting:{label:'미팅',    cls:'ev-meeting', color:'var(--c-meeting)'},
+  contact:{label:'연락',    cls:'ev-contact', color:'var(--c-contact)'},
   deposit:{label:'계약금',  cls:'ev-deposit', color:'var(--c-deposit)'},
   sign:   {label:'계약서',  cls:'ev-sign',    color:'var(--c-sign)'},
   balance:{label:'잔금',    cls:'ev-balance', color:'var(--c-balance)'},
@@ -3540,7 +3651,7 @@ function drawCal(){
     if(holidayName(ds))cls+=' holiday';
     if(!other&&ds===todayStr())cls+=' today';
     if(selDate===ds)cls+=' sel';
-    const de=other?[]:events.filter(e=>e.date===ds);
+    const de=other?[]:calItems(ds);
     const evH=de.slice(0,3).map(e=>{
       const lbl=EV[e.type]?.label||e.type;
       const c=e.cid?clients.find(x=>idEq(x.id, e.cid)):null;
@@ -3556,6 +3667,7 @@ function drawCal(){
   $('calGrid').innerHTML=html;
   renderDayEv(selDate||todayStr());
   renderMonthEv();
+  updateAlertBadge();
 }
 
 function onCellClick(ev,ds){
@@ -3690,7 +3802,7 @@ function _evTag(type){return `<span class="ev-tag ${EV[type]?.cls||''}">${escHtm
 function renderDayEv(ds){
   showDayHoliday('dayHoliday',ds);
   const el=$('dayEvList');
-  const de=events.filter(e=>e.date===ds).sort((a,b)=>evTime(a).localeCompare(evTime(b)));
+  const de=calItems(ds).sort((a,b)=>evTime(a).localeCompare(evTime(b)));
   $('dayCount').textContent=de.length?de.length+'건':'';
   if(!de.length){el.innerHTML='<div class="empty">일정이 없습니다</div>';return;}
   el.innerHTML=de.map(e=>{
@@ -3707,8 +3819,9 @@ function renderDayEv(ds){
         ${subs.map(t=>`<span class="dl-sub">${escHtml(t)}</span>`).join('')}
       </div>
       <div class="day-ev-actions">
-        <button type="button" class="day-ev-btn" data-action="edit-event" data-id="${id}">수정</button>
-        <button type="button" class="day-ev-btn del" data-action="del-event" data-id="${id}">삭제</button>
+        ${e._log?`<button type="button" class="day-ev-btn" data-id="${id}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>
+        <button type="button" class="day-ev-btn" data-id="${id}" onclick="openContactPlan(this.dataset.id)">수정</button>`:`<button type="button" class="day-ev-btn" data-action="edit-event" data-id="${id}">수정</button>
+        <button type="button" class="day-ev-btn del" data-action="del-event" data-id="${id}">삭제</button>`}
       </div>
     </div>`;
   }).join('');
@@ -3764,15 +3877,10 @@ function buildMF(){
 }
 
 // ─── 진행 상태: 달력 일정만 보고 자동 계산 (저장하지 않음) ───
-const PROGRESS=[
-  {key:'before',  label:'문의'},
-  {key:'soon',    label:'미팅 예정'},
-  {key:'met',     label:'미팅함'},
-  {key:'deposit', label:'계약금'},
-  {key:'contract',label:'계약'},
-  {key:'paid',    label:'잔금 완료'},
-];
-const PROGRESS_LABEL=Object.fromEntries(PROGRESS.map(p=>[p.key,p.label]));
+// 진행 단계: 손님마다 직접 고르고, 고르기 전에는 일정으로 계산한 상태(clientProgress)를 보여준다
+const STAGES=['문의','추천','미팅','협상','계약','종료'];
+const KIND_STAGE={before:'문의',soon:'미팅',met:'미팅',deposit:'계약',contract:'계약',paid:'계약'};
+const HIST_LABEL={change:'조건 변경',lease:'임대 만기'};
 
 // 시간 없이 저장된 일정은 불러올 때 12:00으로 채워지므로 noTime으로 구분
 function evTime(e){return e.noTime?'':(e.time||'').slice(0,5);}
@@ -3847,6 +3955,10 @@ function clientHistory(c,evs,now){
   };
   if(!items.some(x=>x.type==='inip')&&c.date)items.push({date:c.date,time:'',type:'inip',text:'',later:false});
   cts.forEach(ct=>{add('sign',ct.signDate,ctText(ct));if(!evs.some(e=>idEq(e.id,ct.balanceEventId)))add('balance',ct.balanceDate,ctText(ct));});
+  cts.forEach(ct=>{if(ct.leaseEnd)items.push({date:ct.leaseEnd,time:'',type:'lease',text:ctText(ct),later:ct.leaseEnd>=now.slice(0,10)});});
+  logs.filter(l=>idEq(l.cid,c.id)).forEach(l=>items.push(l.kind==='change'
+    ?{date:l.date,time:l.time,type:'change',text:changeText(l.detail),later:false}
+    :{date:l.date,time:l.time,type:'contact',text:[l.memo,l.note].filter(Boolean).join(' · '),react:l.reaction,later:!l.done,late:!l.done&&l.date<now.slice(0,10),logId:l.id}));
   const rank=x=>x.type==='inip'?0:1;
   return items.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b)||a.time.localeCompare(b.time));
 }
@@ -3878,7 +3990,7 @@ function renderClients(){
   const fm=$('fmonth').value;
   const fp=$('fpriority').value;
   const data=clients.filter(c=>{
-    if(q&&!c.name.toLowerCase().includes(q)&&!(c.phone||'').includes(q)&&!(c.memo||'').toLowerCase().includes(q))return false;
+    if(q&&!c.name.toLowerCase().includes(q)&&!(c.phone||'').includes(q)&&!(c.memo||'').toLowerCase().includes(q)&&!`${c.region||''} ${c.company||''}`.toLowerCase().includes(q))return false;
     if(ft&&c.ctype!==ft)return false;
     if(fm&&!c.date.startsWith(fm))return false;
     if(fp&&String(c.priority)!==fp)return false;
@@ -3894,29 +4006,34 @@ function _renderClientList(data,byClient){
   const now=nowStamp();
   const rows=data.map(c=>{
     const evs=byClient.get(String(c.id))||[];
-    return{c,evs,p:clientProgress(evs,now)};
+    const p=clientProgress(evs,now);
+    return{c,evs,p,stage:clientStage(c,p)};
   });
-  const shown=clientStageFilter?rows.filter(r=>r.p.kind===clientStageFilter):rows;
-  $('clientChips').innerHTML=[{key:'',label:'전체'},...PROGRESS].map(s=>{
-    const on=s.key===clientStageFilter;
-    const n=s.key?rows.filter(r=>r.p.kind===s.key).length:rows.length;
-    return `<button type="button" class="cl-chip${on?' on':''}" aria-pressed="${on}" onclick="setClientStage('${s.key}')">${s.label} ${n}</button>`;
+  const shown=clientStageFilter?rows.filter(r=>r.stage===clientStageFilter):rows;
+  $('clientChips').innerHTML=['',...STAGES].map(k=>{
+    const on=k===clientStageFilter;
+    const n=k?rows.filter(r=>r.stage===k).length:rows.length;
+    return `<button type="button" class="cl-chip${on?' on':''}" aria-pressed="${on}" onclick="setClientStage('${k}')">${k||'전체'} ${n}</button>`;
   }).join('');
   const nFilter=['ftypes','fmonth','fpriority'].filter(id=>$(id).value).length;
   $('clFilterBtn').textContent=nFilter?`필터 ${nFilter}`:'필터';
   $('clFilterBtn').classList.toggle('active',nFilter>0);
 
-  $('clientRows').innerHTML=shown.length?shown.map(({c,evs,p})=>{
+  $('clientRows').innerHTML=shown.length?shown.map(({c,evs,p,stage})=>{
+    const note=clientNote(c,evs,p,stage,now);
+    const cond=condText(c);
     const id=escHtml(String(c.id));
     const open=idEq(openClientId,c.id);
     const lines=(c.memo||'').split('\n').map(s=>s.trim()).filter(Boolean);
     return `<div class="cl-item${open?' open':''}">
+      <div class="cl-line">
       <button type="button" class="cl-row cl-cols" data-id="${id}" aria-expanded="${open}" onclick="toggleClientRow(this.dataset.id)">
         <span class="cl-cell"><span class="cl-name">${escHtml(c.name)}<span class="cl-stars" aria-label="중요도 ${c.priority}">${'★'.repeat(c.priority)}</span></span><span class="cl-sub">${escHtml(c.phone||'')}</span></span>
-        <span class="cl-cell"><span class="cl-line1">${escHtml(lines[0]||'-')}</span><span class="cl-sub">${escHtml(lines.slice(1).join(' '))}</span></span>
+        <span class="cl-cell"><span class="cl-line1">${escHtml(cond||lines[0]||'-')}</span><span class="cl-sub">${escHtml((cond?lines:lines.slice(1)).join(' '))}</span></span>
         <span class="cl-date">${shortDate(c.date)}</span>
-        <span class="cl-stage"><span class="pg pg-${p.kind}">${PROGRESS_LABEL[p.kind]}</span><span class="cl-note">${escHtml(p.note)}</span></span>
       </button>
+      <div class="cl-stage"><select class="pg pg-${stage}" data-id="${id}" aria-label="${escHtml(c.name)} 진행 단계" onchange="changeClientStage(this.dataset.id,this.value)">${STAGES.map(k=>`<option${k===stage?' selected':''}>${k}</option>`).join('')}</select><span class="cl-note${note.late?' late':''}">${escHtml(note.text)}</span></div>
+      </div>
       ${open?_clientPanelHtml(c,evs,now):''}
     </div>`;
   }).join(''):`<div class="cl-empty">${clients.length?'조건에 맞는 고객이 없어요.':'아직 고객이 없어요. 오른쪽 위 "직접 추가"를 눌러 등록하세요.'}</div>`;
@@ -3926,13 +4043,14 @@ function _clientPanelHtml(c,evs,now){
   const id=escHtml(String(c.id));
   const hist=clientHistory(c,evs,now).map(h=>`<li class="${h.later?'later':''}" style="--dot:var(--c-${h.type}-dot)">
       <span class="hs-line" aria-hidden="true"></span><span>${shortDate(h.date)}</span><span>${h.time}</span>
-      <span class="hs-text"><b style="color:var(--c-${h.type})">${escHtml(EV[h.type]?.label||h.type)}</b>${escHtml(h.text)}${h.later?'<em>예정</em>':''}</span></li>`).join('');
+      <span class="hs-text"><b style="color:var(--c-${h.type})">${escHtml(HIST_LABEL[h.type]||EV[h.type]?.label||h.type)}</b>${h.react?`<span class="react" data-r="${escHtml(h.react)}">${escHtml(h.react)}</span>`:''}${escHtml(h.text)}${h.late?'<em class="hs-late">지남</em>':h.later?'<em>예정</em>':''}${h.logId?`<button type="button" class="hs-edit" data-id="${escHtml(String(h.logId))}" onclick="editLog(this.dataset.id)">수정</button>`:''}</span></li>`).join('');
   return `<div class="cl-panel">
     <ol class="hs" aria-label="히스토리">${hist}</ol>
     <div>
-      <dl class="cl-info"><dt>유형</dt><dd>${escHtml(c.ctype||'-')}</dd><dt>메모</dt><dd>${escHtml(c.memo||'-')}</dd></dl>
+      <dl class="cl-info"><dt>회사</dt><dd>${escHtml(c.company||'-')}</dd><dt>유형</dt><dd>${escHtml(c.ctype||'-')}</dd><dt>입주</dt><dd>${escHtml(c.moveIn||'-')}</dd><dt>메모</dt><dd>${escHtml(c.memo||'-')}</dd></dl>
       <div class="cl-btns">
-        <button type="button" class="btn btn-gold" data-id="${id}" onclick="addEventForClient(this.dataset.id)">일정 추가</button>
+        <button type="button" class="btn btn-gold" data-id="${id}" onclick="openContactDone(this.dataset.id)">연락 기록</button>
+        <button type="button" class="btn" data-id="${id}" onclick="addEventForClient(this.dataset.id)">일정 추가</button>
         <button type="button" class="btn" data-action="open-client" data-id="${id}">수정</button>
         <button type="button" class="btn btn-red" data-action="del-client" data-id="${id}">삭제</button>
       </div>
@@ -4433,7 +4551,7 @@ function renderContracts(){
           <span class="cc-status ${isSaved?'saved':'unsaved'}">${isSaved?'✓ 저장':'미저장'}</span>
         </div>
         <div class="cr-info-line">
-          <span class="cr-date">잔금 ${ct.balanceDate||'-'}</span>
+          <span class="cr-date">잔금 ${ct.balanceDate||'-'}</span>${ct.leaseEnd?`<span class="cr-date">만기 ${ct.leaseEnd}</span>`:''}
           ${ct.address?`<span class="cr-addr">${escHtml(ct.address)}</span>`:'<span class="cr-addr-empty">매물 주소 미입력</span>'}
         </div>
         <div class="cr-fee-line">
@@ -4591,6 +4709,8 @@ function openContractModal(contractId){
   $('ctm-monthly').value=formatMoney(ct.monthly);
   $('ctm-maintenance').value=formatMoney(ct.maintenance);
   $('ctm-memo').value=ct.memo||'';
+  initLease('ct',ct.leaseEnd||'',ct.balanceDate||'');
+  renderLease('ct');
 
   // 모달 열 때 Supabase payment ID 스냅샷 (save 시 삭제 감지용)
   _originalPaymentIds=(ct.payments||[]).filter(p=>p._supabase).map(p=>String(p.id));
@@ -4747,6 +4867,10 @@ async function saveContractFromModal(){
     alert('수수료 수령일을 입력해주세요.\n금액이 있는 수령 내역에는 날짜가 필요합니다.');
     return;
   }
+  const leaseEnd=leaseValue('ct');
+  if(leaseEnd===undefined){alert('임대 만기일을 입력해주세요.');return;}
+  const prevLease=ct.leaseEnd;
+  ct.leaseEnd=leaseEnd;
   _contractSaving=true;
   try{
     await _saveContract(ct);
@@ -4754,6 +4878,7 @@ async function saveContractFromModal(){
     // 창을 닫지 않고 입력 내용을 유지 → 다시 저장 가능
     console.error('[saveContractFromModal]',err);
     ct._saved=false;
+    ct.leaseEnd=prevLease;
     alert('계약 저장에 실패했습니다.\n입력한 내용은 그대로 있으니 잠시 후 다시 저장해주세요.\n\n('+(err?.message||'알 수 없는 오류').substring(0,80)+')');
     return;
   }finally{_contractSaving=false;}
@@ -4782,7 +4907,8 @@ async function _saveContract(ct){
       memo:ct.memo||null,
       is_saved:true,
       client_id:ct.cid||null,
-      balance_event_id:ct.balanceEventId||null
+      balance_event_id:ct.balanceEventId||null,
+      lease_end:ct.leaseEnd||null
     };
     if(ct._supabase){
       // 수정
@@ -4850,6 +4976,7 @@ let editClientId=null;
 function openEventModal(eventId, date, presetType){
   closeQuickPop();closeMP();
   editEvId=eventId||null;
+  editLogId=null;
   if(eventId){
     // Edit mode
     const e=events.find(x=>idEq(x.id,eventId));
@@ -4860,18 +4987,14 @@ function openEventModal(eventId, date, presetType){
     $('ev-date').value=e.date;
     $('ev-time').value=e.noTime?'':(e.time||'12:00');
     $('ev-title').value=e.title||'';
-    // For inip in edit mode, show link section (client already created)
-    if(e.type==='inip'){
-      $('inip-section').style.display='none';
-      $('link-section').style.display='block';
-      renderEvTypeBtns();
-    } else {
-      onEvTypeChange();
-    }
+    onEvTypeChange();
     // Set linked client - always go through ID-based helper (no name mismatch possible)
     clearClientSelection();
     if(e.cid)renderLinkedClientBox(e.cid);
     $('ev-memo').value=e.memo||'';
+    const lct=contracts.find(ct=>idEq(ct.balanceEventId,e.id));
+    initLease('ev',lct?.leaseEnd||'',e.date);
+    renderLease('ev');
   } else {
     // New mode
     $('evModalTitle').textContent='일정 추가';
@@ -4887,6 +5010,7 @@ function openEventModal(eventId, date, presetType){
     $('inip-ctype').value='사무실';
     $('ev-memo').value='';
     clearClientSelection();
+    initLease('ev','','');
     onEvTypeChange();
   }
   $('mEvent').classList.add('open');
@@ -4895,6 +5019,7 @@ function openEventModal(eventId, date, presetType){
 function closeEventModal(){
   $('mEvent').classList.remove('open');
   editEvId=null;
+  editLogId=null;
   // 다음에 모달 열 때 잔존 데이터 방지
   clearClientSelection();
 }
@@ -4903,7 +5028,10 @@ function closeEventModal(){
 function pickEvType(t){$('ev-type').value=t;onEvTypeChange();}
 function renderEvTypeBtns(){
   const cur=$('ev-type').value;
-  $('evTypeBtns').innerHTML=Object.keys(EV).map(t=>{
+  // 연락은 다른 표에 저장되므로, 이미 있는 일정과 연락은 서로 바꾸지 않는다
+  const types=Object.keys(EV).filter(t=>editLogId?t==='contact':editEvId?t!=='contact':true);
+  [...$('ev-type').options].forEach(o=>{o.hidden=o.disabled=!types.includes(o.value);});
+  $('evTypeBtns').innerHTML=types.map(t=>{
     const on=t===cur;
     return `<button type="button" class="ev-type-btn" aria-pressed="${on}" onclick="pickEvType('${t}')" style="${on?`border-color:var(--c-${t}-dot);background:var(--c-${t}-dim);color:var(--c-${t})`:''}">${EV[t].label}</button>`;
   }).join('');
@@ -4916,6 +5044,16 @@ function onEvTypeChange(){
   const isInipNew=t==='inip'&&!editEvId;
   $('inip-section').style.display=isInipNew?'block':'none';
   $('link-section').style.display=isInipNew?'none':'block';
+  const isContact=t==='contact';
+  document.querySelector('.ev-title-fg').style.display=isContact?'none':'';
+  $('ev-client-opt').style.display=isContact?'none':'';
+  if(!editEvId&&!editLogId){
+    // 연락은 시간을 비워 두고, 다른 일정으로 돌아오면 기본 시간으로
+    if(isContact&&$('ev-time').value==='12:00')$('ev-time').value='';
+    else if(!isContact&&!$('ev-time').value&&_evWasContact)$('ev-time').value='12:00';
+  }
+  _evWasContact=isContact;
+  renderLease('ev');
   // 신규 inip 모드에선 황금색 박스 강제 숨김 + hidden cid 비우기 (다른 고객 매칭 방지)
   if(isInipNew){
     $('ev-client').value='';
@@ -5004,6 +5142,7 @@ function renderLinkedClientBox(cid){
   search.value=c.name;
   clearBtn.style.display='inline';
   if(row)row.classList.add('cs-selected');
+  renderLease('ev');
   box.style.display='block';
   box.innerHTML=`<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
     <strong style="color:var(--text)">${escHtml(c.name)}</strong>
@@ -5033,6 +5172,8 @@ function showLinkedClient(){
 }
 
 async function saveEvent(){
+  if($('ev-type').value==='contact')return saveContactPlan();
+  if($('ev-type').value==='balance'&&leaseValue('ev')===undefined){alert('임대 만기일을 입력해주세요.');return;}
   const type=$('ev-type').value;
   const date=$('ev-date').value;
   const time=$('ev-time').value;
@@ -5093,11 +5234,7 @@ async function saveEvent(){
               })
               .select().single();
             if(error){alert('고객 등록 실패: '+error.message);return;}
-            clients.push({
-              id:created.id, name:created.name, phone:created.phone,
-              ctype:created.ctype, priority:created.priority,
-              memo:created.memo||'', date:created.inquiry_date||date, _supabase:true
-            });
+            clients.push(_clientFromRow(created));
             newClientId=created.id;
             toast(`고객 "${name}" 등록 완료 (클라우드)`);
           }catch(err){alert('고객 등록 중 오류: '+err.message);return;}
@@ -5190,6 +5327,11 @@ async function saveEvent(){
 
   persist();
   syncContractsFromEvents();
+  const savedEv=editEvId?events.find(e=>idEq(e.id,editEvId)):events[events.length-1];
+  if(savedEv){
+    if(type==='balance')await _saveLeaseFromEvent(savedEv);
+    await advanceStage(savedEv.cid,type);
+  }
   closeEventModal();
   const p=date.split('-');
   calY=parseInt(p[0]);calM=parseInt(p[1])-1;selDate=date;
@@ -5239,6 +5381,7 @@ function openClientModal(id){
     $('c-type').value=c.ctype;
     $('c-priority').value=c.priority;
     $('c-memo').value=c.memo||'';
+    _fillWant(c);
     $('cNewSchedule').style.display='none';
     $('cScheduleHistory').style.display='';
     $('cEvAddForm').style.display='none';
@@ -5248,6 +5391,7 @@ function openClientModal(id){
     $('cDelBtn').style.display='none';
     $('c-name').value='';$('c-phone').value='';$('c-memo').value='';
     $('c-priority').value='2';$('c-type').value='사무실';
+    _fillWant({});
     $('cNewSchedule').style.display='';
     $('cScheduleHistory').style.display='none';
     $('c-ev-date').value='';
@@ -5268,7 +5412,17 @@ async function saveClient(){
   const ctype = $('c-type').value;
   const priority = parseInt($('c-priority').value);
   const memo = $('c-memo').value.trim();
-  
+  const txt = id => $(id).value.trim() || null;
+  const num = id => $(id).value.trim() === '' ? null : Number($(id).value);
+  const money = id => $(id).value.trim() === '' ? null : parseMoney($(id).value);
+  const want = {
+    company: txt('c-company'), stage: $('c-stage').value || null,
+    want_region: txt('c-region'), want_area_min: num('c-areaMin'), want_area_max: num('c-areaMax'),
+    want_deposit_max: money('c-deposit'), want_rent_max: money('c-rent'), want_move_in: txt('c-moveIn')
+  };
+  if(want.want_area_min < 0 || want.want_area_max < 0){alert('평수를 확인해주세요.');return;}
+  if(want.want_area_min !== null && want.want_area_max !== null && want.want_area_min > want.want_area_max){alert('최소 평수가 최대 평수보다 큽니다.');return;}
+
   console.log('═══════════════════════════════════════');
   console.log('🚀 [saveClient] 시작');
   console.log('   - name:', name);
@@ -5296,6 +5450,7 @@ async function saveClient(){
           .update({
             name: name, phone: phone, ctype: ctype,
             priority: priority, memo: memo || null,
+            ...want,
             updated_at: new Date().toISOString()
           })
           .eq('id', editClientId)
@@ -5311,18 +5466,10 @@ async function saveClient(){
         // 로컬 배열 업데이트
         const i = clients.findIndex(x => idEq(x.id, editClientId));
         if(i >= 0){
-          clients[i] = {
-            id: updated.id,
-            name: updated.name,
-            phone: updated.phone,
-            ctype: updated.ctype,
-            priority: updated.priority,
-            memo: updated.memo || '',
-            date: updated.inquiry_date || updated.created_at?.split('T')[0],
-            _supabase: true
-          };
+          clients[i] = _clientFromRow(updated);
         }
         
+        await _reloadClientLogs(updated.id);  // 조건이 바뀌면 DB가 '조건 변경' 기록을 남긴다
         console.log('✅ 수정 완료:', updated);
         toast('고객 정보 수정 완료 (클라우드)');
       } catch(err){
@@ -5342,6 +5489,7 @@ async function saveClient(){
           ctype: ctype,
           priority: priority,
           memo: memo || null,
+          ...want,
           inquiry_date: todayStr()
         };
         console.log('📤 보낼 데이터:', insertData);
@@ -5359,16 +5507,7 @@ async function saveClient(){
         }
         
         // 로컬 배열에도 추가
-        clients.push({
-          id: created.id,
-          name: created.name,
-          phone: created.phone,
-          ctype: created.ctype,
-          priority: created.priority,
-          memo: created.memo || '',
-          date: created.inquiry_date || todayStr(),
-          _supabase: true
-        });
+        clients.push(_clientFromRow(created));
 
         // 선택적 일정 저장 (사용자가 날짜를 입력한 경우만)
         const evDate = $('c-ev-date').value;
@@ -5478,6 +5617,7 @@ async function _saveClientEvent(clientId,date,type){
     uid.e++;
     events.push({id:uid.e,type,date,time:null,title,cid:clientId,memo:null,noTime:true});
   }
+  await advanceStage(clientId,type);
   persist();
 }
 
@@ -6404,6 +6544,397 @@ function onBldgExposChange(){
 // BACKUP / RESTORE
 // ═══════════════════════════════════════════════════════
 
+// ═══════════════════════════════════════════════════════
+// 고객 조건 · 진행 단계 · 연락 기록 · 임대 만기 · 알림 (2단계)
+// ═══════════════════════════════════════════════════════
+function _clientFromRow(c){
+  const n=v=>v==null?null:Number(v);
+  return{
+    id:c.id,name:c.name,phone:c.phone||'',ctype:c.ctype||'주거',priority:c.priority||2,memo:c.memo||'',
+    date:c.inquiry_date||c.created_at?.split('T')[0]||todayStr(),
+    company:c.company||'',region:c.want_region||'',areaMin:n(c.want_area_min),areaMax:n(c.want_area_max),
+    deposit:n(c.want_deposit_max),rent:n(c.want_rent_max),moveIn:c.want_move_in||'',stage:c.stage||'',
+    _supabase:true
+  };
+}
+function _logFromRow(l){
+  return{id:l.id,cid:l.client_id,kind:l.kind,date:l.log_date,time:(l.log_time||'').slice(0,5),done:l.done,
+    reaction:l.reaction||'',memo:l.memo||'',note:l.note||'',detail:l.detail||null};
+}
+function _fillWant(c){
+  $('c-company').value=c.company||'';$('c-stage').value=c.stage||'';
+  $('c-region').value=c.region||'';$('c-moveIn').value=c.moveIn||'';
+  $('c-areaMin').value=c.areaMin??'';$('c-areaMax').value=c.areaMax??'';
+  $('c-deposit').value=c.deposit==null?'':c.deposit.toLocaleString();
+  $('c-rent').value=c.rent==null?'':c.rent.toLocaleString();
+}
+const _cloudOn=()=>!!(supabaseClient&&currentUser&&currentOrganization);
+const _addDays=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return _ymd(new Date(y,m-1,d+n));};
+const _ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const _wd=ds=>'일월화수목금토'[new Date(ds+'T00:00:00').getDay()];
+
+function manText(n){
+  const eok=Math.floor(n/10000),man=n%10000;
+  return[eok?eok+'억':'',man?man.toLocaleString()+'만':''].filter(Boolean).join(' ')||'0';
+}
+function areaText(a,b){return a!=null&&b!=null?(a===b?`${a}평`:`${a}~${b}평`):a!=null?`${a}평 이상`:b!=null?`${b}평 이하`:'';}
+function condText(c){
+  return[c.region,areaText(c.areaMin,c.areaMax),c.deposit!=null?'보 '+manText(c.deposit):'',c.rent!=null?'월 '+manText(c.rent):''].filter(Boolean).join(' · ');
+}
+// 조건 변경 기록: 바뀐 항목만 "전 → 후"
+function changeText(d){
+  const b=d?.before||{},a=d?.after||{};
+  const pick=[
+    [x=>x.region||''],
+    [x=>areaText(x.areaMin,x.areaMax)],
+    [x=>x.deposit!=null?'보증금 '+manText(x.deposit):''],
+    [x=>x.rent!=null?'월세 '+manText(x.rent):''],
+    [x=>x.moveIn?'입주 '+x.moveIn:'']
+  ].map(([f])=>[f(b),f(a)]).filter(([x,y])=>x!==y);
+  const side=i=>pick.map(x=>x[i]).filter(Boolean).join(' ')||'없음';
+  return pick.length?`${side(0)} → ${side(1)}`:'';
+}
+
+// ─── 진행 단계 ───
+function clientStage(c,p){return c.stage||KIND_STAGE[p.kind];}
+async function _updateStage(c,stage){
+  const{data,error}=await supabaseClient.from('clients').update({stage}).eq('id',c.id).select('id');
+  if(error)throw error;
+  if(!data?.length)throw new Error('고객을 찾을 수 없습니다');
+  c.stage=stage;
+}
+async function changeClientStage(id,stage){
+  const c=clients.find(x=>idEq(x.id,id));
+  if(!c)return;
+  if(!_cloudOn()||!c._supabase){toast('로그인이 필요합니다');renderClients();return;}
+  try{await _updateStage(c,stage);persist();}
+  catch(err){alert('진행 단계를 저장하지 못했습니다. 잠시 후 다시 해주세요.\n('+err.message+')');}
+  renderClients();
+}
+// 직접 고른 단계만 앞으로 옮긴다 (고르지 않은 손님은 일정으로 저절로 계산됨)
+async function advanceStage(cid,type){
+  const to=type==='meeting'?'미팅':['deposit','sign','balance'].includes(type)?'계약':'';
+  const c=to&&cid&&clients.find(x=>idEq(x.id,cid));
+  if(!c||!c.stage||c.stage==='종료'||STAGES.indexOf(c.stage)>=STAGES.indexOf(to)||!_cloudOn())return;
+  try{await _updateStage(c,to);persist();}
+  catch(err){console.error('단계 변경 실패:',err.message);toast('일정은 저장됐지만 진행 단계는 바꾸지 못했습니다');}
+}
+// 목록 오른쪽 메모: 지난 연락 > 가장 가까운 일정·연락 > 마지막 상태
+function clientNote(c,evs,p,stage,now){
+  const today=now.slice(0,10);
+  const open=logs.filter(l=>l.kind==='contact'&&!l.done&&idEq(l.cid,c.id)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];
+  if(open&&open.date<today)return{text:`연락 ${_daysBetween(open.date,today)}일 지남`,late:true};
+  const next=evs.find(e=>!isPastEvent(e,now));
+  if(open&&(!next||(open.date+open.time)<=(next.date+evTime(next))))
+    return{text:(open.date===today?'오늘':shortDate(open.date))+(open.time?' '+open.time:'')+'\n연락'};
+  if(stage==='종료')return{text:''};
+  if(p.kind==='paid'&&!next){
+    const end=contracts.filter(ct=>idEq(ct.cid,c.id)&&ct.leaseEnd>=today).map(ct=>ct.leaseEnd).sort()[0];
+    return{text:'잔금 완료'+(end?`\n만기 ${end.slice(2,4)}.${end.slice(5,7)}`:'')};
+  }
+  return{text:p.kind==='contract'&&!next&&stage!=='계약'?'':p.note};
+}
+
+// ─── 연락 ───
+// 달력에는 앞으로 할 연락(과 아직 안 한 연락)만 함께 보여준다
+function calItems(ds){
+  return events.filter(e=>e.date===ds).concat(logs.filter(l=>l.kind==='contact'&&!l.done&&l.date===ds).map(_logAsEvent));
+}
+function _logAsEvent(l){return{id:l.id,type:'contact',date:l.date,time:l.time,noTime:!l.time,title:'',cid:l.cid,memo:l.memo,_log:true};}
+function _setLog(row){
+  const l=_logFromRow(row),i=logs.findIndex(x=>idEq(x.id,l.id));
+  if(i>=0)logs[i]=l;else logs.push(l);
+}
+async function _reloadClientLogs(cid){
+  const{data,error}=await _fetchAll(()=>supabaseClient.from('client_logs').select('*').eq('client_id',cid).order('id'));
+  if(error){console.error('기록 다시 읽기 실패:',error.message);return;}
+  logs=logs.filter(l=>!idEq(l.cid,cid)).concat(data.map(_logFromRow));
+}
+function refreshContactViews(){
+  drawCal();
+  if(curPage==='clients')renderClients();
+  if(curPage==='alerts')renderAlerts();
+}
+let editLogId=null,_evWasContact=false,_logSaving=false;
+
+// 앞으로 할 연락 고치기 (일정 창을 함께 씀)
+function openContactPlan(logId){
+  const l=logs.find(x=>idEq(x.id,logId));
+  if(!l){toast('연락을 찾을 수 없습니다');return;}
+  openEventModal(null,l.date,'contact');
+  editLogId=l.id;
+  $('evModalTitle').textContent='연락 수정';
+  $('evDelBtn').style.display='inline-flex';
+  $('ev-time').value=l.time;
+  $('ev-memo').value=l.memo;
+  renderLinkedClientBox(l.cid);
+  onEvTypeChange();
+}
+async function saveContactPlan(){
+  if(_logSaving)return;
+  const cid=$('ev-client').value,date=$('ev-date').value;
+  if(!date){alert('날짜를 입력해주세요.');return;}
+  if(!cid){alert('연락할 고객을 골라주세요.');return;}
+  if(!_cloudOn()){toast('로그인이 필요합니다');return;}
+  const row={client_id:cid,log_date:date,log_time:$('ev-time').value||null,memo:$('ev-memo').value.trim()||null,updated_at:new Date().toISOString()};
+  _logSaving=true;
+  try{
+    const q=editLogId
+      ?supabaseClient.from('client_logs').update(row).eq('id',editLogId)
+      :supabaseClient.from('client_logs').insert({...row,user_id:currentUser.id,kind:'contact',done:false});
+    const{data,error}=await q.select().single();
+    if(error)throw error;
+    _setLog(data);
+  }catch(err){alert('연락을 저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해주세요.\n('+err.message+')');return;}
+  finally{_logSaving=false;}
+  toast(editLogId?'연락이 수정되었습니다':'연락이 추가되었습니다');
+  closeEventModal();
+  const p=date.split('-');
+  calY=parseInt(p[0]);calM=parseInt(p[1])-1;selDate=date;
+  $('dayTitle').textContent=fmtKorean(date)+' 일정';
+  refreshContactViews();
+}
+function editLog(id){
+  const l=logs.find(x=>idEq(x.id,id));
+  if(!l)return;
+  if(l.done)openContactDone(l.cid,{editId:l.id});else openContactPlan(l.id);
+}
+function deleteLog(id){
+  const l=logs.find(x=>idEq(x.id,id));
+  if(!l)return;
+  setTimeout(()=>askConfirm('연락 삭제','이 연락 기록을 삭제하시겠습니까?',async()=>{
+    const{data,error}=await supabaseClient.from('client_logs').delete().eq('id',id).select('id');
+    if(error||!data?.length){alert('연락 기록을 삭제하지 못했습니다. 잠시 후 다시 해주세요.');return;}
+    logs=logs.filter(x=>!idEq(x.id,id));
+    closeEventModal();closeContactDone();
+    refreshContactViews();
+    toast('연락 기록이 삭제되었습니다');
+  }),0);
+}
+
+// 연락함: 반응 + 한 줄 메모 + 다음 연락 날짜
+const REACTIONS=['관심 있음','고민 중','다음에','관심 없음','연락 안 됨'];
+let _cd={};
+function _bizDays(ds,n){while(n>0){ds=_addDays(ds,1);if(!'토일'.includes(_wd(ds))&&!holidayName(ds))n--;}return ds;}
+function openContactDone(cid,o={}){
+  const today=todayStr();
+  const edit=o.editId?logs.find(l=>idEq(l.id,o.editId)):null;
+  const picked=o.logId?logs.find(l=>idEq(l.id,o.logId)):null;
+  if(picked)cid=picked.cid;
+  const c=clients.find(x=>idEq(x.id,cid));
+  if(!c){toast('고객을 찾을 수 없습니다');return;}
+  const open=logs.filter(l=>l.kind==='contact'&&!l.done&&idEq(l.cid,cid)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  // 오늘까지 잡혀 있던 연락은 이번 기록으로 끝난 것으로 본다. 미래 연락은 그대로 둔다
+  const target=edit?null:picked||open.find(l=>l.date<=today)||null;
+  const future=open.find(l=>l!==target&&l.date>today)||null;
+  _cd={cid:c.id,editId:edit?.id||null,target,future,contractId:o.contractId||null,react:edit?.reaction||'',next:'',
+    nexts:[[future?'그대로':'안 잡음',''],['2일 뒤',_bizDays(today,2)],['1주 뒤',_addDays(today,7)],['2주 뒤',_addDays(today,14)],['한 달 뒤',_addDays(today,30)]]};
+  $('cdTitle').textContent=`${c.name} 손님, ${edit?'연락 기록':'어땠나요?'}`;
+  $('cdSub').textContent=[c.phone,[c.region,areaText(c.areaMin,c.areaMax)].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  $('cdNote').value=edit?.note||'';
+  $('cdNextWrap').style.display=edit?'none':'';
+  $('cdDel').style.display=edit?'inline-flex':'none';
+  _renderContactDone();
+  $('mContactDone').classList.add('open');
+}
+function _renderContactDone(){
+  $('cdReact').innerHTML=REACTIONS.map(k=>`<button type="button" class="pick-btn" data-r="${k}" aria-pressed="${_cd.react===k}" onclick="_cd.react=_cd.react===this.dataset.r?'':this.dataset.r;_renderContactDone()">${k}</button>`).join('');
+  $('cdNext').innerHTML=_cd.nexts.map(([label,ds])=>{
+    const sub=ds||_cd.future?.date;
+    return`<button type="button" class="pick-btn" data-d="${ds}" aria-pressed="${_cd.next===ds}" onclick="_cd.next=this.dataset.d;_renderContactDone()">${label}<span>${sub?`${Number(sub.slice(5,7))}.${Number(sub.slice(8,10))} ${_wd(sub)}`:'-'}</span></button>`;
+  }).join('');
+  $('cdSave').textContent=_cd.next?'저장하고 다음 연락 잡기':'저장';
+}
+function closeContactDone(){$('mContactDone').classList.remove('open');}
+async function saveContactDone(){
+  if(_logSaving)return;
+  if(!_cloudOn()){toast('로그인이 필요합니다');return;}
+  const note=$('cdNote').value.trim()||null,reaction=_cd.react||null;
+  const now=new Date().toISOString();
+  const base={user_id:currentUser.id,client_id:_cd.cid,kind:'contact',detail:null,updated_at:now};
+  _logSaving=true;$('cdSave').disabled=true;
+  try{
+    let res;
+    if(_cd.editId){
+      res=await supabaseClient.from('client_logs').update({reaction,note,updated_at:now}).eq('id',_cd.editId).select();
+    }else{
+      // 이번 기록과 다음 연락을 한 번에 저장 (둘 다 되거나 둘 다 안 되거나)
+      const rows=[{...base,id:_cd.target?.id||crypto.randomUUID(),log_date:todayStr(),log_time:nowStamp().slice(11),done:true,reaction,memo:_cd.target?.memo||null,note}];
+      if(_cd.next)rows.push({...base,id:_cd.future?.id||crypto.randomUUID(),log_date:_cd.next,log_time:null,done:false,reaction:null,memo:_cd.future?.memo||null,note:null});
+      res=await supabaseClient.from('client_logs').upsert(rows).select();
+    }
+    if(res.error)throw res.error;
+    if(!res.data?.length)throw new Error('저장된 내용이 없습니다');
+    res.data.forEach(_setLog);
+  }catch(err){
+    alert('연락 기록을 저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해주세요.\n('+err.message+')');
+    return;
+  }finally{_logSaving=false;$('cdSave').disabled=false;}
+  const leaseOk=!_cd.contractId||await _markLeaseContacted(_cd.contractId);
+  closeContactDone();
+  refreshContactViews();
+  if(leaseOk)toast(_cd.next?`저장했어요. 다음 연락은 ${fmtKorean(_cd.next)}이에요`:'연락 기록을 저장했어요');
+}
+
+// ─── 임대 만기 ───
+const _lease={ev:{},ct:{}};
+// 잔금일 기준 하루 전날 (2026-12-22 + 2년 → 2028-12-21)
+function leaseEndOf(start,years){
+  if(!start)return'';
+  const[y,m,d]=start.split('-').map(Number);
+  // 2월 29일 시작이면 만기 해에 29일이 없어도 2월 28일이 되게 함
+  const last=new Date(y+years,m,0).getDate();
+  return d>last?_ymd(new Date(y+years,m-1,last)):_ymd(new Date(y+years,m-1,d-1));
+}
+function initLease(key,end,start){
+  const term=!end?0:end===leaseEndOf(start,1)?1:end===leaseEndOf(start,2)?2:3;
+  _lease[key]={term,own:term===3?end:'',start};
+}
+function _leaseStart(key){return key==='ev'?$('ev-date').value:_lease.ct.start;}
+function _leaseShown(key){
+  if(key==='ct')return $('ctm-contractType').value!=='매매';
+  if($('ev-type').value!=='balance')return false;
+  const ct=editEvId&&contracts.find(x=>idEq(x.balanceEventId,editEvId));
+  if(ct?.contractType)return ct.contractType!=='매매';
+  return clients.find(x=>idEq(x.id,$('ev-client').value))?.ctype!=='매매';
+}
+// 만기일. 없으면 '', '직접'인데 날짜가 비었으면 undefined
+function leaseValue(key){
+  const l=_lease[key];
+  if(!_leaseShown(key)||!l.term)return'';
+  return l.term===3?(l.own||undefined):leaseEndOf(_leaseStart(key),l.term);
+}
+function renderLease(key){
+  const el=$('lease-'+key);
+  if(!_leaseShown(key)){el.innerHTML='';return;}
+  const l=_lease[key],end=leaseValue(key);
+  const from=end?_addDays(end,-LEASE_DAYS):'';
+  const hint=!end?'알림 없음':from<=todayStr()?'지금부터 알려드려요':`${from.slice(0,4)}년 ${Number(from.slice(5,7))}월부터 알려드려요`;
+  el.innerHTML=`<div class="lease"><div class="lease-top"><b>임대 만기</b><span>${hint}</span></div>
+    <div class="lease-terms" role="group" aria-label="임대 만기">${[['1년',1],['2년',2],['직접',3],['없음',0]].map(([t,v])=>`<button type="button" class="pick-btn" aria-pressed="${l.term===v}" onclick="pickLease('${key}',${v})">${t}</button>`).join('')}</div>
+    ${l.term===3?`<div class="fg"><input type="date" aria-label="만기일 직접 입력" value="${l.own}" onchange="_lease.${key}.own=this.value;renderLease('${key}')"></div>`:''}
+    ${end?`<div class="lease-end"><b>${end.slice(0,4)}년 ${fmtKorean(end)} (${_wd(end)})</b> 만기</div>`:''}</div>`;
+}
+function pickLease(key,term){
+  const now=leaseValue(key);
+  if(term===3&&!_lease[key].own)_lease[key].own=now||'';
+  _lease[key].term=term;
+  renderLease(key);
+}
+// 잔금 일정 창에서 고른 만기일을 그 잔금의 계약에 저장
+async function _saveLeaseFromEvent(ev){
+  const ct=contracts.find(x=>idEq(x.balanceEventId,ev.id));
+  const end=leaseValue('ev');
+  if(!ct||(ct.leaseEnd||'')===(end||''))return;
+  try{
+    if(end===undefined)throw new Error('만기일이 비어 있습니다');
+    if(!_cloudOn()||!ev._supabase)throw new Error('로그인이 필요합니다');
+    if(ct._supabase){
+      const{data,error}=await supabaseClient.from('contracts').update({lease_end:end||null,balance_date:ev.date}).eq('id',ct.id).select('id');
+      if(error)throw error;
+      if(!data?.length)throw new Error('계약을 찾을 수 없습니다');
+    }else{
+      const{data,error}=await supabaseClient.from('contracts').insert({
+        user_id:currentUser.id,organization_id:currentOrganization.id,client_id:ev.cid||null,balance_event_id:ev.id,
+        balance_date:ev.date,contract_type:null,is_saved:false,lease_end:end
+      }).select('id').single();
+      if(error)throw error;
+      ct.id=data.id;ct._supabase=true;
+    }
+    ct.leaseEnd=end;
+    persistContractsOnly();
+  }catch(err){alert('일정은 저장됐지만 임대 만기일은 저장하지 못했습니다.\n정산관리에서 이 계약을 열어 다시 저장해주세요.\n('+err.message+')');}
+}
+async function _markLeaseContacted(id){
+  const ct=contracts.find(x=>idEq(x.id,id));
+  if(!ct)return true;
+  const{data,error}=await supabaseClient.from('contracts').update({lease_contacted_for:ct.leaseEnd}).eq('id',id).select('id');
+  if(error||!data?.length){alert('만기 알림을 끄지 못했습니다. 잠시 후 다시 해주세요.');return false;}
+  ct.leaseContactedFor=ct.leaseEnd;
+  persistContractsOnly();
+  return true;
+}
+
+// ─── 알림 ───
+const LEASE_DAYS=90,ALERT_SEEN='crm5_alert_seen';
+const ALERT_OPTS=[['eve','일정 전날','오후 6시'],['pre','시작하기 전','30분 전'],['am','시간 없는 일정','당일 오전 9시'],['lease','임대 만기','3개월 전부터']];
+const alertOn=k=>settings.alerts?.[k]!==false;
+function setAlertOpt(k,on){settings.alerts={...settings.alerts,[k]:on};sv(KEY.settings,settings);}
+const dueContacts=today=>logs.filter(l=>l.kind==='contact'&&!l.done&&l.date<=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+// 만기 3개월 전부터 만기 뒤 60일까지, 아직 '연락함'을 누르지 않은 임대 계약
+function leaseAlerts(today){
+  return contracts.filter(ct=>ct.leaseEnd&&ct.contractType!=='매매'&&ct.leaseContactedFor!==ct.leaseEnd&&ct.leaseEnd<=_addDays(today,LEASE_DAYS)&&ct.leaseEnd>=_addDays(today,-60))
+    .sort((a,b)=>a.leaseEnd.localeCompare(b.leaseEnd));
+}
+function updateAlertBadge(){const n=dueContacts(todayStr()).length;$('alertBadge').textContent=n||'';}
+function renderAlerts(){
+  updateAlertBadge();
+  const now=nowStamp(),today=now.slice(0,10),tomorrow=_addDays(today,1);
+  const cl=id=>clients.find(c=>idEq(c.id,id));
+  const box=(title,rows,none)=>`<section class="al-box"><h2>${title}<span>${rows.length}</span></h2>${rows.join('')||`<div class="al-none">${none}</div>`}</section>`;
+  const row=(cls,when,name,sub,btn)=>`<div class="al-row"><span class="al-when ${cls}">${when}</span><div class="al-who"><b>${escHtml(name)}</b><span>${escHtml(sub.filter(Boolean).join(' · '))}</span></div>${btn||''}</div>`;
+  const contact=dueContacts(today).map(l=>{
+    const c=cl(l.cid),late=_daysBetween(l.date,today);
+    return row(late?'late':'due',late?`${late}일 지남`:`오늘${l.time?' '+l.time:''}`,c?.name||'고객',[c?.phone,l.memo||_lastContact(l.cid)],
+      `<button type="button" class="btn btn-gold" data-id="${escHtml(String(l.id))}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>`);
+  });
+  const sched=[...events.filter(e=>e.type!=='inip'&&(e.date===today||e.date===tomorrow)&&!isPastEvent(e,now)),
+    ...logs.filter(l=>l.kind==='contact'&&!l.done&&l.date===tomorrow).map(_logAsEvent)]
+    .sort((a,b)=>(a.date+evTime(a)).localeCompare(b.date+evTime(b))).map(e=>{
+    const c=cl(e.cid),title=(e.title||'').trim(),label=EV[e.type]?.label||'일정';
+    const extra=_DEFAULT_TITLES.includes(title)||title===`${c?.name} ${label}`?'':title;
+    return row('ev',`${e.date===today?'오늘':'내일'}${evTime(e)?' '+evTime(e):''}`,c?`${c.name} ${label}`:extra||label,[c?.phone,c?extra:'',e.memo]);
+  });
+  const lease=leaseAlerts(today).map(ct=>{
+    const c=cl(ct.cid),d=_daysBetween(today,ct.leaseEnd);
+    return row(d<0?'late':'',d<0?`${-d}일 지남`:d?`D-${d}`:'오늘',c?.name||'(고객 없음)',[c?.phone,ct.address,shortDate(ct.leaseEnd)],
+      `<button type="button" class="btn" data-id="${escHtml(String(ct.id))}" onclick="leaseContact(this.dataset.id)">연락함</button>`);
+  });
+  $('alertLists').innerHTML=box('연락할 손님',contact,'지금 연락할 손님이 없어요.')+box('오늘·내일 일정',sched,'남은 일정이 없어요.')+box('임대 만기',lease,'3개월 안에 만기되는 계약이 없어요.');
+  $('alertSettings').innerHTML=ALERT_OPTS.map(([k,t,w])=>`<label class="al-set"><input type="checkbox"${alertOn(k)?' checked':''} onchange="setAlertOpt('${k}',this.checked)"><b>${t}</b><span>${w}</span></label>`).join('');
+}
+function _lastContact(cid){
+  const l=logs.filter(x=>x.kind==='contact'&&x.done&&idEq(x.cid,cid)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  const t=l&&[l.reaction,l.note].filter(Boolean).join(' · ');
+  return t?'지난 연락: '+t:'';
+}
+async function leaseContact(id){
+  const ct=contracts.find(x=>idEq(x.id,id));
+  if(!ct)return;
+  if(clients.some(c=>idEq(c.id,ct.cid))){openContactDone(ct.cid,{contractId:id});return;}
+  if(await _markLeaseContacted(id)){renderAlerts();toast('만기 알림을 껐어요');}
+}
+// 브로키드가 열려 있는 동안 30초마다 확인. 한 번 띄운 알림은 이 PC에서 다시 뜨지 않는다
+function alertTick(){
+  if(!_cloudOn()||!_dataLoaded)return;
+  updateAlertBadge();
+  const now=nowStamp(),today=now.slice(0,10),hm=now.slice(11),tomorrow=_addDays(today,1);
+  const seen=ld(ALERT_SEEN)||{};
+  const fresh=(on,key)=>{if(!on||seen[key])return false;seen[key]=today;return true;};
+  const items=[...calItems(today),...calItems(tomorrow)].filter(e=>e.type!=='inip');
+  const line=e=>{const c=clients.find(x=>idEq(x.id,e.cid));return[evTime(e),e.type==='general'?(e.title||'일정'):EV[e.type]?.label,c?.name].filter(Boolean).join(' · ');};
+  const soon=(()=>{const d=new Date(Date.now()+30*60000);return`${_ymd(d)} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;})();
+  const pre=items.filter(e=>{const t=evTime(e),at=`${e.date} ${t}`;return t&&at>now&&at<=soon&&fresh(alertOn('pre'),`pre:${e.id}:${at}`);});
+  const am=items.filter(e=>e.date===today&&!evTime(e)&&hm>='09:00'&&hm<'20:00'&&fresh(alertOn('am'),`am:${e.id}:${today}`));
+  const eve=items.filter(e=>e.date===tomorrow&&hm>='18:00'&&hm<'22:00'&&fresh(alertOn('eve'),`eve:${e.id}:${e.date}`));
+  const lease=leaseAlerts(today).filter(ct=>fresh(alertOn('lease'),`lease:${ct.id}:${ct.leaseEnd}`));
+  if(pre.length)showAlertCard('곧 시작하는 일정',pre.map(line));
+  if(am.length)showAlertCard('오늘 일정',am.map(line));
+  if(eve.length)showAlertCard('내일 일정',eve.map(line));
+  if(lease.length)showAlertCard('임대 만기가 다가와요',lease.map(ct=>`${shortDate(ct.leaseEnd)} · ${clients.find(c=>idEq(c.id,ct.cid))?.name||'고객 없음'}`));
+  if(pre.length||am.length||eve.length||lease.length)sv(ALERT_SEEN,seen);
+}
+function showAlertCard(title,lines){
+  const el=document.createElement('div');
+  el.className='al-card';
+  const more=lines.length>4?`\n외 ${lines.length-4}건`:'';
+  el.innerHTML=`<button type="button" class="al-card-txt"><b>${escHtml(title)}</b>${escHtml(lines.slice(0,4).join('\n')+more)}</button><button type="button" class="al-card-x" aria-label="알림 닫기">✕</button>`;
+  el.firstChild.onclick=()=>{el.remove();go('alerts',$('navAlerts'));};
+  el.lastChild.onclick=()=>el.remove();
+  $('alertCards').appendChild(el);
+}
+setInterval(alertTick,30000);
+
 // ─── 데이터 백업 (내보내기) ───
 
 function toggleBackupSection(){
@@ -6463,6 +6994,8 @@ async function _fetchBackupData(items){
     const data = await all(() =>
       supabaseClient.from('clients').select('*').eq('user_id', currentUser.id).order('created_at', {ascending:false}));
     out.clients = data;
+    out.client_logs = await all(() =>
+      supabaseClient.from('client_logs').select('*').eq('user_id', currentUser.id).order('log_date', {ascending:false}));
   }
   if(items.includes('events')){
     const data = await all(() =>
@@ -6506,9 +7039,14 @@ async function exportBackupCsv(){
     }
     if(data.clients?.length >= 0){
       _bkDownload(_toCsv(data.clients,
-        ['이름','전화번호','유형','중요도','메모','인입일'],
-        r => [r.name, r.phone, r.ctype, r.priority, r.memo, r.inquiry_date||(r.created_at||'').split('T')[0]]),
+        ['이름','전화번호','유형','중요도','회사','지역','최소 평수','최대 평수','보증금(만원 이내)','월세(만원 이내)','입주 시기','진행 단계','메모','인입일'],
+        r => [r.name, r.phone, r.ctype, r.priority, r.company, r.want_region, r.want_area_min, r.want_area_max, r.want_deposit_max, r.want_rent_max, r.want_move_in, r.stage, r.memo, r.inquiry_date||(r.created_at||'').split('T')[0]]),
         `clients_${d}.csv`, 'text/csv;charset=utf-8');
+      count++;
+      _bkDownload(_toCsv(data.client_logs,
+        ['날짜','시간','고객','종류','반응','할 일','결과','조건 변경'],
+        r => [r.log_date, (r.log_time||'').slice(0,5), clients.find(c => idEq(c.id, r.client_id))?.name, r.kind==='change'?'조건 변경':r.done?'연락함':'연락 예정', r.reaction, r.memo, r.note, r.detail?changeText(r.detail):'']),
+        `client_logs_${d}.csv`, 'text/csv;charset=utf-8');
       count++;
     }
     if(data.events?.length >= 0){
@@ -6521,8 +7059,8 @@ async function exportBackupCsv(){
     }
     if(data.contracts?.length >= 0){
       _bkDownload(_toCsv(data.contracts,
-        ['주소','계약유형','계약일','잔금일','보증금(만원)','월세(만원)','관리비(만원)','메모'],
-        r => [r.address, r.contract_type, r.sign_date, r.balance_date, r.deposit, r.monthly, r.maintenance, r.memo]),
+        ['주소','계약유형','계약일','잔금일','임대 만기일','보증금(만원)','월세(만원)','관리비(만원)','메모'],
+        r => [r.address, r.contract_type, r.sign_date, r.balance_date, r.lease_end, r.deposit, r.monthly, r.maintenance, r.memo]),
         `contracts_${d}.csv`, 'text/csv;charset=utf-8');
       count++;
       _bkDownload(_toCsv(data.payments,
@@ -6858,6 +7396,7 @@ document.addEventListener('click',function(e){
       return;
     }
     if(action==='del-event-modal'){
+      if(editLogId){deleteLog(editLogId);return;}
       if(!editEvId){alert('편집 중인 일정이 없습니다');return;}
       const eid=editEvId;
       const _delEv=events.find(x=>idEq(x.id,eid));
@@ -6896,6 +7435,7 @@ document.addEventListener('click',function(e){
           if(!ok){toast('삭제 실패. 다시 시도해주세요.');return false;}
         }
         events.forEach(ev=>{if(idEq(ev.cid,cid))ev.cid=null;});
+        logs=logs.filter(l=>!idEq(l.cid,cid));
         clients=clients.filter(x=>!idEq(x.id,cid));
         return true;
       };
@@ -6904,7 +7444,7 @@ document.addEventListener('click',function(e){
       setTimeout(()=>{
         if(!hasContracts){
           // 정산 계약 없으면 단순 확인
-          askConfirm('고객 삭제','고객 "'+c.name+'"을(를) 삭제하시겠습니까?\n관련 일정의 고객 연결이 끊깁니다.',async()=>{
+          askConfirm('고객 삭제','고객 "'+c.name+'"을(를) 삭제하시겠습니까?\n관련 일정의 고객 연결이 끊기고, 연락 기록은 함께 삭제됩니다.',async()=>{
             if(!await doBaseDelete())return;
             persist();
             closeClientModal();
@@ -6986,7 +7526,7 @@ function askConfirm(title, msg, onOk){
 
 // 고객 삭제 시 정산 계약 있는 경우 - 3가지 선택 모달
 function showClientDeleteWithContracts(c, cid, contractCount, useSupabase){
-  $('clientDelMsg').textContent=`고객 "${c.name}"을(를) 삭제하시겠습니까?\n관련 정산 계약 ${contractCount}건이 있습니다.\n어떻게 처리할까요?`;
+  $('clientDelMsg').textContent=`고객 "${c.name}"을(를) 삭제하시겠습니까?\n관련 정산 계약 ${contractCount}건이 있습니다. 연락 기록은 함께 삭제됩니다.\n어떻게 처리할까요?`;
 
   // Supabase + 로컬 동시 삭제 (계약 처리 제외)
   const doBaseDelete=async()=>{
@@ -6995,6 +7535,7 @@ function showClientDeleteWithContracts(c, cid, contractCount, useSupabase){
       if(!ok){toast('삭제 실패. 다시 시도해주세요.');return false;}
     }
     events.forEach(ev=>{if(idEq(ev.cid,cid))ev.cid=null;});
+    logs=logs.filter(l=>!idEq(l.cid,cid));
     clients=clients.filter(x=>!idEq(x.id,cid));
     return true;
   };
@@ -7480,16 +8021,7 @@ async function loadDataFromSupabase(){
       // 고객 로드 실패해도 다른 데이터(매물 등)는 계속 로드
     } else {
       // Supabase 데이터를 로컬 형식으로 변환
-      clients = (cloudClients || []).map(c => ({
-        id: c.id,  // UUID 그대로 사용
-        name: c.name,
-        phone: c.phone || '',
-        ctype: c.ctype || '주거',
-        priority: c.priority || 2,
-        memo: c.memo || '',
-        date: c.inquiry_date || c.created_at?.split('T')[0] || todayStr(),
-        _supabase: true  // Supabase 데이터 표시
-      }));
+      clients = (cloudClients || []).map(_clientFromRow);
       console.log(`✅ 고객 ${clients.length}명 로드 완료`);
     }
 
@@ -7518,6 +8050,16 @@ async function loadDataFromSupabase(){
       console.log(`✅ 일정 ${events.length}개 로드 완료`);
     }
 
+    // 연락·조건 변경 기록 (본인 것만)
+    const { data: cloudLogs, error: logErr } = await _fetchAll(() =>
+      supabaseClient.from('client_logs').select('*').eq('user_id', currentUser.id).order('id'));
+    if(logErr){
+      console.error('연락 기록 로드 실패:', logErr.message);
+      toast('연락 기록을 불러오지 못했습니다. 새로고침해 주세요.');
+    } else {
+      logs = (cloudLogs || []).map(_logFromRow);
+    }
+
     // 계약 데이터 로드 (본인 조직 데이터만)
     const { data: cloudContracts, error: contractErr } = await supabaseClient
       .from('contracts')
@@ -7544,6 +8086,8 @@ async function loadDataFromSupabase(){
         coLandlord: ct.co_landlord || false,
         memo: ct.memo || '',
         _saved: ct.is_saved || false,
+        leaseEnd: ct.lease_end || '',
+        leaseContactedFor: ct.lease_contacted_for || '',
         payments: [],
         _supabase: true
       }));
@@ -8710,6 +9254,11 @@ function handleSignedOut(){
   clients = clients.filter(c => !c._supabase);
   events = events.filter(e => !e._supabase);
   contracts = contracts.filter(ct => !ct._supabase);
+  logs = [];
+  localStorage.removeItem(ALERT_SEEN);
+  $('alertCards').innerHTML = '';
+  closeContactDone();
+  if(curPage === 'alerts') renderAlerts();
   contacts = contacts.filter(ct => !ct._supabase);
   properties.filter(p => p._supabase).forEach(p => { delete _propThumbs[String(p.id)]; _deletePropCoords(p.id); });
   properties = properties.filter(p => !p._supabase);
