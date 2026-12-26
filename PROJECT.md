@@ -190,6 +190,12 @@ const canUseCloud = (
 - Storage `property-photos`·`avatars`: 업로드·파일 목록 조회·아바타 수정/삭제는 본인 폴더(`{user_id}/...`)만
 - **업로드 경로는 반드시 `{user_id}/`로 시작할 것** (아니면 업로드 거부)
 - 버킷은 공개 상태 — 파일 주소를 아는 사람은 열람 가능 (공유링크 사진 표시에 필요)
+- `property_photos` INSERT/UPDATE: **본인이 등록한 매물에만** 사진 추가·이동 가능 (같은 팀 팀원도 불가)
+
+### team_notices 수정 규칙 (2026-12 변경)
+
+- `updated_at` 컬럼 추가 (누락으로 공지 수정이 실패하던 문제 해결)
+- UPDATE: 현재 팀장이 자기 사무소 공지만 가능, 다른 사무소로 이동 불가
 
 ### INSERT 규칙
 
