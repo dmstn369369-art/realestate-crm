@@ -4139,19 +4139,6 @@ function jumpToDate(ds){
   drawCal();
 }
 
-function delEv(id){
-  if(!confirm('이 일정을 삭제하시겠습니까?'))return;
-  const ev=events.find(e=>idEq(e.id,id));
-  const canCloud=!!(supabaseClient&&currentUser&&currentOrganization);
-  if(ev&&ev._supabase&&canCloud){
-    supabaseClient.from('events').delete().eq('id',id)
-      .then(({error})=>{if(error)console.error('일정 Supabase 삭제 실패:',error.message);});
-  }
-  events=events.filter(e=>!idEq(e.id,id));persist();drawCal();
-  if(curPage==='settlement')renderSettlement();
-  toast('일정이 삭제되었습니다');
-}
-
 // ═══════════════════════════════════════════════════════
 // CLIENTS
 // ═══════════════════════════════════════════════════════
@@ -5179,8 +5166,8 @@ async function saveContractFromModal(){
 
 // 계약·수수료를 Supabase에 저장. 하나라도 실패하면 예외를 던진다.
 async function _saveContract(ct){
-  const canUseCloud=!!(supabaseClient&&currentUser&&currentOrganization);
-  if(canUseCloud){
+  if(!_cloudOn())throw new Error(NO_CLOUD_MSG);
+  {
     const row={
       address:ct.address||null,
       contract_type:ct.contractType||null,
@@ -5458,7 +5445,26 @@ function showLinkedClient(){
   renderLinkedClientBox($('ev-client').value);
 }
 
+let _evSaving=false;
 async function saveEvent(){
+  if(_evSaving)return;  // 저장 버튼을 연달아 눌러도 한 번만 저장
+  _evSaving=true;
+  try{await _saveEvent();}
+  catch(err){alert('일정을 저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해주세요.\n('+err.message+')');}
+  finally{_evSaving=false;}
+}
+// 일정을 서버에 저장한 뒤에만 화면에 넣는다. 실패하면 예외를 던진다 (PC에만 남기면 새로고침 때 사라짐)
+async function _insertEvent({type,date,time,title,cid,memo}){
+  const{data,error}=await supabaseClient.from('events').insert({
+    user_id:currentUser.id,organization_id:currentOrganization.id,
+    event_type:type,event_date:date,event_time:time||null,title,client_id:cid||null,memo:memo||null
+  }).select().single();
+  if(error)throw error;
+  const ev={id:data.id,type,date,time:time||null,noTime:!time,title,cid:cid||null,memo:memo||'',_supabase:true};
+  events.push(ev);
+  return ev;
+}
+async function _saveEvent(){
   if($('ev-type').value==='contact')return saveContactPlan();
   if($('ev-type').value==='balance'&&leaseValue('ev')===undefined){alert('임대 만기일을 입력해주세요.');return;}
   const type=$('ev-type').value;
@@ -5466,155 +5472,60 @@ async function saveEvent(){
   const time=$('ev-time').value;
   let title=$('ev-title').value.trim();
   if(!date){alert('날짜를 입력해주세요.');return;}
+  if(!_cloudOn()){alert(NO_CLOUD_MSG);return;}
 
   if(!title){ title = EV[type]?.label || '일정'; }
 
-  const canUseCloud=(
-    typeof supabaseClient!=='undefined'&&supabaseClient!==null&&
-    typeof currentUser!=='undefined'&&currentUser!==null&&
-    typeof currentOrganization!=='undefined'&&currentOrganization!==null
-  );
-
+  let savedEv=null;
   if(editEvId){
     // ── 수정 모드 ──
     const i=events.findIndex(e=>idEq(e.id,editEvId));
-    if(i>=0){
-      const cidV=$('ev-client').value;
-      const memo=$('ev-memo').value.trim();
-      if(canUseCloud && events[i]._supabase){
-        const{error}=await supabaseClient
-          .from('events')
-          .update({
-            event_type:type, event_date:date, event_time:time||null,
-            title, client_id:cidV||null, memo:memo||null
-          })
-          .eq('id', editEvId);
-        if(error){alert('일정 수정 실패: '+error.message);return;}
-      }
-      events[i]={...events[i],type,date,time,noTime:!time,title,cid:cidV||null,memo};
-    }
+    if(i<0||!events[i]._supabase)throw new Error('서버에 없는 일정입니다. 새로고침한 뒤 확인해주세요');
+    const cid=$('ev-client').value||null;
+    const memo=$('ev-memo').value.trim();
+    const{data,error}=await supabaseClient.from('events').update({
+      event_type:type, event_date:date, event_time:time||null,
+      title, client_id:cid, memo:memo||null
+    }).eq('id',events[i].id).select('id');
+    if(error)throw error;
+    if(!data?.length)throw new Error('이미 삭제된 일정입니다. 새로고침한 뒤 확인해주세요');
+    savedEv=events[i]={...events[i],type,date,time,noTime:!time,title,cid,memo};
     toast('일정이 수정되었습니다');
 
   } else {
     // ── 신규 추가 모드 ──
-    if(type==='inip'){
-      const name=$('inip-name').value.trim();
-      const phone=$('inip-phone').value.trim();
+    const name=$('inip-name').value.trim();
+    const phone=$('inip-phone').value.trim();
+    if(type==='inip'&&(name||phone)){
+      // 고객 정보 있으면 둘 다 필수
+      if(!name){alert('고객명을 입력해주세요.');return;}
+      if(!phone){alert('전화번호를 입력해주세요.');return;}
 
-      if(name||phone){
-        // 고객 정보 있으면 둘 다 필수
-        if(!name){alert('고객명을 입력해주세요.');return;}
-        if(!phone){alert('전화번호를 입력해주세요.');return;}
-
-        const ctype=$('inip-ctype').value;
-        const priority=parseInt($('inip-priority').value);
-        const cliMemo=$('inip-memo').value.trim();
-        let newClientId;
-
-        if(canUseCloud){
-          try{
-            const{data:created,error}=await supabaseClient
-              .from('clients')
-              .insert({
-                user_id:currentUser.id, organization_id:currentOrganization.id,
-                name, phone, ctype, priority, memo:cliMemo||null, inquiry_date:date
-              })
-              .select().single();
-            if(error){alert('고객 등록 실패: '+error.message);return;}
-            clients.push(_clientFromRow(created));
-            newClientId=created.id;
-            toast(`고객 "${name}" 등록 완료 (클라우드)`);
-          }catch(err){alert('고객 등록 중 오류: '+err.message);return;}
-        }else{
-          uid.c++;
-          newClientId=uid.c;
-          clients.push({id:newClientId,name,phone,ctype,priority,memo:cliMemo,date});
-          toast(`고객 "${name}" 등록 완료`);
-        }
-
-        if(title==='고객인입') title=name+' 고객인입';
-        const evMemo=name+' · '+ctype;
-        if(canUseCloud){
-          try{
-            const{data:createdEv,error:evErr}=await supabaseClient
-              .from('events')
-              .insert({
-                user_id:currentUser.id, organization_id:currentOrganization.id,
-                event_type:'inip', event_date:date, event_time:time||null,
-                title, client_id:newClientId, memo:evMemo
-              })
-              .select().single();
-            if(evErr) throw evErr;
-            events.push({id:createdEv.id,type:'inip',date,time,title,cid:newClientId,memo:evMemo,_supabase:true});
-          }catch(evErr){
-            console.warn('일정 Supabase 저장 실패 (로컬 폴백):', evErr.message);
-            uid.e++;
-            events.push({id:uid.e,type:'inip',date,time,title,cid:newClientId,memo:evMemo});
-          }
-        }else{
-          uid.e++;
-          events.push({id:uid.e,type:'inip',date,time,title,cid:newClientId,memo:evMemo});
-        }
-
-      }else{
-        // 고객 정보 없이 인입 일정만
-        const memo=$('inip-memo').value.trim();
-        if(canUseCloud){
-          try{
-            const{data:createdEv,error:evErr}=await supabaseClient
-              .from('events')
-              .insert({
-                user_id:currentUser.id, organization_id:currentOrganization.id,
-                event_type:'inip', event_date:date, event_time:time||null,
-                title, client_id:null, memo:memo||null
-              })
-              .select().single();
-            if(evErr) throw evErr;
-            events.push({id:createdEv.id,type:'inip',date,time,title,cid:null,memo,_supabase:true});
-          }catch(evErr){
-            console.warn('일정 Supabase 저장 실패 (로컬 폴백):', evErr.message);
-            uid.e++;
-            events.push({id:uid.e,type:'inip',date,time,title,cid:null,memo});
-          }
-        }else{
-          uid.e++;
-          events.push({id:uid.e,type:'inip',date,time,title,cid:null,memo});
-        }
-        toast('일정이 추가되었습니다');
+      const ctype=$('inip-ctype').value;
+      const{data:created,error}=await supabaseClient.from('clients').insert({
+        user_id:currentUser.id, organization_id:currentOrganization.id,
+        name, phone, ctype, priority:parseInt($('inip-priority').value),
+        memo:$('inip-memo').value.trim()||null, inquiry_date:date
+      }).select().single();
+      if(error)throw error;
+      clients.push(_clientFromRow(created));
+      if(title==='고객인입') title=name+' 고객인입';
+      try{
+        savedEv=await _insertEvent({type,date,time,title,cid:created.id,memo:name+' · '+ctype});
+        toast(`고객 "${name}" 등록 완료 (클라우드)`);
+      }catch(err){
+        // 고객은 이미 저장됐으므로 창을 닫는다 (다시 저장하면 고객이 두 번 등록됨)
+        alert('고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. 달력에서 일정만 다시 추가해주세요.\n('+err.message+')');
       }
-
     }else{
-      // ── 비고객인입 일정 ──
-      const cidV=$('ev-client').value;
-      const memo=$('ev-memo').value.trim();
-      if(canUseCloud){
-        try{
-          const{data:createdEv,error:evErr}=await supabaseClient
-            .from('events')
-            .insert({
-              user_id:currentUser.id, organization_id:currentOrganization.id,
-              event_type:type, event_date:date, event_time:time||null,
-              title, client_id:cidV||null, memo:memo||null
-            })
-            .select().single();
-          if(evErr) throw evErr;
-          events.push({id:createdEv.id,type,date,time,title,cid:cidV||null,memo,_supabase:true});
-        }catch(evErr){
-          console.warn('일정 Supabase 저장 실패 (로컬 폴백):', evErr.message);
-          uid.e++;
-          events.push({id:uid.e,type,date,time,title,cid:cidV||null,memo});
-        }
-      }else{
-        uid.e++;
-        events.push({id:uid.e,type,date,time,title,cid:cidV||null,memo});
-      }
+      const inip=type==='inip';
+      savedEv=await _insertEvent({type,date,time,title,cid:inip?null:$('ev-client').value,memo:$(inip?'inip-memo':'ev-memo').value.trim()});
       toast('일정이 추가되었습니다');
     }
   }
 
   persist();
   syncContractsFromEvents();
-  const savedEv=editEvId?events.find(e=>idEq(e.id,editEvId)):events[events.length-1];
   if(savedEv){
     if(type==='balance')await _saveLeaseFromEvent(savedEv);
     await advanceStage(savedEv.cid,type);
@@ -5628,29 +5539,6 @@ async function saveEvent(){
   if(curPage==='settlement')renderSettlement();
 }
 
-function deleteEventFromModal(){
-  if(!editEvId) return;
-  if(!confirm('이 일정을 삭제하시겠습니까?')) return;
-
-  const ev = events.find(e => idEq(e.id, editEvId));
-  const canUseCloud = !!(supabaseClient && currentUser && currentOrganization);
-
-  if(ev && ev._supabase && canUseCloud){
-    supabaseClient.from('events').delete().eq('id', editEvId)
-      .then(({ error }) => {
-        if(error) console.error('일정 Supabase 삭제 실패:', error.message);
-      });
-  }
-
-  events = events.filter(e => !idEq(e.id, editEvId));
-  persist();
-  closeEventModal();
-  drawCal();
-  if(curPage === 'settlement') renderSettlement();
-  toast('일정이 삭제되었습니다');
-}
-
-// ── CLIENT MODAL ──
 function openClientModal(id){
   closeQuickPop();closeMP();
   // HTML onclick에서 항상 문자열로 전달되므로 로컬 숫자 ID는 복원
@@ -5692,7 +5580,13 @@ function openClientModal(id){
 
 function closeClientModal(){$('mClient').classList.remove('open');editClientId=null;}
 
+let _clientSaving=false;
 async function saveClient(){
+  if(_clientSaving)return;  // 저장 버튼을 연달아 눌러도 한 번만 저장
+  _clientSaving=true;
+  try{await _saveClient();}finally{_clientSaving=false;}
+}
+async function _saveClient(){
   // ═══ 1단계: 입력값 검증 ═══
   const name=datedName('c');
   const phone=$('c-phone').value.trim();
@@ -5808,7 +5702,9 @@ async function saveClient(){
         const inipErr = await _saveInipEvent(created, inDate);
         if(inipErr) alert('고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. 달력에서 직접 추가해주세요.\n(' + inipErr.message + ')');
         if(evDate){
-          await _saveClientEvent(created.id, evDate, evType);
+          // 고객은 이미 저장됐으므로 여기서 실패해도 창은 닫는다 (다시 저장하면 고객이 두 번 등록됨)
+          try { await _saveClientEvent(created.id, evDate, evType); }
+          catch(err){ alert('고객은 저장했지만 ' + (EV[evType]?.label || '') + ' 일정은 저장하지 못했습니다. 달력에서 직접 추가해주세요.\n(' + err.message + ')'); }
         }
 
         console.log('✅ 추가 완료:', created);
@@ -5903,32 +5799,12 @@ async function _saveInipEvent(c,date){
   }catch(err){return err;}
 }
 
+// 실패하면 예외를 던진다
 async function _saveClientEvent(clientId,date,type){
+  if(!_cloudOn())throw new Error(NO_CLOUD_MSG);
   const c=clients.find(x=>idEq(x.id,clientId));
   const title=`${c?.name||''} ${EV[type]?.label||type}`.trim();
-  const canUseCloud=(
-    typeof supabaseClient!=='undefined'&&supabaseClient!==null&&
-    typeof currentUser!=='undefined'&&currentUser!==null&&
-    typeof currentOrganization!=='undefined'&&currentOrganization!==null
-  );
-  if(canUseCloud){
-    try{
-      const{data:ev,error}=await supabaseClient.from('events').insert({
-        user_id:currentUser.id,organization_id:currentOrganization.id,
-        event_type:type,event_date:date,event_time:null,
-        title,client_id:clientId,memo:null
-      }).select().single();
-      if(error)throw error;
-      events.push({id:ev.id,type,date,time:null,title,cid:clientId,memo:null,noTime:true,_supabase:true});
-    }catch(err){
-      console.warn('일정 Supabase 저장 실패, 로컬 저장:',err.message);
-      uid.e++;
-      events.push({id:uid.e,type,date,time:null,title,cid:clientId,memo:null,noTime:true});
-    }
-  }else{
-    uid.e++;
-    events.push({id:uid.e,type,date,time:null,title,cid:clientId,memo:null,noTime:true});
-  }
+  await _insertEvent({type,date,time:null,title,cid:clientId,memo:null});
   await advanceStage(clientId,type);
   persist();
 }
@@ -6881,6 +6757,7 @@ function _fillWant(c){
   $('c-rent').value=c.rent==null?'':c.rent.toLocaleString();
 }
 const _cloudOn=()=>!!(supabaseClient&&currentUser&&currentOrganization);
+const NO_CLOUD_MSG='서버와 연결되지 않아 저장하거나 삭제할 수 없습니다. 새로고침하거나 다시 로그인한 뒤 해주세요.';
 const _addDays=(ds,n)=>{const[y,m,d]=ds.split('-').map(Number);return _ymd(new Date(y,m-1,d+n));};
 const _ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const _wd=ds=>'일월화수목금토'[new Date(ds+'T00:00:00').getDay()];
@@ -7339,16 +7216,16 @@ function pickLease(key,term){
   _lease[key].term=term;
   renderLease(key);
 }
-// 잔금 일정 창에서 고른 만기일을 그 잔금의 계약에 저장
+// 잔금 일정의 날짜·고객·만기일을 그 잔금의 계약에 저장
 async function _saveLeaseFromEvent(ev){
   const ct=contracts.find(x=>idEq(x.balanceEventId,ev.id));
   const end=leaseValue('ev');
-  if(!ct||(ct.leaseEnd||'')===(end||''))return;
+  if(!ct||(!ct._supabase&&!end&&end!==undefined))return;  // 아직 서버에 없는 계약은 만기일이 있을 때만 만든다
   try{
     if(end===undefined)throw new Error('만기일이 비어 있습니다');
     if(!_cloudOn()||!ev._supabase)throw new Error('로그인이 필요합니다');
     if(ct._supabase){
-      const{data,error}=await supabaseClient.from('contracts').update({lease_end:end||null,balance_date:ev.date}).eq('id',ct.id).select('id');
+      const{data,error}=await supabaseClient.from('contracts').update({lease_end:end||null,balance_date:ev.date,client_id:ev.cid||null}).eq('id',ct.id).select('id');
       if(error)throw error;
       if(!data?.length)throw new Error('계약을 찾을 수 없습니다');
     }else{
@@ -7361,7 +7238,7 @@ async function _saveLeaseFromEvent(ev){
     }
     ct.leaseEnd=end;
     persistContractsOnly();
-  }catch(err){alert('일정은 저장됐지만 임대 만기일은 저장하지 못했습니다.\n정산관리에서 이 계약을 열어 다시 저장해주세요.\n('+err.message+')');}
+  }catch(err){alert('일정은 저장됐지만 계약의 잔금일과 임대 만기일은 저장하지 못했습니다.\n이 잔금 일정을 열어 다시 저장해주세요.\n('+err.message+')');}
 }
 async function _markLeaseContacted(id){
   const ct=contracts.find(x=>idEq(x.id,id));
@@ -7894,41 +7771,18 @@ document.addEventListener('click',function(e){
     const _needsRaw = action==='open-client'||action==='edit-event'||action==='del-event'||action==='del-client';
     const id=rawId?(_needsRaw?rawId:parseInt(rawId,10)):null;
 
-    if(action==='del-event'){
-      const _delEv=events.find(x=>idEq(x.id,id));
-      const _canCloud=!!(supabaseClient&&currentUser&&currentOrganization);
+    if(action==='del-event'||action==='del-event-modal'){
+      const inModal=action==='del-event-modal';
+      if(inModal&&editLogId){deleteLog(editLogId);return;}
+      const eid=inModal?editEvId:id;
+      if(!eid){alert('편집 중인 일정이 없습니다');return;}
       setTimeout(()=>{
-        askConfirm('일정 삭제','이 일정을 삭제하시겠습니까?',()=>{
-          if(_delEv&&_delEv._supabase&&_canCloud){
-            supabaseClient.from('events').delete().eq('id',id)
-              .then(({error})=>{if(error)console.error('일정 Supabase 삭제 실패:',error.message);});
-          }
-          events=events.filter(x=>!idEq(x.id,id));
-          persist();
-          syncContractsFromEvents();
-          drawCal();
-          if(curPage==='settlement')renderSettlement();
-          toast('일정이 삭제되었습니다');
-        });
-      },0);
-      return;
-    }
-    if(action==='del-event-modal'){
-      if(editLogId){deleteLog(editLogId);return;}
-      if(!editEvId){alert('편집 중인 일정이 없습니다');return;}
-      const eid=editEvId;
-      const _delEv=events.find(x=>idEq(x.id,eid));
-      const _canCloud=!!(supabaseClient&&currentUser&&currentOrganization);
-      setTimeout(()=>{
-        askConfirm('일정 삭제','이 일정을 삭제하시겠습니까?',()=>{
-          if(_delEv&&_delEv._supabase&&_canCloud){
-            supabaseClient.from('events').delete().eq('id',eid)
-              .then(({error})=>{if(error)console.error('일정 Supabase 삭제 실패:',error.message);});
-          }
+        askConfirm('일정 삭제','이 일정을 삭제하시겠습니까?',async()=>{
+          if(!await _deleteRows('events',events.filter(x=>idEq(x.id,eid)),'일정'))return;
           events=events.filter(x=>!idEq(x.id,eid));
           persist();
           syncContractsFromEvents();
-          closeEventModal();
+          if(inModal)closeEventModal();
           drawCal();
           if(curPage==='settlement')renderSettlement();
           toast('일정이 삭제되었습니다');
@@ -7948,7 +7802,7 @@ document.addEventListener('click',function(e){
 
       // Supabase + 로컬 동시 삭제 (계약 처리 제외)
       const doBaseDelete=async()=>{
-        if(useSupabase&&c._supabase){
+        if(c._supabase){
           const ok=await deleteClientFromSupabase(cid);
           if(!ok){toast('삭제 실패. 다시 시도해주세요.');return false;}
         }
@@ -7984,21 +7838,12 @@ document.addEventListener('click',function(e){
       const c=ct.cid?clients.find(x=>idEq(x.id,ct.cid)):null;
       const name=c?c.name:'(고객 없음)';
       const ctId=editContractId;
-      const ctSupabase=ct._supabase;
-      const _canCloud=!!(supabaseClient&&currentUser&&currentOrganization);
       setTimeout(()=>{
         askConfirm(
           '계약 삭제',
           `${name} 계약을 정산관리에서 삭제하시겠습니까?\n수령 내역과 매물 정보가 모두 삭제됩니다.\n(일정관리의 잔금 일정과 고객정보는 유지됩니다)`,
-          ()=>{
-            if(ctSupabase&&_canCloud){
-              // payments 먼저 삭제 → 계약 삭제 (순서 보장)
-              (async()=>{
-                await supabaseClient.from('payments').delete().eq('contract_id',ctId);
-                const{error}=await supabaseClient.from('contracts').delete().eq('id',ctId);
-                if(error)console.error('계약 Supabase 삭제 실패:',error.message);
-              })();
-            }
+          async()=>{
+            if(!await _deleteRows('contracts',[ct],'계약'))return;  // 수령 내역은 DB가 함께 삭제
             contracts=contracts.filter(x=>!idEq(x.id,ctId));
             persistContractsOnly();
             closeContractModal();
@@ -8034,6 +7879,16 @@ document.addEventListener('click',function(e){
   }
 });
 
+// 서버에서 먼저 삭제한다. 실패하면 알리고 false → 화면에서도 지우지 않는다
+async function _deleteRows(table,rows,label){
+  const ids=rows.filter(r=>r._supabase).map(r=>r.id);
+  if(!ids.length)return true;
+  if(!_cloudOn()){alert(NO_CLOUD_MSG);return false;}
+  const{error}=await supabaseClient.from(table).delete().in('id',ids);
+  if(error){alert(`${label}을 삭제하지 못했습니다. 잠시 후 다시 해주세요.\n(${error.message})`);return false;}
+  return true;
+}
+
 // 커스텀 확인 모달
 function askConfirm(title, msg, onOk){
   $('confirmTitle').textContent=title;
@@ -8048,7 +7903,7 @@ function showClientDeleteWithContracts(c, cid, contractCount, useSupabase){
 
   // Supabase + 로컬 동시 삭제 (계약 처리 제외)
   const doBaseDelete=async()=>{
-    if(useSupabase&&c._supabase){
+    if(c._supabase){
       const ok=await deleteClientFromSupabase(cid);
       if(!ok){toast('삭제 실패. 다시 시도해주세요.');return false;}
     }
@@ -8060,9 +7915,9 @@ function showClientDeleteWithContracts(c, cid, contractCount, useSupabase){
 
   $('btnDelClientKeep').onclick=async()=>{
     closeClientDelChoice();
+    if(!await doBaseDelete())return;
     // 계약은 유지하되 cid만 끊음
     contracts.forEach(ct=>{if(idEq(ct.cid,cid))ct.cid=null;});
-    if(!await doBaseDelete())return;
     persist();
     closeClientModal();
     buildMF();renderClients();
@@ -8077,21 +7932,18 @@ function showClientDeleteWithContracts(c, cid, contractCount, useSupabase){
       '⚠ 정말 모두 삭제하시겠습니까?',
       `고객 "${c.name}"과 관련된 정산 계약 ${contractCount}건이 영구 삭제됩니다.\n수수료 기록까지 모두 사라지며 복구할 수 없습니다.`,
       async()=>{
-        const _canCloud=!!(supabaseClient&&currentUser&&currentOrganization);
-        if(_canCloud){
-          contracts.filter(ct=>idEq(ct.cid,cid)&&ct._supabase).forEach(ct=>{
-            supabaseClient.from('contracts').delete().eq('id',ct.id)
-              .then(({error})=>{if(error)console.error('계약 Supabase 삭제 실패:',error.message);});
-          });
-        }
-        contracts=contracts.filter(ct=>!idEq(ct.cid,cid));
+        // 고객을 먼저 지운다. 여기서 실패하면 계약·수수료는 그대로 남는다
+        const related=contracts.filter(ct=>idEq(ct.cid,cid));
         if(!await doBaseDelete())return;
+        const ok=await _deleteRows('contracts',related,'고객은 삭제했지만 정산 계약');
+        if(ok)contracts=contracts.filter(ct=>!related.includes(ct));
+        else related.forEach(ct=>{ct.cid=null;});
         persist();
         closeClientModal();
         buildMF();renderClients();
         if(curPage==='schedule')drawCal();
         if(curPage==='settlement')renderSettlement();
-        toast(`고객 및 계약 ${contractCount}건 삭제됨`);
+        if(ok)toast(`고객 및 계약 ${contractCount}건 삭제됨`);
       }
     );
   };
@@ -9780,19 +9632,20 @@ function handleSignedOut(){
   console.log('👋 로그아웃됨');
   
   // 클라우드 데이터를 로컬에서 제거 (개인정보 보호)
-  clients = clients.filter(c => !c._supabase);
-  events = events.filter(e => !e._supabase);
-  contracts = contracts.filter(ct => !ct._supabase);
+  clients = [];
+  events = [];
+  contracts = [];
   logs = [];
   localStorage.removeItem(ALERT_SEEN);
+  localStorage.removeItem('brokid_local_only');  // 서버에 없던 항목의 사본도 이 PC에 남기지 않는다
   $('alertCards').innerHTML = '';
   closeContactDone();
   closeKakao(true);
   document.body.classList.remove('ai-on');
   if(curPage === 'alerts') renderAlerts();
-  contacts = contacts.filter(ct => !ct._supabase);
-  properties.filter(p => p._supabase).forEach(p => { delete _propThumbs[String(p.id)]; _deletePropCoords(p.id); });
-  properties = properties.filter(p => !p._supabase);
+  contacts = [];
+  properties.forEach(p => { delete _propThumbs[String(p.id)]; _deletePropCoords(p.id); });
+  properties = [];
   persist();
   buildMF();
   renderClients();
