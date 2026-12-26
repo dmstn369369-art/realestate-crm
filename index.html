@@ -2670,7 +2670,7 @@ button.btn:disabled{transform:none}
       <div class="kk-row"><span class="kk-k">평수</span><div class="kk-two"><div class="fg kk-u"><input type="number" id="kk-areaMin" min="0" step="any" aria-label="최소 평수"><span>평</span></div>~<div class="fg kk-u"><input type="number" id="kk-areaMax" min="0" step="any" aria-label="최대 평수" placeholder="제한 없음"><span>평</span></div></div></div>
       <div class="kk-row"><label for="kk-deposit">보증금</label><div class="kk-two"><div class="fg kk-u"><input type="text" id="kk-deposit" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div><label for="kk-rent" style="color:var(--text2);font-size:15px">월세</label><div class="fg kk-u"><input type="text" id="kk-rent" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div></div></div>
       <div class="kk-row"><label for="kk-moveIn">입주</label><div class="fg"><input type="text" id="kk-moveIn" maxlength="60"></div></div>
-      <div class="kk-row top"><label for="kk-memo">메모</label><div class="fg"><textarea id="kk-memo" rows="3"></textarea></div></div>
+      <div class="kk-row top"><label for="kk-memo">메모</label><div class="fg"><textarea id="kk-memo" rows="2" style="min-height:66px"></textarea></div></div>
       <div class="kk-note" id="kkDateNote"></div>
       <div class="kk-meet" id="kkMeet">
         <label><input type="checkbox" id="kkMeetOn" onchange="_kkMeetText()"><span><b id="kkMeetText"></b>도 달력에 추가</span></label>
@@ -6986,7 +6986,10 @@ function _kkMeetText(){
   const d=$('kk-mDate').value,t=$('kk-mTime').value;
   $('kkMeetText').textContent=d?`${fmtKorean(d)} (${_wd(d)})${t?' '+t:''} 미팅`:'미팅';
   $('kkWhen').style.display=$('kkMeetOn').checked?'':'none';
+  _kkSaveText();
 }
+const _kkMeetOn=()=>$('kkMeet').style.display!=='none'&&$('kkMeetOn').checked;
+function _kkSaveText(){$('kkSave').textContent=_kkMeetOn()?'고객과 미팅 저장':'고객으로 저장';}
 function _kkDup(){
   const digits=v=>String(v||'').replace(/\D/g,'');
   const p=digits($('kk-phone').value);
@@ -7016,7 +7019,7 @@ async function saveKakao(){
   if(!row.phone){alert('전화번호를 입력해주세요.');$('kk-phone').focus();return;}
   if(row.want_area_min<0||row.want_area_max<0){alert('평수를 확인해주세요.');return;}
   if(row.want_area_min!==null&&row.want_area_max!==null&&row.want_area_min>row.want_area_max){alert('최소 평수가 최대 평수보다 큽니다.');return;}
-  const meet=$('kkMeet').style.display!=='none'&&$('kkMeetOn').checked;
+  const meet=_kkMeetOn();
   const mDate=$('kk-mDate').value,mTime=$('kk-mTime').value;
   if(meet&&!mDate){alert('미팅 날짜를 입력해주세요.');$('kk-mDate').focus();return;}
   _kk.saving=true;$('kkSave').disabled=true;$('kkSave').textContent='저장 중...';
@@ -7037,7 +7040,7 @@ async function saveKakao(){
   }catch(err){
     alert('고객을 저장하지 못했습니다. 내용은 그대로 있으니 다시 저장해주세요.\n('+err.message+')');
     return;
-  }finally{_kk.saving=false;$('kkSave').disabled=false;$('kkSave').textContent='고객으로 저장';}
+  }finally{_kk.saving=false;$('kkSave').disabled=false;_kkSaveText();}
   persist();
   closeKakao(true);
   buildMF();renderClients();drawCal();
