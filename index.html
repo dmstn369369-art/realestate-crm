@@ -258,10 +258,6 @@ input[type="time"]::-webkit-datetime-edit-text{color:var(--text2);padding:0 2px}
 .day-ev-type{font-size:12px;font-weight:700;letter-spacing:.5px;margin-bottom:2px}
 .day-ev-title{font-size:14px;font-weight:500;color:var(--text)}
 .day-ev-sub{font-size:13px;color:var(--text2);margin-top:1px}
-.day-ev-actions{display:flex;gap:2px;flex-shrink:0}
-.day-ev-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:3px 6px;border-radius:4px;transition:all .15s;font-weight:500}
-.day-ev-btn:hover{background:var(--bg3);color:var(--text)}
-.day-ev-btn.del:hover{background:var(--red-dim);color:var(--red)}
 
 /* Month Picker */
 .month-picker{position:absolute;top:52px;left:16px;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px;z-index:300;box-shadow:0 8px 30px rgba(0,0,0,.6);display:none;min-width:200px}
@@ -812,14 +808,32 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 
 /* 일정 목록 (오늘 일정 · 이달 계약·잔금) */
 .ev-tag{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.dl-item{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid #edf0f6}
-.dl-item:last-child{border-bottom:none}
-.dl-item.clickable{cursor:pointer;align-items:center}
-.dl-item.clickable:hover{background:var(--bg3)}
-.dl-when{flex:0 0 42px;font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums}
-.dl-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;overflow-wrap:anywhere}
-.dl-name{font-size:15.5px;font-weight:700}
-.dl-sub{font-size:13.5px;color:var(--text3)}
+.dl-list{display:flex;flex-direction:column;gap:8px;padding:12px}
+.dl-list:has(>.empty){padding:0}
+.dl-item{flex-shrink:0;--ev:var(--c-general-dot);--ev-bg:var(--c-general-dim);padding:11px 12px 12px 14px;border-radius:12px;background:color-mix(in srgb,var(--ev-bg) 42%,#fff);box-shadow:inset 0 0 0 1px var(--ev-bg);position:relative;overflow:hidden}
+.dl-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ev)}
+.dl-inip{--ev:var(--c-inip-dot);--ev-bg:var(--c-inip-dim)}
+.dl-meeting{--ev:var(--c-meeting-dot);--ev-bg:var(--c-meeting-dim)}
+.dl-contact{--ev:var(--c-contact-dot);--ev-bg:var(--c-contact-dim)}
+.dl-deposit{--ev:var(--c-deposit-dot);--ev-bg:var(--c-deposit-dim)}
+.dl-sign{--ev:var(--c-sign-dot);--ev-bg:var(--c-sign-dim)}
+.dl-balance{--ev:var(--c-balance-dot);--ev-bg:var(--c-balance-dim)}
+.dl-item.clickable{display:flex;align-items:center;gap:10px;cursor:pointer}
+.dl-item.clickable:hover{background:var(--ev-bg)}
+.dl-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dl-when{font-size:14px;font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl-name{display:block;font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.dl-item.clickable .dl-name{flex:1;min-width:0;font-size:15px}
+.dl-sub{display:block;margin-top:2px;font-size:14px;color:var(--text2);overflow-wrap:anywhere}
+.dl-memo{margin-top:8px;padding:7px 10px;border-radius:8px;background:#fff;font-size:14px;color:var(--text2);overflow-wrap:anywhere;white-space:pre-line}
+.dl-acts{display:flex;gap:6px;margin-left:auto}
+.dl-btn{min-height:30px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.dl-btn:hover{background:var(--bg3);color:var(--text)}
+.dl-btn.done{border-color:var(--c-contact);background:var(--c-contact);color:#fff}
+.dl-btn.done:hover{background:#094d47}
+.dl-btn.del{color:var(--red)}
+.dl-btn.del:hover{border-color:var(--red);background:var(--red-dim)}
+@media(max-width:768px){.dl-btn{min-height:40px;padding:0 13px;font-size:14px}}
 .panel-count{font-size:13.5px;font-weight:400;color:var(--text3)}
 
 /* 진행 상태 (달력 일정으로 자동 계산) */
@@ -1341,11 +1355,11 @@ button.btn:disabled{transform:none}
               <span><span id="dayTitle">오늘 일정</span> <span class="day-hol" id="dayHoliday"></span> <span class="panel-count" id="dayCount"></span></span>
               <button class="btn btn-sm btn-gold" onclick="openEventModal(null, getActiveDate())">+ 추가</button>
             </div>
-            <div id="dayEvList"><div class="empty">날짜를 클릭하세요</div></div>
+            <div id="dayEvList" class="dl-list"><div class="empty">날짜를 클릭하세요</div></div>
           </div>
           <div class="day-events panel">
             <div class="panel-head"><span>이달 계약·잔금 <span class="panel-count" id="monthEvCount"></span></span></div>
-            <div id="monthEvList" style="max-height:280px;overflow-y:auto"><div class="empty">이달 일정 없음</div></div>
+            <div id="monthEvList" class="dl-list" style="max-height:280px;overflow-y:auto"><div class="empty">이달 일정 없음</div></div>
           </div>
         </div>
       </div>
@@ -3810,19 +3824,21 @@ function renderDayEv(ds){
     const id=escHtml(String(e.id));
     const title=(e.title||'').trim();
     const extra=c&&title&&!_DEFAULT_TITLES.includes(title)&&title!==`${c.name} ${EV[e.type]?.label}`?title:'';
-    const subs=[c?.phone,extra,e.memo].filter(Boolean);
-    return`<div class="dl-item">
-      <span class="dl-when">${evTime(e)||'종일'}</span>
-      <div class="dl-main">
+    const sub=[c?.phone,extra].filter(Boolean).join(' · ');
+    const memo=(e.memo||'').trim();
+    return`<div class="dl-item dl-${escHtml(e.type)}">
+      <div class="dl-top">
         ${_evTag(e.type)}
-        <span class="dl-name">${c?`<span class="client-link" data-action="open-client" data-id="${escHtml(String(c.id))}">${escHtml(c.name)}</span>`:escHtml(title)}</span>
-        ${subs.map(t=>`<span class="dl-sub">${escHtml(t)}</span>`).join('')}
+        <span class="dl-when">${evTime(e)||'종일'}</span>
+        <div class="dl-acts">
+          ${e._log?`<button type="button" class="dl-btn done" data-id="${id}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>
+          <button type="button" class="dl-btn" data-id="${id}" onclick="openContactPlan(this.dataset.id)">수정</button>`:`<button type="button" class="dl-btn" data-action="edit-event" data-id="${id}">수정</button>
+          <button type="button" class="dl-btn del" data-action="del-event" data-id="${id}">삭제</button>`}
+        </div>
       </div>
-      <div class="day-ev-actions">
-        ${e._log?`<button type="button" class="day-ev-btn" data-id="${id}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>
-        <button type="button" class="day-ev-btn" data-id="${id}" onclick="openContactPlan(this.dataset.id)">수정</button>`:`<button type="button" class="day-ev-btn" data-action="edit-event" data-id="${id}">수정</button>
-        <button type="button" class="day-ev-btn del" data-action="del-event" data-id="${id}">삭제</button>`}
-      </div>
+      <span class="dl-name">${c?`<span class="client-link" data-action="open-client" data-id="${escHtml(String(c.id))}">${escHtml(c.name)}</span>`:escHtml(title)}</span>
+      ${sub?`<span class="dl-sub">${escHtml(sub)}</span>`:''}
+      ${memo?`<div class="dl-memo">${escHtml(memo)}</div>`:''}
     </div>`;
   }).join('');
 }
@@ -3837,7 +3853,7 @@ function renderMonthEv(){
   if(!me.length){el.innerHTML='<div class="empty">계약·잔금 일정 없음</div>';return;}
   el.innerHTML=me.map(e=>{
     const c=e.cid?clients.find(x=>idEq(x.id, e.cid)):null;
-    return`<div class="dl-item clickable" onclick="jumpToDate('${e.date}')">
+    return`<div class="dl-item clickable dl-${escHtml(e.type)}" onclick="jumpToDate('${e.date}')">
       <span class="dl-when">${shortDate(e.date)}</span>${_evTag(e.type)}
       <span class="dl-name">${c?`<span class="client-link" data-action="open-client" data-id="${escHtml(String(c.id))}">${escHtml(c.name)}</span>`:escHtml(e.title||'')}</span>
     </div>`;
