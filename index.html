@@ -863,6 +863,11 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .kk-hint:empty{display:none}
 #mKakao .unsure{border-color:#d9a400;background:#fffaeb}
 .kk-legend{margin:0 0 14px;font-size:13.5px;color:#735400}
+.kk-row>.name-pre{grid-column:2;display:flex;align-items:flex-start;gap:8px;padding:2px 0 4px;font-size:14px;line-height:1.45;cursor:pointer}
+.name-pre input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--gold);flex-shrink:0}
+.name-pre span{min-width:0;overflow-wrap:anywhere}
+.name-pre b{display:block;color:var(--text)}
+.fr+.name-pre{display:flex;align-items:flex-start;gap:8px;margin:-4px 0 14px;font-size:14px;line-height:1.45;cursor:pointer}
 .kk-line{height:1px;background:var(--border);margin:18px 0}
 .kk-dup{margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #d9a400;background:#fffaeb;font-size:14px;line-height:1.6}
 .kk-dup button{border:none;background:none;padding:0;color:var(--gold);font:700 14px var(--font);text-decoration:underline;cursor:pointer}
@@ -2545,9 +2550,10 @@ button.btn:disabled{transform:none}
     </div>
     <div class="modal-body">
       <div class="fr">
-        <div class="fg"><label>고객명 *</label><input type="text" id="c-name" placeholder="홍길동"></div>
+        <div class="fg"><label>고객명 *</label><input type="text" id="c-name" placeholder="홍길동" oninput="showDatedName('c')"></div>
         <div class="fg"><label>전화번호 *</label><input type="tel" id="c-phone" placeholder="010-0000-0000" inputmode="tel"></div>
       </div>
+      <label class="name-pre" id="c-preRow"><input type="checkbox" id="c-pre" onchange="showDatedName('c')"><span>이름 앞에 오늘 날짜 붙이기<b id="c-preText"></b></span></label>
       <div class="fr">
         <div class="fg"><label>고객 유형</label><select id="c-type"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div>
         <div class="fg"><label>중요도</label><select id="c-priority"><option value="1">★ 낮음</option><option value="2" selected>★★ 중간</option><option value="3">★★★ 최고</option></select></div>
@@ -2661,7 +2667,7 @@ button.btn:disabled{transform:none}
     <div class="modal-body" id="kkCheck">
       <p class="kk-legend" id="kkLegend">노란 칸은 확실하지 않으니 한 번 더 봐주세요.</p>
       <div class="kk-dup" id="kkDup" role="status"></div>
-      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name"></div><div class="kk-hint" id="kkNameHint"></div></div>
+      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name" oninput="showDatedName('kk')"></div><div class="kk-hint" id="kkNameHint"></div><label class="name-pre"><input type="checkbox" id="kk-pre" onchange="showDatedName('kk')"><span>이름 앞에 오늘 날짜 붙이기<b id="kk-preText"></b></span></label></div>
       <div class="kk-row"><label for="kk-phone">전화</label><div class="fg"><input type="tel" id="kk-phone" oninput="_kkDup()"></div><div class="kk-hint" id="kkPhoneHint"></div></div>
       <div class="kk-row"><label for="kk-company">회사</label><div class="fg"><input type="text" id="kk-company" maxlength="60"></div></div>
       <div class="kk-line"></div>
@@ -5469,6 +5475,7 @@ function openClientModal(id){
     $('c-priority').value=c.priority;
     $('c-memo').value=c.memo||'';
     _fillWant(c);
+    $('c-pre').checked=false;$('c-preRow').style.display='none';  // 수정할 때는 이름을 그대로 둔다
     $('cNewSchedule').style.display='none';
     $('cScheduleHistory').style.display='';
     $('cEvAddForm').style.display='none';
@@ -5479,6 +5486,7 @@ function openClientModal(id){
     $('c-name').value='';$('c-phone').value='';$('c-memo').value='';
     $('c-priority').value='2';$('c-type').value='사무실';
     _fillWant({});
+    $('c-pre').checked=true;$('c-preRow').style.display='';showDatedName('c');
     $('cNewSchedule').style.display='';
     $('cScheduleHistory').style.display='none';
     $('c-ev-date').value='';
@@ -5491,7 +5499,7 @@ function closeClientModal(){$('mClient').classList.remove('open');editClientId=n
 
 async function saveClient(){
   // ═══ 1단계: 입력값 검증 ═══
-  const name=$('c-name').value.trim();
+  const name=datedName('c');
   const phone=$('c-phone').value.trim();
   if(!name){alert('고객명을 입력해주세요.');return;}
   if(!phone){alert('전화번호를 입력해주세요.');return;}
@@ -6954,6 +6962,7 @@ function _fillKakao(x){
   const guessed=!x.client_name&&!!x.company;
   set('kk-name',x.client_name||(x.company?x.company+' 손님':''),'client_name');
   if(!x.client_name)mark('kk-name',true);
+  $('kk-pre').checked=true;showDatedName('kk');
   $('kkNameHint').textContent=x.client_name?'':guessed?'카톡에 이름이 없어 회사명으로 채웠어요.':'카톡에 이름이 없어요. 넣어주세요.';
   set('kk-phone',x.phone,'phone');
   if(!x.phone)mark('kk-phone',true);
@@ -6981,6 +6990,17 @@ function _fillKakao(x){
   $('kkMeetHint').textContent=m?_kk.meetNote:'';
   _kkMeetText();_kkDup();
   $('kkLegend').style.display=$('kkCheck').querySelector('.unsure')?'':'none';
+}
+// 저장될 이름: "261226방송스튜디오". 이미 날짜(61202·261202)로 시작하면 다시 붙이지 않는다
+// pre: 'kk'(카톡으로 추가) 또는 'c'(직접 추가)
+function datedName(pre){
+  const name=$(pre+'-name').value.trim();
+  if(!name||!$(pre+'-pre').checked||/^\d{1,2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/.test(name))return name;
+  return todayStr().slice(2).replace(/-/g,'')+(/^\d/.test(name)?' ':'')+name;
+}
+function showDatedName(pre){
+  const n=datedName(pre);
+  $(pre+'-preText').textContent=n&&$(pre+'-pre').checked?'저장될 이름: '+n:'';
 }
 function _kkMeetText(){
   const d=$('kk-mDate').value,t=$('kk-mTime').value;
@@ -7011,7 +7031,7 @@ async function saveKakao(){
   const money=id=>$(id).value.trim()===''?null:parseMoney($(id).value);
   const row={
     user_id:currentUser.id,organization_id:currentOrganization.id,
-    name:txt('kk-name'),phone:txt('kk-phone'),ctype:$('kk-type').value,priority:2,memo:txt('kk-memo'),
+    name:datedName('kk'),phone:txt('kk-phone'),ctype:$('kk-type').value,priority:2,memo:txt('kk-memo'),
     company:txt('kk-company'),want_region:txt('kk-region'),want_area_min:num('kk-areaMin'),want_area_max:num('kk-areaMax'),
     want_deposit_max:money('kk-deposit'),want_rent_max:money('kk-rent'),want_move_in:txt('kk-moveIn'),inquiry_date:_kk.date
   };
