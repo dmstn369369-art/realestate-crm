@@ -1233,7 +1233,8 @@ button.btn:disabled{transform:none}
 
 /* ── 화면 다듬기 (2026-12) ── */
 /* 파란 버튼은 화면마다 하나: 일정 추가는 일정관리에서만 파랗게 */
-body:is(:not([data-page="schedule"]),.ai-on) .topbar button.btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text);box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3)}
+body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text);box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3)}
+@media(min-width:769px){body.ai-on .topbar button.btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text);box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3)}}
 .btn-on,.btn-on:hover{background:var(--text);border-color:var(--text);color:#fff}
 /* 메뉴와 내 이름 */
 .nav{min-height:0;overflow-y:auto}
