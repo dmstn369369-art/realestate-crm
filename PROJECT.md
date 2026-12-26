@@ -171,7 +171,8 @@ const canUseCloud = (
 | 함수 | 역할 | anon 허용 |
 |------|------|----------|
 | `join_team(p_code text)` | 팀 합류: 코드 확인 · 소속 이동 · role=member · 매물 이전 | ✕ |
-| `get_shared_property(p_id uuid)` | 공유링크: 매물 1건 + 사진 + 사무소명 + 담당자 명함 반환 | ✓ |
+| `get_shared_link(p_token uuid)` | 공유링크(`/?s=`): 기간 안이면 매물 1건 + 사진 + 사무소명 + 담당자 명함 반환 | ✓ |
+| `get_shared_property(p_id uuid)` | 예전 공유링크(`/?p=`), 2027-01-25까지 | ✓ |
 | `delete_my_account(p_reason text)` | 회원 탈퇴: 본인 계정·데이터를 한 번에 삭제 (전부 성공 또는 전부 취소) | ✕ |
 | `join_by_invite_code(code text)` | (미사용 — 실행 권한 회수, `join_team`으로 대체) | ✕ |
 | `get_org_name(org_id uuid)` | (미사용 — 실행 권한 회수, `get_shared_property`로 대체) | ✕ |
@@ -396,6 +397,10 @@ const canUseCloud = (
 - 꺼져 있으면 손님에게 주소는 동까지만, 제목 속 지번은 빼고 보인다. **링크를 연 화면은 서버(`get_shared_property`)에서 빼고 보낸다**. 화면에서만 가리면 손님이 지번을 알아낼 수 있다. 규칙은 서버의 `mask_lot_address`·`mask_lot_title`과 화면의 `_maskAddr`·`_maskLot`이 같아야 한다
 - 제목 속 금액(3000.280.20)은 체크와 상관없이 손님 화면에서 뺀다. 저장된 제목과 주소는 바꾸지 않는다. 특이사항에 직접 적은 지번은 가리지 않는다
 - 지번을 숨기면 지도는 핀 없이 동네만 보인다
+- **링크 보는 기간**(`property_share_links`, DB `supabase/property_share_links.sql`): 공유 창에서 3일·10일·30일·제한 없음을 고른다. 창을 열거나 기간을 바꿀 때마다 새 링크(`/?s=토큰`)가 1줄 생기고, 서버가 만든 날부터 세어 마지막 날 밤 12시(한국 시간)에 닫는다(`get_shared_link`). 같은 매물이라도 링크마다 기간이 따로다
+- 링크 표는 회원이 넣기만 할 수 있고 읽거나 고칠 수 없다. 내가 볼 수 있는 매물의 링크만 만들 수 있다
+- 예전 링크(`/?p=매물번호`)는 이미 보낸 것만 2027-01-25까지 열린다(`get_shared_property`). 매물 번호는 사진 주소에도 들어 있으므로 이 길을 다시 열면 기간이 뚫린다
+- 손님에게 보내는 칸을 늘리거나 줄일 때는 `shared_property_json` 한 곳만 고친다
 - 매물소개서 PDF도 같은 체크를 따른다. 지번을 숨긴 PDF에는 정확한 좌표를 넣지 않는다(약 1km 단위로 뭉갬)
 - **카톡으로 보내기**(`shareKakao`): 카카오 공유 SDK 2.8.4의 피드 카드. 사진은 `display_order`가 가장 앞인 대표사진, 사진이 없으면 글만 보낸다. 표는 5줄까지. 창을 열 때 SDK와 사진을 미리 준비한다(누른 뒤에 기다리면 브라우저가 카톡 창을 막는다)
 - 카카오 개발자 콘솔에 `https://brokid.kr`이 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 등록돼 있어야 한다

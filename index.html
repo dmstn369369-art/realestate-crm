@@ -709,6 +709,10 @@ html{overflow-x:hidden}
 .lot-check small{display:block;font-size:13px;color:var(--text3)}
 .share-pic{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--text2)}
 .share-pic img{width:84px;height:63px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
+.share-days{margin-bottom:12px}
+.share-days>span{display:block;font-size:14px;color:var(--text2);margin-bottom:6px}
+.share-why{font-size:13px;color:var(--red);margin-bottom:8px}
+.share-why:empty{display:none}
 .share-btns{display:flex;gap:8px}
 .share-btns .btn{white-space:nowrap;justify-content:center}
 .share-btns .btn:disabled{opacity:.45;cursor:default}
@@ -3819,10 +3823,12 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <div style="padding:16px 20px 20px">
       <label class="lot-check"><input type="checkbox" id="shareShowAddr" onchange="onShareAddrToggle()"><span>지번 노출하기 <small id="shareLotHint"></small></span></label>
       <div class="share-pic"><img id="sharePic" alt="대표사진" style="display:none"><span id="sharePicWhy" role="status"></span></div>
-      <div id="shareTextBox" class="share-url-box" style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font);line-height:1.6;margin-bottom:10px;max-height:190px;overflow-y:auto"></div>
+      <div id="shareTextBox" class="share-url-box" style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font);line-height:1.6;margin-bottom:10px;max-height:min(240px,32vh);overflow-y:auto"></div>
+      <div class="share-days"><span id="shareDaysLb">링크 보는 기간</span><div class="pe-seg" id="shareDays" role="group" aria-labelledby="shareDaysLb"></div></div>
+      <div id="shareLinkWhy" role="alert" class="share-why"></div>
       <div class="share-btns">
         <button class="btn btn-gold" id="shareKakaoBtn" style="flex:1" onclick="shareKakao()">카톡으로 보내기</button>
-        <button class="btn" onclick="copyShareText()">글 복사</button>
+        <button class="btn" id="shareCopyBtn" onclick="copyShareText()">글 복사</button>
         <button class="btn" onclick="doSharePDF()">PDF</button>
       </div>
     </div>
@@ -10938,7 +10944,7 @@ async function doSignup(email, password){
 
 function showSupabaseStatus(type, msg){
   // 손님이 보는 공유 페이지에는 내부 안내를 띄우지 않음
-  if(new URLSearchParams(location.search).has('p'))return;
+  if(_sharedKey())return;
   let badge = document.getElementById('supabaseStatusBadge');
   if(!badge){
     badge = document.createElement('div');
@@ -13833,7 +13839,47 @@ function _guestTitle(p){
 }
 
 function _getShareUrl(){
-  return `${location.origin}${location.pathname}?p=${_sharePropId}`;
+  return `${location.origin}${location.pathname}?s=${_shareLink.token}`;
+}
+
+// ── 링크 보는 기간: 보낼 때마다 새 링크를 만들고, 기간이 지나면 서버가 매물을 보내지 않는다 ──
+const SHARE_DAYS=[[3,'3일'],[10,'10일'],[30,'30일'],[0,'제한 없음']],SHARE_DAYS_KEY='brokid_share_days';
+let _shareLink={token:'',days:30,ready:false};
+function _shareDays(){
+  let v=null;try{v=localStorage.getItem(SHARE_DAYS_KEY);}catch(e){}
+  return v!==null&&SHARE_DAYS.some(([d])=>d===+v)?+v:30;
+}
+// 서버와 같은 셈: 한국 날짜로 오늘 + 기간, 그날 밤 12시까지
+function _shareUntil(){
+  if(!_shareLink.days)return'';
+  const d=new Date(Date.now()+9*3600e3+_shareLink.days*864e5);
+  return`${d.getUTCMonth()+1}월 ${d.getUTCDate()}일까지 볼 수 있어요`;
+}
+function setShareDays(days){
+  try{localStorage.setItem(SHARE_DAYS_KEY,days);}catch(e){}
+  _newShareLink();
+}
+// 카톡 창은 누르는 순간 떠야 하므로 링크는 창을 열거나 기간을 바꿀 때 미리 만든다
+async function _newShareLink(){
+  const id=_sharePropId,p=properties.find(x=>idEq(x.id,id));if(!p)return;
+  const link=_shareLink={token:crypto.randomUUID(),days:_shareDays(),ready:false};
+  $('shareDays').innerHTML=SHARE_DAYS.map(([d,t])=>`<button type="button" aria-pressed="${d===link.days}" onclick="setShareDays(${d})">${t}</button>`).join('');
+  $('shareLinkWhy').textContent='';
+  _syncShareBtns();_updateSharePreview();
+  try{
+    if(!p._supabase)throw new Error('이 PC에만 있는 매물이라 링크를 만들 수 없어요');
+    const{error}=await supabaseClient.from('property_share_links').insert({token:link.token,property_id:id,days:link.days||null});
+    if(error)throw error;
+    link.ready=true;
+  }catch(err){
+    console.error('[공유 링크]',err);
+    if(_shareLink===link)$('shareLinkWhy').textContent='링크를 만들지 못했어요. '+errText(err)+'. 기간을 다시 누르면 다시 만들어요';
+  }
+  if(_shareLink===link)_syncShareBtns();
+}
+function _syncShareBtns(){
+  $('shareCopyBtn').disabled=!_shareLink.ready;
+  $('shareKakaoBtn').disabled=!_shareLink.ready||!_sharePhoto.ready;
 }
 
 function _buildShareText(p){
@@ -13850,6 +13896,7 @@ function _buildShareText(p){
   if(addr)lines.push(`📍 ${addr}`);
   lines.push('');
   lines.push(`👉 ${url}`);
+  if(_shareUntil())lines.push(`⏳ ${_shareUntil()}`);
   return lines.join('\n');
 }
 
@@ -13897,14 +13944,14 @@ function sharePropertyLink(propId){
   $('shareShowAddr').checked=!!p.show_lot;
   $('shareShowAddr').disabled=!mine;
   $('shareLotHint').textContent=mine?'끄면 손님에게는 동까지만 보여요':'매물을 올린 사람만 바꿀 수 있어요';
-  _updateSharePreview();
   $('mShare').classList.add('open');
   _prepareShare(p);
+  _newShareLink();
 }
 
 // ── 카톡으로 보내기: 대표사진과 매물 정보를 카드 한 장으로 보낸다 ──
 // 카카오 개발자 콘솔에 brokid.kr이 JavaScript SDK 도메인과 제품 링크 웹 도메인으로 등록돼 있어야 한다
-let _sharePhoto={id:null,url:''},_kakaoShareLoad=null;
+let _sharePhoto={id:null,url:'',ready:false},_kakaoShareLoad=null;
 function _loadKakaoShare(){
   return _kakaoShareLoad||(_kakaoShareLoad=new Promise((ok,no)=>{
     const s=document.createElement('script');
@@ -13918,9 +13965,9 @@ function _loadKakaoShare(){
 }
 // 누르는 순간 카톡 창이 바로 떠야 브라우저가 막지 않으므로 공유 창을 열 때 미리 준비한다
 async function _prepareShare(p){
-  const run={id:p.id,url:''},btn=$('shareKakaoBtn'),img=$('sharePic'),why=$('sharePicWhy');
+  const run={id:p.id,url:'',ready:false},img=$('sharePic'),why=$('sharePicWhy');
   _sharePhoto=run;
-  btn.disabled=true;img.style.display='none';img.removeAttribute('src');why.textContent='대표사진을 찾는 중이에요';
+  _syncShareBtns();img.style.display='none';img.removeAttribute('src');why.textContent='대표사진을 찾는 중이에요';
   const pic=(async()=>{
     if(!p._supabase)return'';
     const{data,error}=await supabaseClient.from('property_photos').select('photo_url,display_order').eq('property_id',p.id).order('display_order').limit(1);
@@ -13940,12 +13987,12 @@ async function _prepareShare(p){
     run.url=a.value;img.src=a.value;img.style.display='';
     why.textContent='카톡으로 보내면 이 대표사진이 함께 가요';
   }else why.textContent='등록된 사진이 없어서 카톡에는 글만 가요';
-  btn.disabled=false;
+  run.ready=true;_syncShareBtns();
 }
 function _kakaoCard(p,photo){
   const url=_getShareUrl(),link={mobileWebUrl:url,webUrl:url};
   const buttons=[{title:'매물 자세히 보기',link}];
-  if(!photo)return{objectType:'text',text:_buildShareText(p).split('\n👉')[0].trim().slice(0,200),link,buttons};
+  if(!photo)return{objectType:'text',text:[_buildShareText(p).split('\n👉')[0].trim(),_shareUntil()].filter(Boolean).join('\n').slice(0,200),link,buttons};
   const won=v=>formatKoreanPrice(v)||'';
   const tx=p.transaction_type;
   const addr=p.show_lot?(p.address||''):_maskAddr(p.address);
@@ -13959,7 +14006,7 @@ function _kakaoCard(p,photo){
     ]).filter(([,v])=>v).slice(0,5).map(([item,v])=>({item,itemOp:v.slice(0,25)}));
   const kind={monthly:'월세',yearly:'전세',jeonse:'전세',sale:'매매'}[tx]||'';
   return{objectType:'feed',
-    content:{title:_guestTitle(p),description:[kind,p.area_pyeong?`${p.area_pyeong}평`:''].filter(Boolean).join(' · '),imageUrl:photo,link},
+    content:{title:_guestTitle(p),description:[kind,p.area_pyeong?`${p.area_pyeong}평`:'',_shareUntil()].filter(Boolean).join(' · '),imageUrl:photo,link},
     itemContent:{items},buttons};
 }
 function shareKakao(){
@@ -13992,10 +14039,14 @@ function doSharePDF(){
 let _svPhotos=[],_svIdx=0,_svTouchX=0;
 let _svMapInst=null,_svMapMarker=null;
 
+// 손님이 연 링크: s는 보는 기간이 있는 링크, p는 예전 링크
+function _sharedKey(){
+  const q=new URLSearchParams(location.search);
+  return q.get('s')?{fn:'get_shared_link',arg:{p_token:q.get('s')}}:q.get('p')?{fn:'get_shared_property',arg:{p_id:q.get('p')}}:null;
+}
 async function initSharedView(){
-  const urlp=new URLSearchParams(location.search);
-  const pid=urlp.get('p');
-  if(!pid)return;
+  const key=_sharedKey();
+  if(!key)return;
 
   // 앱 숨기기
   document.querySelectorAll('body>*').forEach(el=>{
@@ -14004,11 +14055,12 @@ async function initSharedView(){
   $('sharedView').style.display='block';
 
   // 링크의 매물 1건만 조회 (매물·사진·사무소명·담당자 명함을 DB 함수가 함께 반환)
-  let propData=null,photos=[],orgName='',agentProfile=null;
+  let propData=null,photos=[],orgName='',agentProfile=null,expired=false,until='';
   if(typeof supabaseClient!=='undefined'&&supabaseClient){
     try{
-      const{data,error}=await supabaseClient.rpc('get_shared_property',{p_id:pid});
+      const{data,error}=await supabaseClient.rpc(key.fn,key.arg);
       if(error)throw error;
+      expired=!!data?.expired;until=data?.until||'';
       if(data?.property){
         propData=data.property;
         photos=(data.photos||[]).filter(Boolean);
@@ -14022,14 +14074,15 @@ async function initSharedView(){
     $('sharedView').innerHTML=`
       <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;gap:16px;text-align:center;padding:24px">
         <div style="font-size:40px">🏢</div>
-        <div style="font-size:18px;font-weight:700;color:var(--text)">매물 정보를 불러올 수 없습니다</div>
-        <div style="font-size:15px;color:var(--text2);line-height:1.6">링크가 만료되었거나 잘못된 링크입니다.<br>공유해준 중개사에게 다시 문의해주세요.</div>
+        <div style="font-size:18px;font-weight:700;color:var(--text)">${expired?'매물을 보는 기간이 끝났어요':'매물 정보를 불러올 수 없습니다'}</div>
+        <div style="font-size:15px;color:var(--text2);line-height:1.6">${expired?'더 보고 싶으시면<br>링크를 보내준 중개사에게 문의해주세요.':'링크가 잘못되었거나 지워진 매물입니다.<br>공유해준 중개사에게 다시 문의해주세요.'}</div>
         <a href="${location.origin}${location.pathname}" style="font-size:15px;color:var(--gold);margin-top:8px">← 홈으로 이동</a>
       </div>`;
     return;
   }
 
   renderSharedProperty(propData,photos,orgName,agentProfile);
+  if(until){const[,m,d]=until.split('-');$('svFoot').textContent=`${+m}월 ${+d}일까지 볼 수 있어요`;}
   // 키보드 화살표 지원
   document.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft')svPrev();
