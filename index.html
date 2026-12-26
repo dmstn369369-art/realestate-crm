@@ -11835,12 +11835,38 @@ async function newPropFromBox(){
   if(pick.name)$('p-title').value=pick.name;
   propPhotos=got.map((x,i)=>({url:URL.createObjectURL(x.file),file:x.file,size:x.file.size,order:i,isNew:true,box:x.box}));
   renderPhotoGrid();
+  _pbFillPrice(pick.name);
   await _pbFindAddr(pick.name);
 }
 // 폴더 이름에서 지번까지만 뽑는다: '논현동20-10 2층 전체' → '논현동 20-10'. 층·호·평이나 금액은 지번으로 보지 않는다
 function _pbLot(name){
   const m=(name||'').match(/((?:[가-힣]+[시도군구]\s+)*[가-힣]+\d*(?:동|리|읍|면|로|길)(?:\s*\d+가)?)\s*(산\s*)?(\d+(?:-\d+)?)(?![\d\-.층호평만억])/);
   return m?`${m[1]} ${m[2]?'산':''}${m[3]}`:'';
+}
+// 이름 속 금액(만원): '3000.280.20' → 보증금 3000, 월세 280, 관리비 20. 관리비는 없어도 된다. '1억2000.500'처럼 억도 읽는다
+function _pbPrice(name){
+  for(const w of (name||'').replace(/,(?=\d{3})/g,'').split(/\s+/)){
+    const m=w.match(/^(?:(\d+)억)?(\d*)[.\/](\d+)(?:[.\/](\d+))?(?:만원?)?$/);
+    if(!m||!m[1]&&!m[2])continue;
+    if(!m[1]&&/^20[2-9]\d$/.test(m[2])&&+m[3]<=12&&m[4]&&+m[4]<=31)continue;  // 2026.12.26 같은 날짜
+    const deposit=(+m[1]||0)*10000+(+m[2]||0);
+    if(deposit<100)continue;  // 12.26 같은 날짜
+    return{deposit,monthly:+m[3],management:m[4]==null?null:+m[4]};
+  }
+  return null;
+}
+// 이름 속 층. 지하나 '1-2층'처럼 칸에 그대로 적을 수 없는 것은 비워 둔다
+function _pbFloor(name){
+  const m=(name||'').match(/(?<![\d\-~,.B]|지하\s*|지)(\d{1,2})층/i);
+  return m?+m[1]:null;
+}
+function _pbFillPrice(name){
+  const m=_pbPrice(name),f=_pbFloor(name);
+  if(m){
+    $('p-txtype').value='monthly';onPropTxChange();
+    [['p-deposit',m.deposit],['p-monthly',m.monthly],['p-management',m.management]].forEach(([id,v])=>{if(v!=null){$(id).value=v;fmtMan($(id));}});
+  }
+  if(f)$('p-floor-cur').value=f;
 }
 // 새 매물 창의 주소 칸에 지번을 넣고 바로 조회한다. 결과가 그 지번 하나뿐이면 골라 두고, 여럿이면 목록에서 고르게 한다
 async function _pbFindAddr(name){
