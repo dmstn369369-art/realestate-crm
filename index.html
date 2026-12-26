@@ -834,6 +834,14 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .pc-side{display:none!important}
 .sd-more{display:block;width:100%;min-height:38px;border:none;border-top:1px solid #edf0f6;background:transparent;color:var(--text2);font:600 14px var(--font);cursor:pointer}
 .sd-more:hover{background:#f7f9ff}
+.load-notice{display:flex;align-items:center;gap:14px;flex-shrink:0;margin:14px 30px 0;padding:12px 16px;border:1px solid rgba(179,38,30,.3);border-radius:12px;background:var(--red-dim);color:var(--text)}
+.load-notice[hidden]{display:none}
+.load-notice>div{flex:1;min-width:0;word-break:keep-all}
+.load-notice b{display:block;font-size:15px;color:var(--red)}
+.load-notice span{display:block;margin-top:2px;font-size:14px;line-height:1.5}
+.compact .load-notice{margin:10px 16px 0}
+.load-notice .btn{flex:none;min-height:40px;white-space:nowrap}
+@media(max-width:768px){.load-notice{margin:10px 12px 0;flex-direction:column;align-items:stretch;gap:10px}.load-notice .btn{justify-content:center;min-height:44px}}
 .sd-none{margin:0;padding:14px 18px 16px;color:var(--text3)}
 .sd-h{margin:0}
 .sd-late{margin-left:auto;font-size:13.5px;font-weight:700;color:var(--red)}
@@ -1698,6 +1706,10 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
       <button class="btn btn-gold pc-only btn-direct" onclick="openClientModal(null)">+ 직접 추가</button>
       <button class="btn btn-gold btn-kakao" onclick="openKakao()">카톡으로 추가</button>
     </div>
+  </div>
+  <div class="load-notice" id="loadNotice" role="alert" hidden>
+    <div><b id="loadNoticeTitle"></b><span id="loadNoticeSub"></span></div>
+    <button type="button" class="btn" id="loadNoticeBtn" onclick="retryLoad()">다시 불러오기</button>
   </div>
   <div class="content">
 
@@ -4335,14 +4347,14 @@ function renderSide(){
   $('sideContacts').innerHTML=(shown.map(l=>{
     const w=_contactWhen(l,today);
     return _personRow(_clientOf(l),w.cls,w.text,l.memo||_lastContact(l.cid),`<button type="button" class="btn btn-sm btn-done" data-id="${escHtml(String(l.id))}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>`);
-  }).join('')||'<p class="sd-none">지금 연락할 손님이 없어요.</p>')+(due.length>4?_more('contacts',_side.contacts?'접기':`${due.length-4}명 더 보기`):'');
+  }).join('')||`<p class="sd-none">${_emptyText('logs','지금 연락할 손님이 없어요.')}</p>`)+(due.length>4?_more('contacts',_side.contacts?'접기':`${due.length-4}명 더 보기`):'');
 
   // 오늘은 연락을 위 목록에서 보여주므로 빼고, 지난 일정은 접어 둔다
   const isToday=ds===today,day=isToday?list.filter(e=>!e._log):list;
   const past=isToday?day.filter(e=>isPastEvent(e,now)):[],rest=day.filter(e=>!past.includes(e));
   const next=isToday?rest.find(e=>evTime(e)):null;
   $('dayCount').textContent=isToday?`남은 일정 ${rest.length}건`:`${day.length}건`;
-  $('dayEvList').innerHTML=((_side.events?rest:rest.slice(0,5)).map(e=>_evRow(e,evTime(e)||'종일',e===next?_waitText(e,now):'')).join('')||`<p class="sd-none">${isToday?'남은 일정이 없어요.':'일정이 없어요.'}</p>`)
+  $('dayEvList').innerHTML=((_side.events?rest:rest.slice(0,5)).map(e=>_evRow(e,evTime(e)||'종일',e===next?_waitText(e,now):'')).join('')||`<p class="sd-none">${_emptyText('events',isToday?'남은 일정이 없어요.':'일정이 없어요.')}</p>`)
     +(rest.length>5?_more('events',_side.events?'접기':`${rest.length-5}건 더 보기`):'')
     +(past.length?(_side.past?`<div class="sd-past">${past.map(e=>_evRow(e,evTime(e)||'종일')).join('')}</div>`:'')+_more('past',_side.past?'지난 일정 접기':`지난 일정 ${past.length}건 보기`):'');
 
@@ -4351,7 +4363,7 @@ function renderSide(){
   $('sideLease').innerHTML=lease.map(ct=>{
     const w=_leaseWhen(ct,today);
     return _personRow(_clientOf(ct),w.cls,w.text,[ct.address,shortDate(ct.leaseEnd)].filter(Boolean).join(' · '),`<button type="button" class="btn btn-sm btn-done" data-id="${escHtml(String(ct.id))}" onclick="leaseContact(this.dataset.id)">연락함</button>`,true);
-  }).join('')||'<p class="sd-none">3개월 안에 만기되는 계약이 없어요.</p>';
+  }).join('')||`<p class="sd-none">${_emptyText('contracts','3개월 안에 만기되는 계약이 없어요.')}</p>`;
 }
 function _contactWhen(l,today){const n=_daysBetween(l.date,today);return n?{cls:'late',text:n+'일 지남'}:{cls:'due',text:'오늘'+(l.time?' '+l.time:'')};}
 function _leaseWhen(ct,today){const n=_daysBetween(today,ct.leaseEnd);return{cls:n<0?'late':'',text:n<0?`${-n}일 지남`:n?`D-${n}`:'오늘'};}
@@ -4388,7 +4400,7 @@ function _renderDayCards(list){
       ${c?.phone||extra?`<span class="dl-sub">${[telHtml(c?.phone),escHtml(extra)].filter(Boolean).join(' · ')}</span>`:''}
       ${memo?`<div class="dl-memo">${escHtml(memo)}</div>`:''}
     </div>`;
-  }).join('')||'<div class="empty">일정이 없습니다</div>';
+  }).join('')||`<div class="empty">${_emptyText('events','일정이 없습니다')}</div>`;
 }
 // 달력의 "+N건": 그날 일정을 오른쪽에 모두 펼친다
 function showWholeDay(ds){
@@ -4406,8 +4418,8 @@ function renderMonthEv(){
   $('monthEvCount').textContent=me.length?me.length+'건':'';
   $('monthEvBtn').textContent=`${calM+1}월 계약·잔금 ${me.length}건 ${_side.month?'접기':'보기'}`;
   $('monthEvBtn').setAttribute('aria-expanded',_side.month);
-  if(!phone){el.innerHTML=!_side.month?'':me.map(e=>_evRow(e,shortDate(e.date))).join('')||'<p class="sd-none">이달 계약·잔금 일정이 없어요.</p>';return;}
-  if(!me.length){el.innerHTML='<div class="empty">계약·잔금 일정 없음</div>';return;}
+  if(!phone){el.innerHTML=!_side.month?'':me.map(e=>_evRow(e,shortDate(e.date))).join('')||`<p class="sd-none">${_emptyText('events','이달 계약·잔금 일정이 없어요.')}</p>`;return;}
+  if(!me.length){el.innerHTML=`<div class="empty">${_emptyText('events','계약·잔금 일정 없음')}</div>`;return;}
   el.innerHTML=me.map(e=>{
     const c=_clientOf(e);
     return`<div class="dl-item clickable dl-${escHtml(e.type)}" onclick="jumpToDate('${e.date}')">
@@ -4653,7 +4665,7 @@ function renderClients(){
   rows.forEach(r=>{count[r.group]=(count[r.group]||0)+1;});
   const rowHtml=phone?_clientRowPhone:_clientRowPc;
   const list=rows.map((r,i)=>(i&&rows[i-1].group===r.group?'':`<h2 class="cl-group${r.group?'':' late'}">${CLIENT_GROUPS[r.group]} ${count[r.group]}</h2>`)+rowHtml(r)).join('')
-    ||`<div class="cl-empty">${clients.length?'조건에 맞는 고객이 없어요.':'아직 고객이 없어요. "직접 추가"를 눌러 등록하세요.'}</div>`;
+    ||`<div class="cl-empty">${_emptyText('clients',clients.length?'조건에 맞는 고객이 없어요.':'아직 고객이 없어요. "직접 추가"를 눌러 등록하세요.')}</div>`;
   const endBtn=!q&&!fs&&endedN?`<button type="button" class="sd-more cl-ended" onclick="clientShowEnded=!clientShowEnded;renderClients()">${clientShowEnded?'끝난 손님 숨기기':`끝난 손님 ${endedN}명 보기`}</button>`:'';
   if(phone){
     $('clientCount').textContent=`총 ${rows.length}명`;
@@ -4723,6 +4735,7 @@ function askDeleteClient(id){
   const c=clients.find(x=>idEq(x.id,id));
   if(!c)return;
   if(c._supabase&&!_cloudOn()){alert(NO_CLOUD_MSG);return;}
+  if(contractBlock()){alert('계약 자료를 다 불러오지 못해서 이 손님의 계약이 있는지 확인할 수 없어요. 자료를 다시 불러온 뒤 삭제해주세요.');return;}
   const n=contracts.filter(ct=>idEq(ct.cid,id)).length;
   if(n)showClientDeleteWithContracts(c,n);else removeClient(c,false);
 }
@@ -5201,7 +5214,7 @@ function renderContracts(){
 
   const list=$('contractsList');
   if(!filtered.length){
-    list.innerHTML='<div class="cc-empty">잔금 완료 계약이 없습니다.<br>일정관리에서 "잔금" 일정을 추가하면 여기에 자동 표시됩니다.</div>';
+    list.innerHTML=`<div class="cc-empty">${_emptyText(['contracts','events'],'잔금 완료 계약이 없습니다.<br>일정관리에서 "잔금" 일정을 추가하면 여기에 자동 표시됩니다.')}</div>`;
     return;
   }
 
@@ -5246,6 +5259,7 @@ function renderContracts(){
 
 // 잔금 일정 → 계약 자동 생성/연결
 function syncContractsFromEvents(){
+  if(contractBlock())return;  // 일정이나 계약을 못 불러온 채 맞추면 연결이 끊기거나 같은 계약이 또 생긴다
   const balanceEvents=events.filter(e=>e.type==='balance');
   let changed=false;
   balanceEvents.forEach(e=>{
@@ -5337,6 +5351,8 @@ function getEditingContract(){
 }
 
 function openContractModal(contractId){
+  const block=contractBlock();
+  if(block){alert(block);return;}
   editContractId=contractId;
   const ct=getEditingContract();
   if(!ct){toast('계약 정보를 찾을 수 없습니다');return;}
@@ -5598,6 +5614,8 @@ async function saveContractFromModal(){
 // 계약·수수료를 Supabase에 저장. 하나라도 실패하면 예외를 던진다.
 async function _saveContract(ct){
   if(!_cloudOn())throw new Error(NO_CLOUD_MSG);
+  const block=contractBlock();
+  if(block)throw new Error(block);
   {
     const row={
       address:ct.address||null,
@@ -5959,6 +5977,11 @@ async function _saveEvent(){
   let title=$('ev-title').value.trim();
   if(!date){alert('날짜를 입력해주세요.');return;}
   if(!_cloudOn()){alert(NO_CLOUD_MSG);return;}
+  // 잔금 일정은 계약의 잔금일·만기일도 함께 저장한다
+  if(type==='balance'||events.find(e=>idEq(e.id,editEvId))?.type==='balance'){
+    const block=contractBlock();
+    if(block){alert(block);return;}
+  }
 
   if(!title){ title = EV[type]?.label || '일정'; }
 
@@ -5986,6 +6009,7 @@ async function _saveEvent(){
       // 고객 정보 있으면 둘 다 필수
       if(!name){alert('고객명을 입력해주세요.');return;}
       if(!phone){alert('전화번호를 입력해주세요.');return;}
+      if(!_okNewClient())return;
 
       const ctype=$('inip-ctype').value;
       const{data:created,error}=await supabaseClient.from('clients').insert({
@@ -6091,6 +6115,8 @@ async function _saveClient(){
   if(!moneyOk('c-deposit','c-rent'))return;
   if(want.want_area_min < 0 || want.want_area_max < 0){alert('평수를 확인해주세요.');return;}
   if(want.want_area_min !== null && want.want_area_max !== null && want.want_area_min > want.want_area_max){alert('최소 평수가 최대 평수보다 큽니다.');return;}
+
+  if(!editClientId&&!_okNewClient())return;
 
   console.log('═══════════════════════════════════════');
   console.log('🚀 [saveClient] 시작');
@@ -6310,7 +6336,7 @@ function renderContacts(){
   document.querySelector('.content')?.scrollTo(0, 0);
 
   if(!_contactFiltered.length){
-    tbody.innerHTML = '<tr><td colspan="5" class="empty">연락처가 없습니다</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="5" class="empty">${_emptyText('contacts','연락처가 없습니다')}</td></tr>`;
     _contactShown = 0;
     return;
   }
@@ -7571,6 +7597,7 @@ async function saveKakao(){
   const meet=_kkMeetOn();
   const mDate=$('kk-mDate').value,mTime=$('kk-mTime').value;
   if(meet&&!mDate){alert('미팅 날짜를 입력해주세요.');$('kk-mDate').focus();return;}
+  if(!_okNewClient())return;
   _kk.saving=true;$('kkSave').disabled=true;$('kkSave').textContent='저장 중...';
   let evErr=null,inipErr=null;
   try{
@@ -7717,7 +7744,7 @@ function renderAlerts(){
     return row(w.cls,w.text,c?.name||'(고객 없음)',c,[ct.address,shortDate(ct.leaseEnd)],
       `<button type="button" class="btn" data-id="${escHtml(String(ct.id))}" onclick="leaseContact(this.dataset.id)">연락함</button>`);
   });
-  $('alertLists').innerHTML=box('연락할 손님',contact,'지금 연락할 손님이 없어요.')+box('오늘·내일 일정',sched,'남은 일정이 없어요.')+box('임대 만기',lease,'3개월 안에 만기되는 계약이 없어요.');
+  $('alertLists').innerHTML=box('연락할 손님',contact,_emptyText('logs','지금 연락할 손님이 없어요.'))+box('오늘·내일 일정',sched,_emptyText(['events','logs'],'남은 일정이 없어요.'))+box('임대 만기',lease,_emptyText('contracts','3개월 안에 만기되는 계약이 없어요.'));
   $('alertSettings').innerHTML=ALERT_OPTS.map(([k,t,w])=>`<label class="al-set"><input type="checkbox"${alertOn(k)?' checked':''} onchange="setAlertOpt('${k}',this.checked)"><b>${t}</b><span>${w}</span></label>`).join('');
 }
 function _lastContact(cid){
@@ -8365,6 +8392,7 @@ let currentOrganization = null;
 let _authInitialized = false;  // 프로필/조직 fetch 완료 여부
 let _authReady = null;         // 진행 중인 프로필/조직 fetch
 let _dataLoaded = false;       // Supabase 데이터 로드 완료 여부
+let _authCreateFailed = false; // 첫 로그인의 프로필·사무소 만들기가 실패함 (두 개 생기지 않게 자동으로는 다시 하지 않음)
 
 function initSupabase(){
   try {
@@ -8462,21 +8490,21 @@ async function handleSignedIn(user){
   // 나중 호출도 먼저 시작한 조회가 끝날 때까지 기다린다 (안 기다리면 데이터 로드가 통째로 건너뛰어짐)
   if(!_authInitialized){
     _authInitialized = true;
+    _authCreateFailed = false;
     _authReady = (async () => { try {
       // 1. 프로필 정보 가져오기 (없으면 생성)
-      let { data: profile, error } = await supabaseClient
+      let { data: profile, error } = await _withTimeout(supabaseClient
         .from('profiles')
         .select('*')
         .eq('id', user.id)
-        .maybeSingle();
+        .maybeSingle());
 
-      if(error && error.code !== 'PGRST116'){
-        console.warn('프로필 조회 오류:', error.message);
-      }
+      if(error && error.code !== 'PGRST116') throw error;  // 못 읽은 것을 '프로필 없음'으로 보지 않는다
 
       if(!profile){
         console.log('🆕 프로필 없음 → 생성 시작');
         profile = await createProfile(user);
+        _authCreateFailed = !profile;
       } else {
         console.log('✅ 기존 프로필 확인:', profile.name);
       }
@@ -8487,18 +8515,20 @@ async function handleSignedIn(user){
       if(profile && !profile.organization_id){
         console.log('🆕 조직 없음 → 자동 생성 시작');
         const org = await createDefaultOrganization(user, profile);
+        _authCreateFailed = !org;
         if(org){
           currentProfile.organization_id = org.id;
           currentOrganization = org;
         }
       } else if(profile && profile.organization_id){
-        const { data: org, error: orgErr } = await supabaseClient
+        const { data: org, error: orgErr } = await _withTimeout(supabaseClient
           .from('organizations')
           .select('*')
           .eq('id', profile.organization_id)
-          .maybeSingle();
+          .maybeSingle());
 
-        if(!orgErr && org){
+        if(orgErr) throw orgErr;
+        if(org){
           currentOrganization = org;
           console.log('✅ 조직 확인:', org.name, '/', org.plan);
         }
@@ -8513,7 +8543,17 @@ async function handleSignedIn(user){
 
   // UI 갱신은 항상 실행 (중복 호출이어도 문제 없음)
   updateAuthUI(user);
-  showSupabaseStatus('success', `${user.email} 로그인됨`);
+  if(!isUserLoggedIn()){
+    // 프로필·사무소를 읽지 못함: 이 정보가 있어야 자료를 불러올 수 있으므로 다시 시도하게 둔다
+    _authInitialized=false;
+    _loadFail.add('office');
+    _refreshAfterLoad(new Set());
+    showSupabaseStatus('error','자료를 불러오지 못했어요');
+    if(!_authCreateFailed)_planLoadRetry();
+    return;
+  }
+  _loadFail.delete('office');
+  if(!_dataLoaded)showSupabaseStatus('success', `${user.email} 로그인됨`);
 
   // 데이터 로드는 한 번만 (프로필·조직이 준비된 뒤에만)
   if(!_dataLoaded && isUserLoggedIn()){
@@ -8717,7 +8757,8 @@ function isUserLoggedIn(){
 }
 
 // 로그인 후 Supabase에서 데이터 로드
-async function loadDataFromSupabase(){
+// keys를 주면 그것만 다시 불러온다
+async function loadDataFromSupabase(keys){
   if(!isUserLoggedIn()){
     console.log('비로그인 - localStorage 모드');
     return;
@@ -8730,191 +8771,211 @@ async function loadDataFromSupabase(){
     const keep={at:new Date().toISOString(),clients:only(clients),events:only(events),contracts:only(contracts),properties:only(properties),contacts:only(contacts)};
     if([keep.clients,keep.events,keep.contracts,keep.properties,keep.contacts].some(l=>l.length))sv('brokid_local_only',keep);
   }
-  showSupabaseStatus('info', '자료를 불러오는 중이에요');
-  
-  try {
-    // 고객 데이터 로드 (본인 조직 데이터만)
-    const { data: cloudClients, error: clientErr } = await supabaseClient
-      .from('clients')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .order('created_at', { ascending: false })
-      .limit(10000);
-    
-    if(clientErr){
-      console.error('고객 로드 실패:', clientErr.message);
-      // 고객 로드 실패해도 다른 데이터(매물 등)는 계속 로드
-    } else {
-      // Supabase 데이터를 로컬 형식으로 변환
-      clients = (cloudClients || []).map(_clientFromRow);
-      console.log(`✅ 고객 ${clients.length}명 로드 완료`);
-    }
+  const seq=++_loadSeq,uid0=currentUser.id;
+  const need=new Set(keys||LOAD_KEYS);
+  if(need.has('contracts'))need.add('payments');  // 수수료는 계약에 붙어 있어 함께 읽는다
+  const have={clients,events,logs,contracts,properties,contacts};
+  const before=Object.fromEntries(Object.entries(have).map(([k,l])=>[k,new Set(l.map(x=>String(x.id)))]));
+  _loadPending=need;
+  if(!keys)_loadFail.clear();
+  renderLoadNotice();
+  if(!keys)showSupabaseStatus('info','자료를 불러오는 중이에요');
 
-    // 일정 데이터 로드 (본인 조직 데이터만)
-    const { data: cloudEvents, error: eventErr } = await supabaseClient
-      .from('events')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .order('event_date', { ascending: true })
-      .limit(10000);
+  // 하나가 실패해도 나머지는 불러온다
+  const got={};
+  await Promise.all([...need].map(async k=>{
+    try{
+      const{data,error}=await _withTimeout(LOAD_QUERY[k]());
+      if(error)throw error;
+      got[k]=data||[];
+    }catch(err){console.error(`${LOAD_LABEL[k]} 불러오기 실패:`,err?.message||err);}
+  }));
+  if(seq!==_loadSeq||currentUser?.id!==uid0)return;  // 그사이 새로 불러오기 시작했거나 로그아웃함
 
-    if(eventErr){
-      console.error('일정 로드 실패:', eventErr.message);
-    } else {
-      events = (cloudEvents || []).map(e => ({
-        id: e.id,             // UUID 그대로 사용
-        type: e.event_type || 'general',
-        date: e.event_date || '',
-        time: e.event_time || '12:00',
-        noTime: !e.event_time,  // 시간 없이 저장된 일정 (화면 표시용)
-        title: e.title || '',
-        cid: e.client_id || null,
-        memo: e.memo || '',
-        at: e.created_at || '',  // 일정을 등록한 때 (손님 검색 순서에 사용)
-        _supabase: true
-      }));
-      console.log(`✅ 일정 ${events.length}개 로드 완료`);
-    }
-
-    // 연락·조건 변경 기록 (본인 것만)
-    const { data: cloudLogs, error: logErr } = await _fetchAll(() =>
-      supabaseClient.from('client_logs').select('*').eq('user_id', currentUser.id).order('id'));
-    if(logErr){
-      console.error('연락 기록 로드 실패:', logErr.message);
-      toast('연락 기록을 불러오지 못했습니다. 새로고침해 주세요.');
-    } else {
-      logs = (cloudLogs || []).map(_logFromRow);
-    }
-
-    // 계약 데이터 로드 (본인 조직 데이터만)
-    const { data: cloudContracts, error: contractErr } = await supabaseClient
-      .from('contracts')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .order('balance_date', { ascending: false })
-      .limit(10000);
-
-    if(contractErr){
-      console.error('계약 로드 실패:', contractErr.message);
-    } else {
-      contracts = (cloudContracts || []).map(ct => ({
-        id: ct.id,
-        cid: ct.client_id || null,
-        balanceEventId: ct.balance_event_id || null,
-        address: ct.address || '',
-        contractType: ct.contract_type || '',
-        signDate: ct.sign_date || '',
-        balanceDate: ct.balance_date || '',
-        deposit: ct.deposit || '',
-        monthly: ct.monthly || '',
-        maintenance: ct.maintenance || '',
-        coTenant: ct.co_tenant || false,
-        coLandlord: ct.co_landlord || false,
-        memo: ct.memo || '',
-        _saved: ct.is_saved || false,
-        leaseEnd: ct.lease_end || '',
-        leaseContactedFor: ct.lease_contacted_for || '',
-        payments: [],
-        _supabase: true
-      }));
-      console.log(`✅ 계약 ${contracts.length}건 로드 완료`);
-    }
-
-    // 수수료 데이터 로드 (contract_id로 그룹핑 후 contracts에 매핑)
-    const { data: cloudPayments, error: paymentErr } = await supabaseClient
-      .from('payments')
-      .select('*')
-      .eq('user_id', currentUser.id)
-      .limit(10000);
-
-    if(paymentErr){
-      console.error('수수료 로드 실패:', paymentErr.message);
-    } else {
-      const paymentsByContract = {};
-      (cloudPayments || []).forEach(p => {
-        const cid = String(p.contract_id);
-        if(!paymentsByContract[cid]) paymentsByContract[cid] = [];
-        paymentsByContract[cid].push({
-          id: p.id,
-          date: p.payment_date || '',
-          side: p.side || 'tenant',
-          amount: p.amount || '',
-          memo: p.memo || '',
-          _supabase: true
-        });
-      });
-      contracts.forEach(ct => { ct.payments = paymentsByContract[String(ct.id)] || []; });
-      console.log(`✅ 수수료 ${(cloudPayments||[]).length}건 로드 완료`);
-    }
-
-    // 매물 데이터 로드
-    const { data: cloudProperties, error: propErr } = await supabaseClient
-      .from('properties')
-      .select('*')
-      .eq('organization_id', currentOrganization.id)
-      .order('created_at', { ascending: false })
-      .limit(10000);
-    if(propErr){
-      console.warn('매물 로드 실패 (무시):', propErr.message);
-    } else {
-      properties = (cloudProperties || []).map(p => ({
-        id: p.id,
-        user_id: p.user_id || null,
-        title: p.title || '',
-        property_type: p.property_type || 'office',
-        transaction_type: p.transaction_type || 'monthly',
-        address: p.address || '',
-        latitude: p.latitude || null,
-        longitude: p.longitude || null,
-        price_sale: p.price_sale,
-        price_deposit: p.price_deposit,
-        price_monthly: p.price_monthly,
-        price_management: p.price_management,
-        area_pyeong: p.area_pyeong,
-        floor_current: p.floor_current,
-        floor_total: p.floor_total,
-        rooms: p.rooms,
-        bathrooms: p.bathrooms,
-        direction: p.direction || '',
-        move_in_date: p.move_in_date || '',
-        move_in_type: p.move_in_type || null,
-        parking_type: p.parking_type || null,
-        parking_count: p.parking_count || null,
-        elevator: p.elevator || null,
-        notes: p.notes || '',
-        status: p.status || 'active',
-        created_at: p.created_at || '',
-        _supabase: true
-      }));
-      console.log(`✅ 매물 ${properties.length}건 로드 완료`);
-    }
-
-    // 주소록 데이터 로드 (페이지네이션으로 전체 조회)
-    const orgId = currentOrganization.id;
-    const { data: cloudContacts, error: contactErr } = await _fetchAll(() =>
-      supabaseClient.from('contacts').select('*').eq('user_id', currentUser.id).order('name', { ascending: true })
-    );
-    if(contactErr){
-      console.warn('주소록 로드 실패 (무시):', contactErr.message);
-    } else {
-      contacts = (cloudContacts || []).map(row => _mapContact(row));
-      console.log(`✅ 주소록 ${contacts.length}명 로드 완료`);
-    }
-
-    // UI 갱신
-    persist();
-    buildMF();
-    renderClients();
-    if(typeof drawCal === 'function') drawCal();
-    if(curPage === 'properties') renderProperties();
-    if(curPage === 'team') renderTeamPage();
-    if(curPage === 'contacts') renderContacts();
-
-    showSupabaseStatus('success', `고객 ${clients.length}명 · 일정 ${events.length}개 · 계약 ${contracts.length}건을 불러왔어요`);
-  } catch(err){
-    console.error('데이터 로드 중 오류:', err);
-    showSupabaseStatus('error', '자료를 불러오지 못했어요. 새로고침해주세요');
+  // 불러오는 동안 새로 저장한 항목은 서버 목록에 아직 없을 수 있으므로 남긴다
+  const merge=(k,list,rows)=>{
+    const ids=new Set(rows.map(x=>String(x.id)));
+    return rows.concat(list.filter(x=>(x._supabase||k==='logs')&&!before[k].has(String(x.id))&&!ids.has(String(x.id))));
+  };
+  // 못 불러온 목록은 화면과 PC에 있던 내용을 그대로 둔다 (빈 목록으로 덮어쓰지 않음)
+  if(got.clients)clients=merge('clients',clients,got.clients.map(_clientFromRow));
+  if(got.events)events=merge('events',events,got.events.map(_eventFromRow));
+  if(got.logs)logs=merge('logs',logs,got.logs.map(_logFromRow));
+  if(got.contracts){
+    const pays=new Map(contracts.map(ct=>[String(ct.id),ct.payments||[]]));
+    contracts=merge('contracts',contracts,got.contracts.map(row=>({..._contractFromRow(row),payments:pays.get(String(row.id))||[]})));
   }
+  if(got.payments){
+    const byContract={};
+    got.payments.forEach(p=>{(byContract[String(p.contract_id)]??=[]).push(_paymentFromRow(p));});
+    contracts.forEach(ct=>{if(before.contracts.has(String(ct.id))||got.contracts?.some(x=>idEq(x.id,ct.id)))ct.payments=byContract[String(ct.id)]||[];});
+  }
+  if(got.properties)properties=merge('properties',properties,got.properties.map(_propertyFromRow));
+  if(got.contacts)contacts=merge('contacts',contacts,got.contacts.map(_mapContact));
+
+  need.forEach(k=>got[k]?_loadFail.delete(k):_loadFail.add(k));
+  _loadPending=new Set();
+  persist();
+  _refreshAfterLoad(need);
+
+  if(_loadFail.size){
+    showSupabaseStatus('error','불러오지 못한 자료가 있어요');
+    _planLoadRetry();
+  }else{
+    _loadTries=0;clearTimeout(_loadTimer);
+    showSupabaseStatus('success',`고객 ${clients.length}명 · 일정 ${events.length}개 · 계약 ${contracts.filter(ct=>ct._supabase).length}건을 불러왔어요`);
+  }
+}
+function _refreshAfterLoad(need){
+  renderLoadNotice();
+  buildMF();
+  renderClients();
+  drawCal();
+  if(curPage==='settlement')renderSettlement();
+  if(curPage==='alerts')renderAlerts();
+  if(curPage==='properties')renderProperties();
+  if(curPage==='team'&&need.has('properties'))renderTeamPage();
+  if(curPage==='contacts'&&need.has('contacts'))renderContacts();
+}
+
+// ─── 불러오기 실패: 안내 띠를 띄우고 못 불러온 것만 다시 불러온다 ───
+const LOAD_LABEL={office:'자료',clients:'고객 목록',events:'일정',logs:'연락 기록',contracts:'계약',payments:'수수료',properties:'매물',contacts:'전화번호부'};
+const LOAD_KEYS=Object.keys(LOAD_LABEL).filter(k=>k!=='office');  // office: 로그인 직후의 프로필·사무소 조회
+const LOAD_QUERY={
+  clients:()=>supabaseClient.from('clients').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10000),
+  events:()=>supabaseClient.from('events').select('*').eq('user_id',currentUser.id).order('event_date',{ascending:true}).limit(10000),
+  logs:()=>_fetchAll(()=>supabaseClient.from('client_logs').select('*').eq('user_id',currentUser.id).order('id')),
+  contracts:()=>supabaseClient.from('contracts').select('*').eq('user_id',currentUser.id).order('balance_date',{ascending:false}).limit(10000),
+  payments:()=>supabaseClient.from('payments').select('*').eq('user_id',currentUser.id).limit(10000),
+  properties:()=>supabaseClient.from('properties').select('*').eq('organization_id',currentOrganization.id).order('created_at',{ascending:false}).limit(10000),
+  contacts:()=>_fetchAll(()=>supabaseClient.from('contacts').select('*').eq('user_id',currentUser.id).order('name',{ascending:true}))
+};
+const LOAD_RETRY_MS=[5000,15000,45000];  // 자동으로 다시 불러오는 간격. 그 뒤에는 버튼이나 인터넷이 다시 연결될 때
+const _loadFail=new Set();     // 불러오지 못한 것
+let _loadPending=new Set();    // 지금 불러오는 것
+let _loadSeq=0,_loadTries=0,_loadTimer=null,_loadRetrying=false;
+
+function _withTimeout(query,ms=30000){
+  let timer;
+  return Promise.race([query,new Promise((_,no)=>{timer=setTimeout(()=>no(new Error('timeout')),ms);})]).finally(()=>clearTimeout(timer));
+}
+const _loadFailed=k=>_loadFail.has(k)||_loadFail.has('office');
+// 빈 목록 문구: 못 불러온 목록을 "없다"고 말하지 않는다
+const _emptyText=(k,text)=>[].concat(k).some(_loadFailed)?'불러오지 못했어요. 지워진 것은 아니에요. 위의 "다시 불러오기"를 눌러주세요.':text;
+// 계약·일정·수수료가 다 있어야 계약을 만들거나 고칠 수 있다 (없으면 같은 계약이 또 생기거나 잔금 일정과의 연결이 끊김). 막아야 하면 이유를 돌려준다
+function contractBlock(){
+  const keys=['contracts','events','payments'];
+  if(keys.some(_loadFailed))return '계약 자료를 다 불러오지 못했어요. 지금 저장하면 계약이 잘못될 수 있어서 잠시 막아두었습니다.\n화면 위의 "다시 불러오기"를 누른 뒤 해주세요.';
+  return keys.some(k=>_loadPending.has(k))?'계약 자료를 불러오는 중이에요. 잠시 후 다시 해주세요.':'';
+}
+// 고객 목록이 없으면 같은 번호 알림이 동작하지 않으므로 새 손님은 한 번 물어본다
+const _okNewClient=()=>!_loadFailed('clients')||confirm('고객 목록을 불러오지 못해서 이미 등록된 손님인지 확인할 수 없어요.\n그래도 저장할까요?');
+
+function renderLoadNotice(){
+  const el=$('loadNotice'),fail=LOAD_KEYS.filter(k=>_loadFail.has(k));
+  el.hidden=!_loadFail.size;
+  if(el.hidden)return;
+  const all=_loadFail.has('office')||fail.length===LOAD_KEYS.length;
+  const names=all?'자료':fail.map(k=>LOAD_LABEL[k]).join(', ');
+  const josa=(names.charCodeAt(names.length-1)-0xAC00)%28?'을':'를';
+  $('loadNoticeTitle').textContent=`${names}${josa} 불러오지 못했어요. 지워진 것은 아니에요.`;
+  $('loadNoticeSub').textContent=(navigator.onLine===false?'인터넷 연결이 끊겨 있어요. ':'')+'지금은 예전 내용이 보이거나 비어 보일 수 있어요.'+(['contracts','events','payments'].some(_loadFailed)?' 계약 저장은 다시 불러온 뒤에 할 수 있어요.':'');
+  const btn=$('loadNoticeBtn');
+  btn.disabled=_loadRetrying;
+  btn.textContent=_loadRetrying?'불러오는 중...':'다시 불러오기';
+}
+function _planLoadRetry(){
+  clearTimeout(_loadTimer);
+  if(_loadTries<LOAD_RETRY_MS.length)_loadTimer=setTimeout(_autoLoadRetry,LOAD_RETRY_MS[_loadTries]);
+}
+function _autoLoadRetry(){
+  if(!_loadFail.size)return;
+  // 저장 중이거나 삭제 되돌리기를 기다리는 동안에는 목록을 바꾸지 않는다
+  if(_undo||_evSaving||_clientSaving||_contactSaving||_contractSaving||_propSaving||_logSaving||_kk.saving){_loadTimer=setTimeout(_autoLoadRetry,3000);return;}
+  _loadTries++;
+  retryLoad();
+}
+async function retryLoad(){
+  if(_loadRetrying||!_loadFail.size||!currentUser)return;
+  clearTimeout(_loadTimer);
+  _loadRetrying=true;renderLoadNotice();
+  try{
+    await commitUndo();
+    if(_loadFail.has('office'))await handleSignedIn(currentUser);
+    else await loadDataFromSupabase([..._loadFail]);
+  }finally{_loadRetrying=false;renderLoadNotice();}
+}
+window.addEventListener('online',()=>{if(_loadFail.size)_autoLoadRetry();});
+
+function _eventFromRow(e){
+  return {
+    id: e.id,             // UUID 그대로 사용
+    type: e.event_type || 'general',
+    date: e.event_date || '',
+    time: e.event_time || '12:00',
+    noTime: !e.event_time,  // 시간 없이 저장된 일정 (화면 표시용)
+    title: e.title || '',
+    cid: e.client_id || null,
+    memo: e.memo || '',
+    at: e.created_at || '',  // 일정을 등록한 때 (손님 검색 순서에 사용)
+    _supabase: true
+  };
+}
+function _contractFromRow(ct){
+  return {
+    id: ct.id,
+    cid: ct.client_id || null,
+    balanceEventId: ct.balance_event_id || null,
+    address: ct.address || '',
+    contractType: ct.contract_type || '',
+    signDate: ct.sign_date || '',
+    balanceDate: ct.balance_date || '',
+    deposit: ct.deposit || '',
+    monthly: ct.monthly || '',
+    maintenance: ct.maintenance || '',
+    coTenant: ct.co_tenant || false,
+    coLandlord: ct.co_landlord || false,
+    memo: ct.memo || '',
+    _saved: ct.is_saved || false,
+    leaseEnd: ct.lease_end || '',
+    leaseContactedFor: ct.lease_contacted_for || '',
+    payments: [],
+    _supabase: true
+  };
+}
+function _paymentFromRow(p){
+  return {id:p.id,date:p.payment_date||'',side:p.side||'tenant',amount:p.amount||'',memo:p.memo||'',_supabase:true};
+}
+function _propertyFromRow(p){
+  return {
+    id: p.id,
+    user_id: p.user_id || null,
+    title: p.title || '',
+    property_type: p.property_type || 'office',
+    transaction_type: p.transaction_type || 'monthly',
+    address: p.address || '',
+    latitude: p.latitude || null,
+    longitude: p.longitude || null,
+    price_sale: p.price_sale,
+    price_deposit: p.price_deposit,
+    price_monthly: p.price_monthly,
+    price_management: p.price_management,
+    area_pyeong: p.area_pyeong,
+    floor_current: p.floor_current,
+    floor_total: p.floor_total,
+    rooms: p.rooms,
+    bathrooms: p.bathrooms,
+    direction: p.direction || '',
+    move_in_date: p.move_in_date || '',
+    move_in_type: p.move_in_type || null,
+    parking_type: p.parking_type || null,
+    parking_count: p.parking_count || null,
+    elevator: p.elevator || null,
+    notes: p.notes || '',
+    status: p.status || 'active',
+    created_at: p.created_at || '',
+    _supabase: true
+  };
 }
 
 // 매물 단독 재조회 (페이지 진입 시 백그라운드 동기화용)
@@ -8962,6 +9023,7 @@ async function syncPropertiesFromCloud(){
       created_at:p.created_at||'',
       _supabase:true
     }));
+    _loadFail.delete('properties');renderLoadNotice();
     sv(KEY.properties,properties);
     if(curPage==='properties')renderProperties();
     if(curPage==='team')renderTeamPage();
@@ -9051,7 +9113,7 @@ function renderTeamPage(){
   list.sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
 
   if(!list.length){
-    wrap.innerHTML='<div class="empty">팀 매물이 없습니다</div>';
+    wrap.innerHTML=`<div class="empty">${_emptyText('properties','팀 매물이 없습니다')}</div>`;
     return;
   }
   const myId=currentUser?.id||'';
@@ -9973,6 +10035,8 @@ function handleSignedOut(){
   currentOrganization = null;
   _authInitialized = false;
   _dataLoaded = false;
+  _loadSeq++;_loadFail.clear();_loadPending=new Set();_loadTries=0;clearTimeout(_loadTimer);
+  renderLoadNotice();
   resetAdminCache();
   console.log('👋 로그아웃됨');
   
@@ -11037,7 +11101,7 @@ function renderProperties(){
   else if(sort==='price_desc') list.sort((a,b)=>_propSortPrice(b)-_propSortPrice(a));
   else list.sort((a,b)=>(b.created_at||'').localeCompare(a.created_at||''));
   if(!list.length){
-    wrap.innerHTML='<div class="empty">등록된 매물이 없습니다.<br><span style="font-size:13px">+ 매물 등록 버튼으로 추가하세요.</span></div>';
+    wrap.innerHTML=`<div class="empty">${_emptyText('properties','등록된 매물이 없습니다.<br><span style="font-size:13px">+ 매물 등록 버튼으로 추가하세요.</span>')}</div>`;
     return;
   }
   wrap.innerHTML=list.map(p=>{
