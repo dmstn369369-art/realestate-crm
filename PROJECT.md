@@ -40,6 +40,8 @@
 | `admin_users` | 관리자 계정 |
 | `deletion_logs` | 삭제 로그 |
 | `team_notices` | 팀 공지 |
+| `photo_box` | 사진함: 폰에서 보낸 사진이 매물에 들어가기 전까지의 목록 (본인만) |
+| `photo_box_access` | 사진함을 쓸 수 있는 계정 (앱에서 접근 불가) |
 | `ai_access` | AI 기능을 쓸 수 있는 계정과 하루 한도 (앱에서 접근 불가) |
 | `ai_usage` | AI 하루 사용 횟수 (앱에서 접근 불가) |
 
@@ -355,6 +357,18 @@ const canUseCloud = (
 - 같은 전화번호 알림은 `showPhoneDup()` 하나를 직접 추가·고객인입·카톡으로 추가가 함께 쓴다. 알리기만 하고 저장은 막지 않는다
 - 매물 저장(`saveProperty`)은 사진까지 올린 뒤 끝난다. 그동안 `_propSaving`으로 다시 저장·닫기·삭제를 막는다
 - 새 사진을 일부 올리지 못하면(`uploadAllPhotos`가 실패한 수를 돌려줌) 알리고 창을 열어 둔다. 다시 저장하면 못 올린 사진만 올린다
+
+### 사진함 (2026-12 추가)
+
+- 폰 갤러리의 공유로 보낸 사진이 매물에 들어가기 전까지 머무는 곳. DB·보관함은 `supabase/photo_box.sql`, 화면은 `index.html`의 "사진함" 구역
+- **쓸 수 있는 사람**: `photo_box_access`에 등록된 계정만, 자기 사진만. 다른 계정·팀장·팀원·관리자·비로그인은 서버(RLS)에서 거절한다. 메뉴 숨김(`box-on`)은 보기용일 뿐이다
+- **보관함 `photo-box`는 비공개 유지 — 공개로 바꾸지 말 것.** 가리기 전 사진이 들어간다. 화면에는 1시간만 열리는 주소로 보여준다. 매물 사진 `property-photos`는 주소를 알면 누구나 볼 수 있으므로 사진함 용도로 쓰지 말 것
+- **공유로 받기**: `app.webmanifest`의 `share_target` → `sw.js`가 기기(IndexedDB `brokid_photo_send`)에 넣고 `/?box=장수`를 연다 → `checkPhotoBox()`가 이어서 보낸다. 두 파일은 허용된 계정에서만 연결한다(`_pbInstallReady`)
+- `sw.js`는 `/share-photos` 말고는 아무것도 건드리지 않는다. **화면이나 자료를 캐시하지 말 것** (main 반영이 늦게 보이게 됨)
+- 보낼 때 긴 쪽 1920px JPG로 줄이고 사진 속 위치 기록은 빠진다. 찍은 시각이 1분 30초 넘게 벌어지면 다른 묶음으로 나눈다
+- 사진 id는 기기가 정한다. 끊긴 뒤 다시 보내도 두 장이 되지 않는다
+- 사진함에서 비우는 것은 매물에 저장된 것을 확인한 사진만(`_pbRemove`). 파일을 먼저 지우고 목록에서 뺀다
+- 사진함은 최대 300MB(`PB_LIMIT`), 매물은 15장. 주간 사진 백업에는 들어가지 않는다
 
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`
