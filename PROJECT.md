@@ -40,6 +40,8 @@
 | `admin_users` | 관리자 계정 |
 | `deletion_logs` | 삭제 로그 |
 | `team_notices` | 팀 공지 |
+| `ai_access` | AI 기능을 쓸 수 있는 계정과 하루 한도 (앱에서 접근 불가) |
+| `ai_usage` | AI 하루 사용 횟수 (앱에서 접근 불가) |
 
 ### properties 테이블 주요 컬럼
 
@@ -328,6 +330,16 @@ const canUseCloud = (
 - 호출: `supabaseClient.functions.invoke('building-info', { body: { sigunguCd, bjdongCd, bun, ji } })`
 - 인증: Supabase Secret `BLD_API_KEY` — Edge Function 내부에서만 사용, 클라이언트에 노출 금지
 - 응답 형태: `{ title, recap, floor, expos, area }`
+
+### 카톡으로 고객 추가 (Supabase Edge Function + Claude API, 2026-12 추가, 3단계)
+- Function 이름: `kakao-intake` (코드 `supabase/functions/kakao-intake/`, DB `supabase/stage3_kakao_ai.sql`). 코드를 고치면 Supabase에 따로 배포해야 한다 (`main` 반영으로는 바뀌지 않음)
+- 모델: `claude-haiku-5-5`. 비밀 키는 Supabase Secret `ANTHROPIC_API_KEY`에만 보관
+- **쓸 수 있는 사람**: `ai_access`에 등록된 계정만. 다른 계정·비로그인은 서버에서 거절(`ai_intake_allowed`). 버튼 숨김(`ai-on`)은 보기용일 뿐이다
+- **하루 한도**: `ai_access.daily_limit`(기본 50, 한국 날짜 기준). AI를 부르기 직전에 `ai_intake_begin()`이 세고, AI가 실패해도 1회로 센다
+- **저장하지 않는 것**: 카톡 원문은 DB·로그·localStorage 어디에도 남기지 않는다. 로그에는 글자량(토큰 수)과 오류 종류만 남긴다
+- AI 결과는 제안일 뿐이고 `saveKakao()`에서 사람이 저장을 눌러야 등록된다. 노란 칸은 저장을 막지 않는다 (이름·전화번호가 비었을 때만 막음)
+- 저장소가 공개이므로 지시문 예시에 실제 손님 정보를 넣지 말 것
+- 다른 회원에게 열기 전에 개인정보처리방침부터 정리할 것
 
 ### 카카오 지도 SDK
 - SDK URL: `//dapi.kakao.com/v2/maps/sdk.js?appkey=...&libraries=services&autoload=false`

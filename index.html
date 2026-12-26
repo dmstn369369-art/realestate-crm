@@ -842,7 +842,38 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .pg-문의{background:#eceff4;color:#465064}.pg-추천{background:#f2e8fe;color:#6a2fb0}.pg-미팅{background:#e6ecff;color:#2f49c2}
 .pg-협상{background:#ffeadb;color:#a03a06}.pg-계약{background:#dff5e6;color:#12693a}.pg-종료{background:#e3e7ee;color:#465064}
 .cl-selects{display:contents}
-.cl-chips,.cl-filter-btn,.cl-list,.pc-only,.ev-types{display:none}
+.cl-chips,.cl-filter-btn,.cl-list,.pc-only,.btn-kakao,.ev-types{display:none}
+/* 카톡으로 추가 */
+#kkPaste textarea{height:300px;line-height:1.7;resize:none}
+.kk-note{font-size:13px;color:var(--text3);line-height:1.6}
+.kk-err{margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--red-dim);color:var(--red);font-size:14px;line-height:1.6}
+.kk-err:empty{display:none}
+.kk-go{width:100%;min-height:52px!important;justify-content:center;font-size:16px!important}
+.kk-link{display:block;margin:14px auto 0;padding:6px 10px;border:none;background:none;color:var(--text2);font:600 14.5px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.kk-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;align-items:center;margin-bottom:10px}
+.kk-row.top{align-items:start}.kk-row.top>label{padding-top:11px}
+.kk-row>label,.kk-row>.kk-k{color:var(--text2);font-size:15px}
+.kk-row .fg{margin:0}
+.kk-two{display:flex;align-items:center;gap:10px}
+.kk-two>.fg,.kk-two>.btn-gold{min-width:0}
+.kk-two>.fg{flex:1;min-width:0;position:relative}
+.kk-two .fg>span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:14px;pointer-events:none}
+.kk-two .kk-u input{padding-right:46px}
+.kk-hint{grid-column:2;font-size:13.5px;color:#735400}
+.kk-hint:empty{display:none}
+#mKakao .unsure{border-color:#d9a400;background:#fffaeb}
+.kk-legend{margin:0 0 14px;font-size:13.5px;color:#735400}
+.kk-line{height:1px;background:var(--border);margin:18px 0}
+.kk-dup{margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #d9a400;background:#fffaeb;font-size:14px;line-height:1.6}
+.kk-dup button{border:none;background:none;padding:0;color:var(--gold);font:700 14px var(--font);text-decoration:underline;cursor:pointer}
+.kk-meet{margin-top:16px;padding:14px 16px;border-radius:10px;background:var(--gold-dim);border:1px solid transparent;font-size:15px}
+.kk-meet label{display:flex;align-items:center;gap:12px;cursor:pointer}
+.kk-meet input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0}
+.kk-when{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kk-when .fg{margin:0}
+.kk-foot{position:sticky;bottom:0;margin:4px -26px -16px;padding:14px 26px 22px;background:var(--bg2)}
+#kkCheck input[type=number]{appearance:textfield;-moz-appearance:textfield}
+#kkCheck input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
 .cl-list{--cl-cols:220px minmax(0,1fr) 78px;--cl-gap:16px;--cl-stage:196px}
 .cl-line{display:flex;align-items:center}
 .cl-cols{flex:1;min-width:0;display:grid;grid-template-columns:var(--cl-cols);gap:var(--cl-gap);align-items:center}
@@ -950,6 +981,8 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
   .cd-ev{font-size:12.5px;padding:3px 7px;line-height:1.4}
 
   body[data-page="clients"] .pc-only{display:inline-flex}
+  body[data-page="clients"].ai-on .btn-kakao{display:inline-flex}
+  body.ai-on button.btn-direct{background:var(--bg2);border-color:var(--border2);color:var(--text);box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3)}
   .ev-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
   .ev-type-btn{min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer}
   .ev-type-sel{display:none}
@@ -1322,7 +1355,8 @@ button.btn:disabled{transform:none}
         </button>
       </div>
       <button class="btn btn-gold btn-event" onclick="openEventModal(null,null)" style="white-space:nowrap">+ 일정 추가</button>
-      <button class="btn btn-gold pc-only" onclick="openClientModal(null)">+ 직접 추가</button>
+      <button class="btn btn-gold pc-only btn-direct" onclick="openClientModal(null)">+ 직접 추가</button>
+      <button class="btn btn-gold btn-kakao" onclick="openKakao()">카톡으로 추가</button>
     </div>
   </div>
   <div class="content">
@@ -2607,6 +2641,43 @@ button.btn:disabled{transform:none}
     <div class="modal-foot">
       <div><button type="button" class="btn btn-red" id="cdDel" onclick="deleteLog(_cd.editId)">삭제</button></div>
       <div class="modal-foot-right" style="flex:1"><button type="button" class="btn btn-gold" id="cdSave" style="flex:1" onclick="saveContactDone()"></button></div>
+    </div>
+  </div>
+</div>
+<!-- 카톡으로 고객 추가: ① 붙여넣기 → ② 확인 -->
+<div class="modal" id="mKakao">
+  <div class="modal-box" role="dialog" aria-labelledby="kkTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="kkTitle"></div>
+      <button type="button" class="modal-close" aria-label="닫기" onclick="closeKakao()">✕</button>
+    </div>
+    <div class="modal-body" id="kkPaste">
+      <div class="fg"><label for="kkText">받은 카톡을 붙여넣으세요</label><textarea id="kkText" maxlength="5000"></textarea></div>
+      <button type="button" class="btn btn-gold kk-go" id="kkGo" onclick="parseKakao()">AI로 정리하기</button>
+      <div class="kk-err" id="kkErr" role="alert"></div>
+      <button type="button" class="kk-link" onclick="kakaoToManual()">카톡 없이 직접 입력</button>
+      <div class="kk-note" style="text-align:center;margin-top:10px">붙여넣은 내용은 정리를 위해 AI 회사(Anthropic)로 전송됩니다.<br>원문은 브로키드에 저장하지 않습니다.</div>
+    </div>
+    <div class="modal-body" id="kkCheck">
+      <p class="kk-legend" id="kkLegend">노란 칸은 확실하지 않으니 한 번 더 봐주세요.</p>
+      <div class="kk-dup" id="kkDup" role="status"></div>
+      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name"></div><div class="kk-hint" id="kkNameHint"></div></div>
+      <div class="kk-row"><label for="kk-phone">전화</label><div class="fg"><input type="tel" id="kk-phone" oninput="_kkDup()"></div><div class="kk-hint" id="kkPhoneHint"></div></div>
+      <div class="kk-row"><label for="kk-company">회사</label><div class="fg"><input type="text" id="kk-company" maxlength="60"></div></div>
+      <div class="kk-line"></div>
+      <div class="kk-row"><label for="kk-type">유형</label><div class="fg"><select id="kk-type"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div><div class="kk-hint" id="kkTypeHint"></div></div>
+      <div class="kk-row"><label for="kk-region">지역</label><div class="fg"><input type="text" id="kk-region" maxlength="60"></div></div>
+      <div class="kk-row"><span class="kk-k">평수</span><div class="kk-two"><div class="fg kk-u"><input type="number" id="kk-areaMin" min="0" step="any" aria-label="최소 평수"><span>평</span></div>~<div class="fg kk-u"><input type="number" id="kk-areaMax" min="0" step="any" aria-label="최대 평수" placeholder="제한 없음"><span>평</span></div></div></div>
+      <div class="kk-row"><label for="kk-deposit">보증금</label><div class="kk-two"><div class="fg kk-u"><input type="text" id="kk-deposit" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div><label for="kk-rent" style="color:var(--text2);font-size:15px">월세</label><div class="fg kk-u"><input type="text" id="kk-rent" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div></div></div>
+      <div class="kk-row"><label for="kk-moveIn">입주</label><div class="fg"><input type="text" id="kk-moveIn" maxlength="60"></div></div>
+      <div class="kk-row top"><label for="kk-memo">메모</label><div class="fg"><textarea id="kk-memo" rows="3"></textarea></div></div>
+      <div class="kk-note" id="kkDateNote"></div>
+      <div class="kk-meet" id="kkMeet">
+        <label><input type="checkbox" id="kkMeetOn" onchange="_kkMeetText()"><span><b id="kkMeetText"></b>도 달력에 추가</span></label>
+        <div class="kk-when" id="kkWhen"><div class="fg"><input type="date" id="kk-mDate" aria-label="미팅 날짜" oninput="_kkMeetText()"></div><div class="fg"><input type="time" id="kk-mTime" aria-label="미팅 시간" oninput="_kkMeetText()"></div></div>
+        <div class="kk-hint" id="kkMeetHint" style="margin-top:8px"></div>
+      </div>
+      <div class="kk-two kk-foot"><button type="button" class="btn" style="min-height:52px;flex:0 0 120px;justify-content:center" onclick="_kkStep(1)">다시 하기</button><button type="button" class="btn btn-gold kk-go" id="kkSave" onclick="saveKakao()">고객으로 저장</button></div>
     </div>
   </div>
 </div>
@@ -6792,6 +6863,188 @@ async function saveContactDone(){
   if(leaseOk)toast(_cd.next?`저장했어요. 다음 연락은 ${fmtKorean(_cd.next)}이에요`:'연락 기록을 저장했어요');
 }
 
+// ─── 카톡으로 고객 추가 (AI) ───
+// 쓸 수 있는 계정·하루 한도는 서버(ai_intake_*)가 막는다. 여기서는 버튼을 보일지만 정한다
+const KK_ERR={
+  denied:'이 계정에서는 아직 쓸 수 없는 기능입니다.',
+  limit:'오늘 쓸 수 있는 횟수를 모두 썼습니다. 내일 다시 쓰거나 직접 입력해주세요.',
+  empty:'카톡 내용을 붙여넣어 주세요.',
+  too_long:'내용이 너무 깁니다. 5,000자 이하로 나눠서 붙여넣어 주세요.',
+  no_key:'AI 키가 아직 등록되지 않았습니다.',
+  bad_key:'AI 키가 올바르지 않습니다. 등록한 키를 확인해주세요.',
+  no_credit:'AI 충전 금액이 부족합니다. 충전한 뒤 다시 해주세요.',
+  busy:'요청이 많아 잠시 막혔습니다. 1분 뒤 다시 해주세요.',
+  unreadable:'AI가 내용을 정리하지 못했습니다. 다시 하거나 직접 입력해주세요.'
+};
+let _kk={run:0,busy:false,date:''};
+async function checkKakaoAccess(){
+  const uidNow=currentUser?.id;
+  let on=false;
+  if(_cloudOn()){
+    const{data,error}=await supabaseClient.rpc('ai_intake_allowed');
+    on=!error&&data===true;
+  }
+  if(currentUser?.id===uidNow)document.body.classList.toggle('ai-on',on);
+}
+function _kkStep(n){
+  $('kkPaste').style.display=n===1?'':'none';
+  $('kkCheck').style.display=n===2?'':'none';
+  $('kkTitle').textContent=n===1?'카톡으로 고객 추가':'맞는지 확인해 주세요';
+  $('kkErr').textContent='';
+  $('mKakao').querySelector('.modal-box').scrollTop=0;
+  _kk.step=n;
+  if(n===1)$('kkText').focus();
+}
+function openKakao(){
+  if(!_cloudOn()){toast('로그인이 필요합니다');return;}
+  closeQuickPop();closeMP();
+  $('kkText').value='';
+  $('mKakao').classList.add('open');
+  _kkStep(1);
+}
+function closeKakao(force){
+  if(!force){
+    if(_kk.saving)return;
+    if((_kk.step===2||$('kkText').value.trim())&&!confirm('저장하지 않고 닫을까요?'))return;
+  }
+  _kk.run++;  // 기다리던 AI 답이 늦게 와도 무시
+  _kkBusy(false);
+  $('mKakao').classList.remove('open');
+  $('kkText').value='';
+  $('kkCheck').querySelectorAll('input:not([type=checkbox]),textarea').forEach(el=>el.value='');
+}
+function kakaoToManual(){
+  if($('kkText').value.trim()&&!confirm('붙여넣은 내용을 지우고 직접 입력할까요?'))return;
+  closeKakao(true);openClientModal(null);
+}
+function _kkBusy(on){
+  _kk.busy=on;
+  $('kkGo').disabled=on;$('kkText').readOnly=on;
+  $('kkGo').textContent=on?'정리하는 중...':'AI로 정리하기';
+}
+async function parseKakao(){
+  if(_kk.busy)return;
+  const text=$('kkText').value.trim();
+  $('kkErr').textContent='';
+  if(!text){$('kkErr').textContent=KK_ERR.empty;return;}
+  const run=++_kk.run;
+  _kkBusy(true);
+  let msg='';
+  try{
+    const{data,error}=await supabaseClient.functions.invoke('kakao-intake',{body:{text}});
+    if(run!==_kk.run)return;
+    if(error){
+      let code='';
+      try{code=(await error.context.json()).error;}catch(e){}
+      if(run!==_kk.run)return;
+      msg=KK_ERR[code]||'AI에 연결하지 못했습니다. 잠시 후 다시 하거나 직접 입력해주세요.';
+    }else{_fillKakao(data);_kkStep(2);}
+  }catch(err){
+    if(run!==_kk.run)return;
+    msg='AI에 연결하지 못했습니다. 잠시 후 다시 하거나 직접 입력해주세요.';
+  }
+  _kkBusy(false);
+  if(msg)$('kkErr').textContent=msg;
+}
+const _isDate=ds=>/^\d{4}-\d{2}-\d{2}$/.test(ds||'')&&_ymd(new Date(ds+'T00:00:00'))===ds;
+function _fillKakao(x){
+  const unsure=new Set(x.uncertain||[]);
+  const mark=(id,on)=>{const el=$(id);el.classList.toggle('unsure',!!on);};
+  const set=(id,v,key)=>{$(id).value=v??'';mark(id,unsure.has(key)&&v!=null&&v!=='');};
+  const guessed=!x.client_name&&!!x.company;
+  set('kk-name',x.client_name||(x.company?x.company+' 손님':''),'client_name');
+  if(!x.client_name)mark('kk-name',true);
+  $('kkNameHint').textContent=x.client_name?'':guessed?'카톡에 이름이 없어 회사명으로 채웠어요.':'카톡에 이름이 없어요. 넣어주세요.';
+  set('kk-phone',x.phone,'phone');
+  if(!x.phone)mark('kk-phone',true);
+  $('kkPhoneHint').textContent=x.phone?'':'카톡에 전화번호가 없어요. 넣어주세요.';
+  set('kk-company',x.company,'company');
+  set('kk-type',x.property_type,'property_type');
+  $('kkTypeHint').textContent=unsure.has('property_type')?'카톡에 정확히 적혀 있지 않아요. 맞나요?':'';
+  set('kk-region',x.region,'region');
+  set('kk-areaMin',x.area_min_pyeong,'area');set('kk-areaMax',x.area_max_pyeong,'area');
+  const won=n=>n==null?'':n.toLocaleString();
+  set('kk-deposit',won(x.deposit_max_manwon),'deposit');set('kk-rent',won(x.rent_max_manwon),'rent');
+  set('kk-moveIn',x.move_in,'move_in');
+  const listings=(x.inquired_listings||[]).map(l=>'문의 매물: '+[l.listing_no,l.location,l.floor].filter(Boolean).join(' ')+(l.note?` (${l.note})`:''));
+  set('kk-memo',[x.memo,...listings,x.other_contacts?'다른 연락처: '+x.other_contacts:''].filter(Boolean).join('\n'),'memo');
+  _kk.date=_isDate(x.received_date)&&x.received_date<todayStr()?x.received_date:todayStr();
+  $('kkDateNote').textContent=_kk.date===todayStr()?'':`인입일은 ${fmtKorean(_kk.date)}로 저장됩니다.`;
+  // 미팅
+  const m=x.meeting&&_isDate(x.meeting.date)?x.meeting:null;
+  $('kkMeet').style.display=m?'':'none';
+  $('kkMeetOn').checked=!!m;
+  $('kk-mDate').value=m?.date||'';
+  $('kk-mTime').value=/^([01]\d|2[0-3]):[0-5]\d$/.test(m?.time||'')?m.time:'';
+  _kk.meetNote=m?.note||'';
+  $('kkMeet').classList.toggle('unsure',!!m&&unsure.has('meeting'));
+  $('kkMeetHint').textContent=m?_kk.meetNote:'';
+  _kkMeetText();_kkDup();
+  $('kkLegend').style.display=$('kkCheck').querySelector('.unsure')?'':'none';
+}
+function _kkMeetText(){
+  const d=$('kk-mDate').value,t=$('kk-mTime').value;
+  $('kkMeetText').textContent=d?`${fmtKorean(d)} (${_wd(d)})${t?' '+t:''} 미팅`:'미팅';
+  $('kkWhen').style.display=$('kkMeetOn').checked?'':'none';
+}
+function _kkDup(){
+  const digits=v=>String(v||'').replace(/\D/g,'');
+  const p=digits($('kk-phone').value);
+  const c=p.length>=8&&clients.find(x=>digits(x.phone)===p);
+  $('kkDup').style.display=c?'':'none';
+  $('kkDup').innerHTML=c?`같은 전화번호의 고객이 이미 있어요: <b>${escHtml(c.name)}</b>${c.company?' · '+escHtml(c.company):''}<br><button type="button" data-id="${escHtml(String(c.id))}" onclick="_kkOpenDup(this.dataset.id)">기존 고객 열기</button> 저장하면 새 고객으로 따로 등록됩니다.`:'';
+}
+function _kkOpenDup(id){
+  if(!confirm('정리한 내용은 저장하지 않고 기존 고객을 열까요?'))return;
+  closeKakao(true);openClientModal(id);
+}
+// 고친 칸은 노란색을 지운다
+document.addEventListener('input',e=>{if(e.target.closest?.('#kkCheck'))(e.target.closest('.kk-meet')||e.target).classList.remove('unsure');});
+async function saveKakao(){
+  if(_kk.saving)return;
+  if(!_cloudOn()){toast('로그인이 필요합니다');return;}
+  const txt=id=>$(id).value.trim()||null;
+  const num=id=>$(id).value.trim()===''?null:Number($(id).value);
+  const money=id=>$(id).value.trim()===''?null:parseMoney($(id).value);
+  const row={
+    user_id:currentUser.id,organization_id:currentOrganization.id,
+    name:txt('kk-name'),phone:txt('kk-phone'),ctype:$('kk-type').value,priority:2,memo:txt('kk-memo'),
+    company:txt('kk-company'),want_region:txt('kk-region'),want_area_min:num('kk-areaMin'),want_area_max:num('kk-areaMax'),
+    want_deposit_max:money('kk-deposit'),want_rent_max:money('kk-rent'),want_move_in:txt('kk-moveIn'),inquiry_date:_kk.date
+  };
+  if(!row.name){alert('이름을 입력해주세요.');$('kk-name').focus();return;}
+  if(!row.phone){alert('전화번호를 입력해주세요.');$('kk-phone').focus();return;}
+  if(row.want_area_min<0||row.want_area_max<0){alert('평수를 확인해주세요.');return;}
+  if(row.want_area_min!==null&&row.want_area_max!==null&&row.want_area_min>row.want_area_max){alert('최소 평수가 최대 평수보다 큽니다.');return;}
+  const meet=$('kkMeet').style.display!=='none'&&$('kkMeetOn').checked;
+  const mDate=$('kk-mDate').value,mTime=$('kk-mTime').value;
+  if(meet&&!mDate){alert('미팅 날짜를 입력해주세요.');$('kk-mDate').focus();return;}
+  _kk.saving=true;$('kkSave').disabled=true;$('kkSave').textContent='저장 중...';
+  let evErr=null;
+  try{
+    const{data:created,error}=await supabaseClient.from('clients').insert(row).select().single();
+    if(error)throw error;
+    clients.push(_clientFromRow(created));
+    if(meet){
+      const title=`${row.name} ${EV.meeting.label}`,memo=_kk.meetNote||null;
+      const{data:ev,error:e2}=await supabaseClient.from('events').insert({
+        user_id:currentUser.id,organization_id:currentOrganization.id,event_type:'meeting',
+        event_date:mDate,event_time:mTime||null,title,client_id:created.id,memo
+      }).select().single();
+      if(e2)evErr=e2;
+      else events.push({id:ev.id,type:'meeting',date:mDate,time:mTime||null,noTime:!mTime,title,cid:created.id,memo,_supabase:true});
+    }
+  }catch(err){
+    alert('고객을 저장하지 못했습니다. 내용은 그대로 있으니 다시 저장해주세요.\n('+err.message+')');
+    return;
+  }finally{_kk.saving=false;$('kkSave').disabled=false;$('kkSave').textContent='고객으로 저장';}
+  persist();
+  closeKakao(true);
+  buildMF();renderClients();drawCal();
+  if(evErr)alert(`고객은 저장했지만 미팅 일정은 저장하지 못했습니다. ${fmtKorean(mDate)}${mTime?' '+mTime:''} 미팅을 직접 추가해주세요.\n(${evErr.message})`);
+  else toast(`고객 "${row.name}" 등록 완료${meet?' · 미팅도 달력에 추가':''}`);
+}
+
 // ─── 임대 만기 ───
 const _lease={ev:{},ct:{}};
 // 잔금일 기준 하루 전날 (2026-12-22 + 2년 → 2028-12-21)
@@ -7817,6 +8070,7 @@ async function handleSignedIn(user){
   if(!_dataLoaded){
     _dataLoaded = true;
     await loadDataFromSupabase();
+    checkKakaoAccess().catch(()=>{});
   }
 
   // 이메일 인증 완료 환영 메시지
@@ -9274,6 +9528,8 @@ function handleSignedOut(){
   localStorage.removeItem(ALERT_SEEN);
   $('alertCards').innerHTML = '';
   closeContactDone();
+  closeKakao(true);
+  document.body.classList.remove('ai-on');
   if(curPage === 'alerts') renderAlerts();
   contacts = contacts.filter(ct => !ct._supabase);
   properties.filter(p => p._supabase).forEach(p => { delete _propThumbs[String(p.id)]; _deletePropCoords(p.id); });
