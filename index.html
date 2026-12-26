@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nosnippet">
 <title>Brokid</title>
 <script>document.title='Brokid - 부동산 중개 보조 시스템';</script>
+<script>/* 작게 보기: 화면이 그려지기 전에 켜서 깜빡임을 막음 (이 브라우저에만 저장) */try{if(localStorage.getItem('brokid_compact')==='1')document.documentElement.classList.add('compact')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Cpath d='M 40 10 L 68 32 L 68 68 L 12 68 L 12 32 Z' fill='none' stroke='%233f5bd9' stroke-width='6' stroke-linejoin='round'/%3E%3Ctext x='40' y='58' font-family='Arial' font-size='28' font-weight='700' fill='%233f5bd9' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <!-- ═══════════════════════════════════════════════════════ -->
@@ -1122,6 +1123,165 @@ button.btn:disabled{transform:none}
 }
 .contract-row:active,.prop-card:active,.notice-card:active,.inq-card:active{transform:scale(.99);transition-duration:.06s}
 @media(prefers-reduced-motion:reduce){.modal.open .modal-box{animation:none}*{transition-duration:.01s!important}}
+
+/* ── 작게 보기 (설정에서 켜고 끔, PC 전용) ── */
+.compact-card{display:none}
+.sw{flex-shrink:0;appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#8a94a6;position:relative;cursor:pointer;transition:background .15s}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(30,36,51,.3);transition:transform .15s}
+.sw:checked{background:var(--gold)}
+.sw:checked::after{transform:translateX(20px)}
+@media(min-width:769px){
+  .compact-card{display:block}
+  .compact .app{max-width:1280px;margin:0 auto}
+  .compact .sidebar{width:164px;min-width:164px;padding:0}
+  .compact .logo{padding:14px 14px 8px}
+  .compact .logo svg{width:28px;height:28px}
+  .compact .logo-name{font-size:17px!important}
+  .compact .logo-sub{display:none}
+  .compact .nav{padding:2px 8px}
+  .compact .ns{padding:6px 10px 2px}
+  .compact .ni{min-height:34px;padding:0 10px;font-size:14px;gap:9px;margin-bottom:1px;border-radius:8px}
+  .compact .ni svg{width:16px;height:16px}
+  .compact .ni-badge{min-width:20px;height:20px;font-size:12px}
+  .compact .sf{padding:8px 12px}
+  .compact .av{width:30px;height:30px;font-size:13px}
+  .compact .topbar{padding:10px 16px 0}
+  .compact .topbar-title{font-size:19px}
+  .compact .content{padding:10px 16px 16px}
+
+  .compact :is(.app,.modal) .btn{min-height:34px;padding:0 12px;font-size:13.5px!important;border-radius:8px}
+  .compact :is(.app,.modal) .btn-sm{min-height:28px;padding:0 9px;font-size:13px!important}
+  .compact .app select.btn{padding:0 8px}
+  .compact .app .sbar{min-height:34px;padding:0 10px;border-radius:8px}
+  .compact .app .sbar input{font-size:14px!important}
+  .compact .app .panel-head{padding:9px 12px;font-size:15px}
+  .compact .app .tbl-head{padding:9px 14px}
+  .compact .app thead th{padding:6px 12px}
+  .compact .app tbody td{padding:7px 12px}
+  .compact .app .tab{min-height:34px;padding:0 12px;font-size:14px;border-radius:8px}
+  .compact .app .tabs{margin-bottom:10px}
+  .compact .app .team-tab{font-size:14px;padding:7px 12px}
+  .compact .app .stat{padding:10px 12px}
+  .compact .app .stat-val{font-size:19px}
+  .compact .app .stat-label{margin-bottom:2px}
+  .compact .app .stat-sub{margin-top:0}
+  .compact .app .set-grid{margin-bottom:10px}
+  .compact .app .contract-row{padding:9px 14px;margin-bottom:6px}
+  .compact .app .month-row div{padding:7px 8px}
+
+  /* 달력이 창 높이에 맞춰 늘고 줄어 한 달이 한 화면에 보임 */
+  .compact #p-schedule.on{height:100%}
+  .compact #p-schedule .cal-layout{height:100%;min-height:440px;align-items:stretch}
+  .compact .cal-layout{grid-template-columns:minmax(0,1fr) 256px;gap:12px}
+  .compact #p-schedule .cal-main{display:flex;flex-direction:column;min-height:0}
+  .compact #p-schedule .cal-body{flex:1;min-height:0;display:flex;flex-direction:column}
+  .compact #p-schedule .cal-grid{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .compact #p-schedule .cd{min-height:0;overflow:hidden}
+  .compact #p-schedule .day-panel{min-height:0}
+  .compact #p-schedule .day-events{display:flex;flex-direction:column;flex:0 1 auto;min-height:120px}
+  .compact #p-schedule .day-events .panel-head{flex-shrink:0}
+  .compact #p-schedule .dl-list{max-height:none!important;min-height:0;overflow-y:auto}
+  .compact .day-panel{gap:12px}
+  .compact .cal-nav{padding:9px 12px 7px}
+  .compact .cal-nav-btn{width:32px;height:32px;font-size:18px;border-radius:8px}
+  .compact .cal-month-btn{font-size:16.5px;min-height:32px}
+  .compact .today-btn{min-height:32px;padding:0 11px;font-size:13.5px;border-radius:8px}
+  .compact .cal-legend{gap:4px 12px;font-size:13px}
+  .compact .month-picker{top:48px}
+  .compact .cal-body{padding:0 12px 12px}
+  .compact .cal-dow span{padding:4px 0}
+  .compact .cd{min-height:88px;padding:3px 4px}
+  .compact .cd-num{min-width:22px;height:22px;font-size:13.5px;margin-bottom:1px}
+  .compact .cd-events{gap:2px}
+  .compact .cd-ev{padding:0 5px;line-height:18px;flex-shrink:0}
+  .compact .dl-list{gap:6px;padding:8px}
+  .compact .dl-list:has(>.empty){padding:0}
+  .compact .dl-item{padding:8px 9px 8px 12px;border-radius:9px}
+  .compact .dl-top{margin-bottom:3px;gap:6px}
+  .compact .dl-name{font-size:14.5px!important}
+  .compact .dl-sub,.compact .dl-memo{font-size:13.5px}
+  .compact .dl-memo{margin-top:5px;padding:5px 8px}
+  .compact .dl-btn{min-height:26px;padding:0 8px}
+  .compact .app .empty{padding:18px 12px}
+
+  .compact .cl-bar{margin-bottom:10px;gap:8px}
+  .compact .cl-chip{min-height:34px;padding:0 10px;font-size:14px;border-radius:8px}
+  .compact .cl-list{--cl-cols:190px minmax(0,1fr) 70px;--cl-gap:12px;--cl-stage:176px}
+  .compact .cl-head>.cl-cols{padding:6px var(--cl-gap) 6px 16px}
+  .compact .cl-row{padding:7px var(--cl-gap) 7px 16px;font-size:13.5px;line-height:1.45}
+  .compact .cl-cell{gap:0}
+  .compact .cl-name{font-size:15px}
+  .compact .cl-line1{font-size:14px}
+  .compact .cl-stage{margin-right:14px;gap:9px}
+  .compact .pg{flex-basis:70px;width:70px;height:32px;font-size:13.5px;border-radius:8px}
+  .compact .cl-panel{padding:12px 16px 14px;gap:18px;grid-template-columns:minmax(0,1fr) 240px}
+  .compact .cl-info{font-size:14px;gap:4px 10px;margin-bottom:10px}
+  .compact .hs li>span{padding:1px 0 8px}
+  .compact .hs li>.hs-line{padding:0}
+
+  .compact .al-layout,.compact .al-main{gap:12px}
+  .compact .al-box{padding:12px 16px 4px}
+  .compact .al-box h2{margin-bottom:8px;font-size:15.5px}
+  .compact .al-row{padding:8px 0;gap:12px}
+  .compact .al-who b{font-size:15px}
+  .compact .al-set{min-height:40px}
+
+  /* 입력 창: 낮은 창에서도 저장 버튼이 항상 보이게 아래에 고정 */
+  .compact .modal-box{max-height:calc(100vh - 24px)}
+  .compact .modal-head{padding:14px 20px 10px}
+  .compact .modal-title{font-size:17.5px}
+  .compact .modal-close{width:32px;height:32px}
+  .compact .modal-body{padding:2px 20px 10px}
+  .compact .modal-foot{padding:10px 20px 14px;position:sticky;bottom:0;z-index:5}
+  .compact .modal .fg{margin-bottom:9px}
+  .compact .modal .gr3{margin-bottom:9px}
+  .compact .modal :is(.gr3>.fg,.kk-row .fg,.kk-when .fg,.lease .fg){margin-bottom:0}
+  .compact .modal :is(.fg input:not([type=checkbox]):not([type=radio]),.fg select,.client-search-input-row){min-height:36px;padding-top:5px;padding-bottom:5px;font-size:14px!important}
+  .compact .modal .client-search-input-row input{min-height:0!important;padding:0!important}
+  .compact .modal .fg textarea{min-height:72px;font-size:14px!important}
+  .compact .fr>.name-pre{padding-top:24px}
+  .compact .ev-types{margin-bottom:10px;gap:5px}
+  .compact .ev-type-btn{min-height:34px;padding:0 10px;font-size:13.5px;border-radius:8px}
+  .compact .pick{gap:6px;margin-bottom:10px}
+  .compact .pick-btn{min-height:36px;padding:0 11px;font-size:14px;border-radius:8px}
+  .compact .pick-next .pick-btn{height:50px;padding:0}
+  .compact .lease{padding:12px;gap:8px}
+  .compact .lease-terms .pick-btn{min-height:34px}
+  .compact #kkPaste textarea{height:min(260px,calc(100vh - 330px))}
+  .compact .kk-row{margin-bottom:7px}
+  .compact .kk-row.top>label{padding-top:7px}
+  .compact .kk-line{margin:12px 0}
+  .compact .kk-meet{margin-top:10px;padding:10px 12px}
+  .compact .kk-foot{margin:4px -20px -10px;padding:10px 20px 14px}
+  .compact .kk-go{min-height:42px!important;font-size:15px!important}
+  .compact .kk-foot .btn{min-height:42px!important}
+}
+/* 넓은 모니터: 가운데에 창처럼 모아서 표시 */
+@media(min-width:1360px){
+  .compact .app{height:calc(100vh - 28px);margin:14px auto;border:1px solid var(--border2);border-radius:14px;overflow:hidden;background:var(--bg);box-shadow:var(--lift2)}
+  .compact body{background:#dfe4ed}
+}
+/* 좁은 창: 메뉴를 아이콘 위주로 줄여 달력과 오늘 일정을 나란히 유지 */
+@media(min-width:769px) and (max-width:1020px){
+  .compact .sidebar{width:68px;min-width:68px}
+  .compact .logo{justify-content:center;padding:10px 0 4px}
+  .compact .logo>div,.compact .ns,.compact .sf .av+div{display:none}
+  .compact .nav{padding:2px 4px}
+  .compact .ni{flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding:4px 0;font-size:12px;line-height:1.2;position:relative}
+  .compact .ni-badge{position:absolute;top:0;right:6px;min-width:18px;height:18px;padding:0 4px}
+  .compact .sf>div{justify-content:center}
+  .compact .topbar{padding:8px 12px 0}
+  .compact .content{padding:8px 12px 12px}
+  .compact .cal-layout{grid-template-columns:minmax(0,1fr) 224px;gap:10px}
+  .compact .dl-top,.compact .dl-acts{gap:4px}
+  .compact .dl-when{font-size:13.5px}
+  .compact .dl-btn{padding:0 5px}
+  .compact .dl-item{padding-right:7px}
+  .compact .cal-body{padding:0 8px 8px}
+  .compact .cd-ev{padding:0 3px}
+  .compact .cl-list{--cl-cols:150px minmax(0,1fr)}
+  .compact .cl-panel{grid-template-columns:1fr}
+}
 </style>
 <script>/* 아이폰에서도 누르는 효과(:active)가 보이게 함 */document.addEventListener('touchstart',function(){},{passive:true});</script>
 </head>
@@ -1872,6 +2032,17 @@ button.btn:disabled{transform:none}
         <div style="margin-bottom:20px">
           <div style="font-size:14px;color:var(--text3)">계정 및 앱 설정을 관리합니다</div>
         </div>
+
+        <!-- 작게 보기 (PC 전용) -->
+        <label class="panel compact-card" style="margin-bottom:12px;cursor:pointer">
+          <div class="panel-head" style="border-bottom:none;gap:14px">
+            <div>
+              <div style="font-size:15px;font-weight:600;color:var(--text)">작게 보기</div>
+              <div style="font-size:13px;color:var(--text3);margin-top:2px">버튼과 여백을 줄여 한 화면에 모아 봅니다. 지금 쓰는 브라우저에만 적용됩니다.</div>
+            </div>
+            <input type="checkbox" class="sw" id="compactSwitch" aria-label="작게 보기" onchange="setCompact(this.checked)">
+          </div>
+        </label>
 
         <!-- 내 정보 카드 -->
         <div class="panel" style="margin-bottom:12px;cursor:pointer;transition:border-color .15s" onclick="openProfileModal()" onmouseover="this.style.borderColor='var(--border2)'" onmouseout="this.style.borderColor=''">
@@ -3473,7 +3644,21 @@ function closeMobileMenu(){
   if(ov)ov.classList.remove('open');
 }
 
+// 작게 보기: 켜짐 여부는 이 브라우저에만 저장 (처음 적용은 <head>의 스크립트)
+const isCompact=()=>document.documentElement.classList.contains('compact')&&!_phoneMQ.matches;
+function setCompact(on){
+  document.documentElement.classList.toggle('compact',on);
+  try{on?localStorage.setItem('brokid_compact','1'):localStorage.removeItem('brokid_compact')}catch(e){}
+}
+// 작게 보기에서는 달력 칸 높이가 창에 따라 달라져, 칸에 들어가는 만큼만 일정을 보여줌
+let _compactCalTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(_compactCalTimer);
+  _compactCalTimer=setTimeout(()=>{if(isCompact()&&curPage==='schedule')drawCal()},120);
+});
+
 function renderSettingsPage(){
+  $('compactSwitch').checked=document.documentElement.classList.contains('compact');
   const rd=$('settingsRatioDisplay');
   if(rd)rd.textContent=ratioLabel();
   const pp=$('settingsProfilePreview');
@@ -3732,6 +3917,10 @@ function drawCal(){
   const days=new Date(calY,calM+1,0).getDate();
   const prev=new Date(calY,calM,0).getDate();
   const cells=_phoneMQ.matches?42:Math.ceil((first+days)/7)*7;
+  // 칸에 보여줄 일정 수: 기본 3개, 작게 보기에서는 칸 높이에 맞춤 (날짜 30px, 일정 한 줄 20px)
+  const gridH=isCompact()?$('calGrid').clientHeight:0;
+  const lines=gridH?Math.max(1,Math.floor((gridH/(cells/7)-30)/20)):0;
+  const evMax=n=>!lines?3:n<=lines?n:lines-1;
   let html='';
   for(let i=0;i<cells;i++){
     let d,other=false;
@@ -3747,7 +3936,8 @@ function drawCal(){
     if(!other&&ds===todayStr())cls+=' today';
     if(selDate===ds)cls+=' sel';
     const de=other?[]:calItems(ds);
-    const evH=de.slice(0,3).map(e=>{
+    const shown=evMax(de.length);
+    const evH=de.slice(0,shown).map(e=>{
       const lbl=EV[e.type]?.label||e.type;
       const c=e.cid?clients.find(x=>idEq(x.id, e.cid)):null;
       const name=c?c.name:(e.type==='general'&&e.title?e.title:'');
@@ -3755,7 +3945,7 @@ function drawCal(){
       const text=escHtml(!name?lbl:e.type==='general'?name:`${e.type==='inip'?'인입':lbl} · ${name}`);
       return `<div class="cd-ev ${EV[e.type]?.cls||''}" title="${full}">${text}</div>`;
     }).join('');
-    const more=de.length>3?`<div style="font-size:12px;color:var(--text3)">+${de.length-3}건</div>`:'';
+    const more=de.length>shown?`<div style="font-size:12px;color:var(--text3)">+${de.length-shown}건</div>`:'';
     const dotsH=de.slice(0,5).map(e=>`<span class="cd-dot" style="background:${EV[e.type]?`var(--c-${e.type}-dot)`:'var(--text3)'}"></span>`).join('');
     html+=`<div class="${cls}" data-date="${ds}" onclick="onCellClick(event,'${ds}')"><div class="cd-top"><span class="cd-num">${d}</span>${holidayTag(ds)}</div><div class="cd-events">${evH}${more}</div><div class="cd-dots">${dotsH}</div></div>`;
   }
