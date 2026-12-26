@@ -3341,6 +3341,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
             <div id="propAddrResults" style="display:none;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
             <input type="hidden" id="p-address">
             <div id="propAddrSelected" style="display:none;padding:8px 10px;background:var(--bg2);border:1px solid var(--gold);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
+            <div id="propBldg" role="status" style="display:none;padding:0 2px;margin-bottom:8px;font-size:13px;line-height:1.5;color:var(--text2)"></div>
             <div id="p-unit-wrap" style="display:none;margin-bottom:8px">
               <input type="text" id="p-unit" placeholder="호수 입력 (예: 502호, 3층 301호)" maxlength="30">
             </div>
@@ -12683,7 +12684,7 @@ function updateAreaSqm(v){
 async function openPropertyModal(id){
   if(id!==null&&id!==undefined&&String(id).indexOf('-')===-1&&!isNaN(id)) id=parseInt(id,10);
   editPropertyId=id||null;
-  propPhotos=[];_deletedPhotoIds=[];_galIdx=0;
+  propPhotos=[];_deletedPhotoIds=[];_galIdx=0;_resetPropBldg();
   const fields=['p-title','p-address','p-area','p-floor-cur','p-floor-tot','p-rooms','p-baths','p-notes','p-deposit','p-monthly','p-management','p-deposit-j','p-sale'];
   if(id){
     const p=properties.find(x=>idEq(x.id,id));
@@ -12982,6 +12983,54 @@ function _selectPropAddrItem(idx){
   const unitEl=$('p-unit');if(unitEl)unitEl.value='';
   _propAddrLat=null;_propAddrLng=null;
   _renderPropMap(item.jibunAddr||item.roadAddr);
+  _fillPropBldg(item);
+}
+// 고른 주소의 건축물대장에서 총 층과 엘리베이터를 채운다. 비어 있는 칸만 채우고, 저장은 사람이 한다
+let _propBldg={seq:0,auto:{}};
+function _resetPropBldg(){
+  _propBldg={seq:_propBldg.seq+1,auto:{}};
+  const el=$('propBldg');if(el){el.style.display='none';el.textContent='';}
+}
+// 대장 표제부에서 그 지번의 본 건물만 골라 총 층과 승강기 수를 읽는다. 건물마다 값이 다르면 null(채우지 않음)
+function _bldgFacts(title,item){
+  const num=v=>v===''||v==null||isNaN(v)?null:Number(v);
+  const here=[].concat(title||[]).filter(t=>num(t.bun)===Number(item.lnbrMnnm||0)&&num(t.ji)===Number(item.lnbrSlno||0)
+    &&(String(t.platGbCd)==='1')===(String(item.mtYn)==='1'));
+  const main=here.filter(t=>String(t.mainAtchGbCd)!=='1');
+  const same=f=>{const v=[...new Set(main.map(f))];return v.length===1?v[0]:null;};
+  const lift=t=>{const a=num(t.rideUseElvtCnt),b=num(t.emgenUseElvtCnt);return a===null&&b===null?null:(a||0)+(b||0);};
+  return {n:main.length,floors:same(t=>num(t.grndFlrCnt))||null,under:same(t=>num(t.ugrndFlrCnt)),lifts:same(lift),
+    hasLift:same(t=>{const l=lift(t);return l===null?null:l>0;})};
+}
+async function _fillPropBldg(item){
+  // 앞서 고른 주소에서 자동으로 채운 값은 지운다. 직접 고친 값은 그대로 둔다
+  Object.entries(_propBldg.auto).forEach(([id,v])=>{if($(id).value===v)$(id).value='';});
+  _resetPropBldg();
+  const seq=_propBldg.seq,el=$('propBldg'),code=String(item.admCd||'');
+  if(!supabaseClient||code.length<10)return;
+  el.style.display='';el.textContent='건축물대장에서 총 층과 엘리베이터를 찾는 중이에요';
+  let data=null,timer;
+  try{
+    const res=await Promise.race([
+      supabaseClient.functions.invoke('building-info',{body:{sigunguCd:code.slice(0,5),bjdongCd:code.slice(5,10),
+        bun:String(item.lnbrMnnm||'0').padStart(4,'0'),ji:String(item.lnbrSlno||'0').padStart(4,'0')}}),
+      new Promise((_,no)=>{timer=setTimeout(()=>no(new Error('timeout')),20000);})
+    ]);
+    if(res.error)throw res.error;
+    data=res.data;
+  }catch(err){console.error('[매물 건축물대장]',err);}
+  clearTimeout(timer);
+  if(seq!==_propBldg.seq||!$('mProperty').classList.contains('open'))return;
+  const b=_bldgFacts(data?.title,item);
+  if(!b.n){el.textContent='건축물대장을 찾지 못했어요. 총 층과 엘리베이터는 직접 넣어주세요';return;}
+  const put=(id,v)=>{if(v&&!$(id).value){$(id).value=v;_propBldg.auto[id]=$(id).value;}};
+  put('p-floor-tot',b.floors&&String(b.floors));
+  put('p-elevator',b.hasLift===null?'':b.hasLift?'available':'unavailable');
+  const say=[b.floors?`지상 ${b.floors}층${b.under?`, 지하 ${b.under}층`:''}`:'',
+    b.hasLift===null?'':b.hasLift?`엘리베이터 ${b.lifts?b.lifts+'대':'있음'}`:'엘리베이터 없음'].filter(Boolean);
+  const miss=[b.floors?'':'총 층',b.hasLift===null?'엘리베이터':''].filter(Boolean);
+  el.textContent=(say.length?`건축물대장: ${say.join(', ')}`:'건축물대장은 찾았어요')
+    +(miss.length?`. ${b.n>1?`이 지번에 건물이 ${b.n}개라 `:''}${miss.join('과 ')}은 직접 넣어주세요`.replace('엘리베이터은','엘리베이터는'):'');
 }
 function _renderPropMap(addr){
   if(!addr)return;

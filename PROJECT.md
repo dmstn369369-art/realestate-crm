@@ -335,6 +335,10 @@ const canUseCloud = (
 - 호출: `supabaseClient.functions.invoke('building-info', { body: { sigunguCd, bjdongCd, bun, ji } })`
 - 인증: Supabase Secret `BLD_API_KEY` — Edge Function 내부에서만 사용, 클라이언트에 노출 금지
 - 응답 형태: `{ title, recap, floor, expos, area }`
+- **매물 창 자동 기입**(`_fillPropBldg`): 매물 창에서 주소를 고르면(사진함에서 자동으로 골라진 경우 포함) 표제부의 지상 층수를 총 층에, 승용+비상용 승강기 수로 엘리베이터 유·무를 채운다
+  - 빈 칸만 채운다. 직접 넣은 값과 이미 저장된 값은 덮지 않는다. 주소를 바꾸면 자동으로 채운 값만 지우고 다시 찾는다
+  - 부속건축물은 빼고, 한 지번에 건물이 여럿이고 값이 다르면 그 칸은 비워 둔다. 산 번지와 일반 번지를 구분한다(`mtYn`, `platGbCd`)
+  - 실패하거나 20초가 넘으면 안내만 하고 매물 저장은 막지 않는다
 
 ### 카톡으로 고객 추가 (Supabase Edge Function + Claude API, 2026-12 추가, 3단계)
 - Function 이름: `kakao-intake` (코드 `supabase/functions/kakao-intake/`, DB `supabase/stage3_kakao_ai.sql`). 코드를 고치면 Supabase에 따로 배포해야 한다 (`main` 반영으로는 바뀌지 않음)
