@@ -2576,6 +2576,7 @@ button.btn:disabled{transform:none}
       <!-- 신규 고객: 일정 추가 -->
       <div id="cNewSchedule" style="display:none">
         <div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>
+        <div class="kk-note" style="margin-bottom:12px">저장하면 달력 오늘 날짜에 고객인입 일정도 들어갑니다.</div>
         <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px;margin-bottom:10px">다음 일정 추가 (선택)</div>
         <div class="fr">
           <div class="fg"><label>날짜</label><input type="date" id="c-ev-date"></div>
@@ -5606,8 +5607,13 @@ async function saveClient(){
 
         // 선택적 일정 저장 (사용자가 날짜를 입력한 경우만)
         const evDate = $('c-ev-date').value;
+        const evType = $('c-ev-type').value || 'inip';
+        // 고객인입은 오늘 날짜로 자동으로 넣는다 (아래에서 고객인입을 직접 고르면 그 날짜로 한 번만)
+        if(!(evDate && evType === 'inip')){
+          const inipErr = await _saveInipEvent(created, todayStr());
+          if(inipErr) alert('고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. 달력에서 직접 추가해주세요.\n(' + inipErr.message + ')');
+        }
         if(evDate){
-          const evType = $('c-ev-type').value || 'inip';
           await _saveClientEvent(created.id, evDate, evType);
         }
 
@@ -5684,6 +5690,23 @@ async function saveClientEvent(){
     toast('일정이 추가되었습니다');
   }catch(err){toast('일정 추가 실패: '+err.message);}
   finally{btn.disabled=false;btn.textContent='저장';}
+}
+
+// 새 고객의 고객인입 일정을 달력에 넣는다. 실패하면 오류를 돌려준다
+async function _saveInipEvent(c,date){
+  const now=new Date();
+  // 오늘이면 지금 시각을 넣는다 (시간이 없으면 하루 종일 '앞으로 할 일'로 보임)
+  const time=date===todayStr()?String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'):null;
+  const title=c.name+' 고객인입',memo=c.name+' · '+c.ctype;
+  try{
+    const{data:ev,error}=await supabaseClient.from('events').insert({
+      user_id:currentUser.id,organization_id:currentOrganization.id,
+      event_type:'inip',event_date:date,event_time:time,title,client_id:c.id,memo
+    }).select().single();
+    if(error)return error;
+    events.push({id:ev.id,type:'inip',date,time,noTime:!time,title,cid:c.id,memo,_supabase:true});
+    return null;
+  }catch(err){return err;}
 }
 
 async function _saveClientEvent(clientId,date,type){
@@ -6978,7 +7001,7 @@ function _fillKakao(x){
   const listings=(x.inquired_listings||[]).map(l=>'문의 매물: '+[l.listing_no,l.location,l.floor].filter(Boolean).join(' ')+(l.note?` (${l.note})`:''));
   set('kk-memo',[x.memo,...listings,x.other_contacts?'다른 연락처: '+x.other_contacts:''].filter(Boolean).join('\n'),'memo');
   _kk.date=_isDate(x.received_date)&&x.received_date<todayStr()?x.received_date:todayStr();
-  $('kkDateNote').textContent=_kk.date===todayStr()?'':`인입일은 ${fmtKorean(_kk.date)}로 저장됩니다.`;
+  $('kkDateNote').textContent=`저장하면 달력 ${fmtKorean(_kk.date)}에 고객인입 일정도 들어갑니다.`;
   // 미팅
   const m=x.meeting&&_isDate(x.meeting.date)?x.meeting:null;
   $('kkMeet').style.display=m?'':'none';
@@ -7043,11 +7066,12 @@ async function saveKakao(){
   const mDate=$('kk-mDate').value,mTime=$('kk-mTime').value;
   if(meet&&!mDate){alert('미팅 날짜를 입력해주세요.');$('kk-mDate').focus();return;}
   _kk.saving=true;$('kkSave').disabled=true;$('kkSave').textContent='저장 중...';
-  let evErr=null;
+  let evErr=null,inipErr=null;
   try{
     const{data:created,error}=await supabaseClient.from('clients').insert(row).select().single();
     if(error)throw error;
     clients.push(_clientFromRow(created));
+    inipErr=await _saveInipEvent(created,_kk.date);
     if(meet){
       const title=`${row.name} ${EV.meeting.label}`,memo=_kk.meetNote||null;
       const{data:ev,error:e2}=await supabaseClient.from('events').insert({
@@ -7064,8 +7088,9 @@ async function saveKakao(){
   persist();
   closeKakao(true);
   buildMF();renderClients();drawCal();
+  if(inipErr)alert(`고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. ${fmtKorean(_kk.date)} 달력에서 직접 추가해주세요.\n(${inipErr.message})`);
   if(evErr)alert(`고객은 저장했지만 미팅 일정은 저장하지 못했습니다. ${fmtKorean(mDate)}${mTime?' '+mTime:''} 미팅을 직접 추가해주세요.\n(${evErr.message})`);
-  else toast(`고객 "${row.name}" 등록 완료${meet?' · 미팅도 달력에 추가':''}`);
+  if(!inipErr&&!evErr)toast(`고객 "${row.name}" 등록 완료 · 달력에 고객인입${meet?'과 미팅':''} 추가`);
 }
 
 // ─── 임대 만기 ───
