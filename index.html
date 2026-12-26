@@ -13027,7 +13027,7 @@ async function _fillPropBldg(item){
   try{
     const res=await Promise.race([
       supabaseClient.functions.invoke('building-info',{body:{sigunguCd:code.slice(0,5),bjdongCd:code.slice(5,10),
-        bun:String(item.lnbrMnnm||'0').padStart(4,'0'),ji:String(item.lnbrSlno||'0').padStart(4,'0')}}),
+        bun:String(item.lnbrMnnm||'0').padStart(4,'0'),ji:String(item.lnbrSlno||'0').padStart(4,'0'),only:'title'}}),
       new Promise((_,no)=>{timer=setTimeout(()=>no(new Error('timeout')),20000);})
     ]);
     if(res.error)throw res.error;
@@ -13573,10 +13573,12 @@ function _buildPriceTxt(p){
 }
 
 /* PDF — 새 탭 열고 인쇄 (3페이지, 세로형) */
-async function generatePropertyPDF(propId,showAddr){
+// 지번 노출하기(show_lot)가 꺼진 매물은 제목·주소에서 지번을 빼고 지도도 동네만 보여준다
+async function generatePropertyPDF(propId){
   const targetId=propId||editPropertyId;
-  const p=properties.find(x=>idEq(x.id,targetId));
-  if(!p){toast('매물 정보를 찾을 수 없습니다');return;}
+  const saved=properties.find(x=>idEq(x.id,targetId));
+  if(!saved){toast('매물 정보를 찾을 수 없습니다');return;}
+  const p={...saved,title:_guestTitle(saved)};
   toast('소개서 준비 중...');
 
   // 사진 수집 (기존 로직 유지)
@@ -13593,7 +13595,7 @@ async function generatePropertyPDF(propId,showAddr){
   const txL={monthly:'월세',yearly:'전세',jeonse:'전세',sale:'매매'};
   const ptL={office:'사무실',commercial:'상가',oneroom:'원룸',apartment:'아파트',villa:'빌라',officetel:'오피스텔'};
   const priceText=_buildPriceTxt(p);
-  const displayAddr=showAddr?(p.address||''):_maskAddr(p.address||'');
+  const displayAddr=p.show_lot?(p.address||''):_maskAddr(p.address);
   const agentName=typeof currentProfile!=='undefined'&&currentProfile?currentProfile.name||'':'';
   const agentPosition=typeof currentProfile!=='undefined'&&currentProfile?currentProfile.job_title||'':'';
   const agentPhone=typeof currentProfile!=='undefined'&&currentProfile?currentProfile.phone||'':'';
@@ -13608,6 +13610,8 @@ async function generatePropertyPDF(propId,showAddr){
   if(p.latitude&&p.longitude){coords={lat:p.latitude,lng:p.longitude};}
   else{coords=_loadPropCoords(targetId);}
   const hasCoords=!!(coords&&coords.lat&&coords.lng);
+  // 파일에 정확한 좌표가 남지 않게 약 1km 단위로 뭉갠다
+  if(hasCoords&&!p.show_lot)coords={lat:Number(coords.lat).toFixed(2),lng:Number(coords.lng).toFixed(2)};
 
   // 담당자 박스 — 사진 있으면 이미지, 없으면 'B' 이니셜
   const _avatarCircle=agentAvatarUrl
@@ -13788,8 +13792,8 @@ ${photoPages.map((pg,i)=>`<!-- PAGE ${2+i}: 사진 -->
       var mapDiv=document.getElementById('pdfMap');
       if(!mapDiv){doPrint();return;}
       var latlng=new kakao.maps.LatLng(lat,lng);
-      var map=new kakao.maps.Map(mapDiv,{center:latlng,level:3});
-      new kakao.maps.Marker({position:latlng,map:map});
+      var map=new kakao.maps.Map(mapDiv,{center:latlng,level:${p.show_lot?3:6}});
+      ${p.show_lot?'new kakao.maps.Marker({position:latlng,map:map});':''}
       setTimeout(function(){map.relayout();doPrint();},900);
     });
   };
@@ -13980,9 +13984,8 @@ function copyShareText(){
 }
 
 function doSharePDF(){
-  const showAddr=$('shareShowAddr')?.checked||false;
   $('mShare').classList.remove('open');
-  generatePropertyPDF(_sharePropId||editPropertyId,showAddr);
+  generatePropertyPDF(_sharePropId||editPropertyId);
 }
 
 /* ── 공개 소개서 뷰 ── */

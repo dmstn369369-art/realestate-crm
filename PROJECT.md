@@ -332,7 +332,9 @@ const canUseCloud = (
 - 용도: 주소 검색 결과에서 `admCd`, `lnbrMnnm`, `lnbrSlno` 등 건축물대장 조회용 코드 추출
 
 ### 건축물대장 조회 (Supabase Edge Function)
-- Function 이름: `building-info`
+- Function 이름: `building-info` (코드 `supabase/functions/building-info/index.ts`). 코드를 고치면 Supabase에 따로 배포해야 한다
+- **로그인한 회원만** 쓸 수 있다(그 밖에는 401). 대장 조회에는 하루 한도가 있어 남이 쓰면 회원이 못 쓰게 된다. 숫자가 아닌 코드는 거절한다(400)
+- `only: 'title'`을 보내면 표제부만 조회한다(매물 창 자동 기입). 없으면 다섯 가지를 모두 조회한다(주소검색)
 - 호출: `supabaseClient.functions.invoke('building-info', { body: { sigunguCd, bjdongCd, bun, ji } })`
 - 인증: Supabase Secret `BLD_API_KEY` — Edge Function 내부에서만 사용, 클라이언트에 노출 금지
 - 응답 형태: `{ title, recap, floor, expos, area }`
@@ -394,6 +396,7 @@ const canUseCloud = (
 - 꺼져 있으면 손님에게 주소는 동까지만, 제목 속 지번은 빼고 보인다. **링크를 연 화면은 서버(`get_shared_property`)에서 빼고 보낸다**. 화면에서만 가리면 손님이 지번을 알아낼 수 있다. 규칙은 서버의 `mask_lot_address`·`mask_lot_title`과 화면의 `_maskAddr`·`_maskLot`이 같아야 한다
 - 제목 속 금액(3000.280.20)은 체크와 상관없이 손님 화면에서 뺀다. 저장된 제목과 주소는 바꾸지 않는다. 특이사항에 직접 적은 지번은 가리지 않는다
 - 지번을 숨기면 지도는 핀 없이 동네만 보인다
+- 매물소개서 PDF도 같은 체크를 따른다. 지번을 숨긴 PDF에는 정확한 좌표를 넣지 않는다(약 1km 단위로 뭉갬)
 - **카톡으로 보내기**(`shareKakao`): 카카오 공유 SDK 2.8.4의 피드 카드. 사진은 `display_order`가 가장 앞인 대표사진, 사진이 없으면 글만 보낸다. 표는 5줄까지. 창을 열 때 SDK와 사진을 미리 준비한다(누른 뒤에 기다리면 브라우저가 카톡 창을 막는다)
 - 카카오 개발자 콘솔에 `https://brokid.kr`이 JavaScript SDK 도메인과 제품 링크 관리의 웹 도메인에 등록돼 있어야 한다
 
