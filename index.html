@@ -1898,6 +1898,10 @@ button.btn:disabled{transform:none}
                   <span style="font-size:14px;color:var(--text2)">고객관리</span>
                 </label>
                 <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0">
+                  <input type="checkbox" class="bk-item" value="events" checked style="accent-color:var(--gold)">
+                  <span style="font-size:14px;color:var(--text2)">일정</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:4px 0">
                   <input type="checkbox" class="bk-item" value="contracts" checked style="accent-color:var(--gold)">
                   <span style="font-size:14px;color:var(--text2)">계약/정산</span>
                 </label>
@@ -6445,30 +6449,38 @@ function _toCsv(rows, headers, rowFn){
 async function _fetchBackupData(items){
   const orgId = currentOrganization.id;
   const out = {};
+  // 하나라도 못 읽으면 예외 → 빠진 백업 파일을 '완료'로 안내하지 않는다
+  // id 순서를 덧붙여야 같은 이름이 많아도 1,000건씩 나눠 읽을 때 빠지거나 겹치지 않는다
+  const all = async q => { const { data, error } = await _fetchAll(() => q().order('id')); if(error) throw error; return data || []; };
   _bkSetStatus('Supabase에서 데이터 조회 중...');
 
   if(items.includes('contacts')){
-    const { data } = await _fetchAll(() =>
+    const data = await all(() =>
       supabaseClient.from('contacts').select('*').eq('user_id', currentUser.id).order('name'));
-    out.contacts = data || [];
+    out.contacts = data;
   }
   if(items.includes('clients')){
-    const { data } = await _fetchAll(() =>
+    const data = await all(() =>
       supabaseClient.from('clients').select('*').eq('user_id', currentUser.id).order('created_at', {ascending:false}));
-    out.clients = data || [];
+    out.clients = data;
+  }
+  if(items.includes('events')){
+    const data = await all(() =>
+      supabaseClient.from('events').select('*').eq('user_id', currentUser.id).order('event_date', {ascending:false}));
+    out.events = data;
   }
   if(items.includes('contracts')){
-    const { data: cts } = await _fetchAll(() =>
+    const cts = await all(() =>
       supabaseClient.from('contracts').select('*').eq('user_id', currentUser.id).order('balance_date', {ascending:false}));
-    const { data: pays } = await _fetchAll(() =>
+    const pays = await all(() =>
       supabaseClient.from('payments').select('*').eq('user_id', currentUser.id));
-    out.contracts = cts || [];
-    out.payments = pays || [];
+    out.contracts = cts;
+    out.payments = pays;
   }
   if(items.includes('properties')){
-    const { data } = await _fetchAll(() =>
+    const data = await all(() =>
       supabaseClient.from('properties').select('*').eq('organization_id', orgId).order('created_at', {ascending:false}));
-    out.properties = data || [];
+    out.properties = data;
   }
   return out;
 }
@@ -6497,6 +6509,14 @@ async function exportBackupCsv(){
         ['이름','전화번호','유형','중요도','메모','인입일'],
         r => [r.name, r.phone, r.ctype, r.priority, r.memo, r.inquiry_date||(r.created_at||'').split('T')[0]]),
         `clients_${d}.csv`, 'text/csv;charset=utf-8');
+      count++;
+    }
+    if(data.events?.length >= 0){
+      const nameOf = id => clients.find(c => idEq(c.id, id))?.name || '';
+      _bkDownload(_toCsv(data.events,
+        ['날짜','시간','종류','제목','고객','메모'],
+        r => [r.event_date, (r.event_time||'').slice(0,5), EV[r.event_type]?.label||r.event_type, r.title, nameOf(r.client_id), r.memo]),
+        `events_${d}.csv`, 'text/csv;charset=utf-8');
       count++;
     }
     if(data.contracts?.length >= 0){
