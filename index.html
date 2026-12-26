@@ -986,7 +986,7 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
   .cd-ev{font-size:12.5px;padding:3px 7px;line-height:1.4}
 
   body[data-page="clients"] .pc-only{display:inline-flex}
-  body[data-page="clients"].ai-on .btn-kakao{display:inline-flex}
+  body.ai-on:is([data-page="schedule"],[data-page="clients"]) .btn-kakao{display:inline-flex}
   body.ai-on button.btn-direct{background:var(--bg2);border-color:var(--border2);color:var(--text);box-shadow:0 2px 0 var(--edge),0 5px 10px -6px rgba(40,60,110,.3)}
   .ev-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
   .ev-type-btn{min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--border2);background:var(--bg2);color:var(--text);font-size:14.5px;font-weight:600;cursor:pointer}
@@ -994,7 +994,7 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
   .ev-when{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
   .ev-when>.fr{display:contents}
   .ev-when .ev-title-fg{grid-column:1/-1}
-  body[data-page="clients"] .topbar .btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text)}
+  body[data-page="clients"] .topbar .btn-event,body[data-page="schedule"].ai-on .topbar .btn-event{background:var(--bg2);border-color:var(--border2);color:var(--text)}
   .page>div[style*="max-width"]{max-width:1100px!important;margin:0!important}
   #p-settings>div[style*="max-width"]{max-width:680px!important}
 
@@ -1123,7 +1123,7 @@ button.btn:disabled{transform:none}
 </style>
 <script>/* 아이폰에서도 누르는 효과(:active)가 보이게 함 */document.addEventListener('touchstart',function(){},{passive:true});</script>
 </head>
-<body>
+<body data-page="schedule">
 
 <!-- ═══════════════════════════════════════════════════════ -->
 <!-- LANDING PAGE (비로그인 상태) -->
@@ -8096,8 +8096,8 @@ async function handleSignedIn(user){
   // 데이터 로드는 한 번만 (프로필·조직이 준비된 뒤에만)
   if(!_dataLoaded && isUserLoggedIn()){
     _dataLoaded = true;
+    checkKakaoAccess().catch(()=>{});  // 버튼이 늦게 뜨지 않게 데이터 로드를 기다리지 않음
     await loadDataFromSupabase();
-    checkKakaoAccess().catch(()=>{});
   }
 
   // 이메일 인증 완료 환영 메시지
