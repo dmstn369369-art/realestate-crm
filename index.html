@@ -867,7 +867,8 @@ thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
 .name-pre input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--gold);flex-shrink:0}
 .name-pre span{min-width:0;overflow-wrap:anywhere}
 .name-pre b{display:block;color:var(--text)}
-.fr+.name-pre{display:flex;align-items:flex-start;gap:8px;margin:-4px 0 14px;font-size:14px;line-height:1.45;cursor:pointer}
+.fr>.name-pre{display:flex;align-items:flex-start;gap:8px;padding-top:29px;font-size:14px;line-height:1.45;cursor:pointer}
+@media(max-width:768px){.fr>.name-pre{padding:0 0 12px}}
 .kk-line{height:1px;background:var(--border);margin:18px 0}
 .kk-dup{margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #d9a400;background:#fffaeb;font-size:14px;line-height:1.6}
 .kk-dup button{border:none;background:none;padding:0;color:var(--gold);font:700 14px var(--font);text-decoration:underline;cursor:pointer}
@@ -2553,7 +2554,10 @@ button.btn:disabled{transform:none}
         <div class="fg"><label>고객명 *</label><input type="text" id="c-name" placeholder="홍길동" oninput="showDatedName('c')"></div>
         <div class="fg"><label>전화번호 *</label><input type="tel" id="c-phone" placeholder="010-0000-0000" inputmode="tel"></div>
       </div>
-      <label class="name-pre" id="c-preRow"><input type="checkbox" id="c-pre" onchange="showDatedName('c')"><span>이름 앞에 오늘 날짜 붙이기<b id="c-preText"></b></span></label>
+      <div class="fr" id="c-preRow">
+        <div class="fg"><label for="c-inDate">인입일 (달력에 고객인입으로 추가)</label><input type="date" id="c-inDate" oninput="showDatedName('c')"></div>
+        <label class="name-pre"><input type="checkbox" id="c-pre" onchange="showDatedName('c')"><span>이름 앞에 인입일 붙이기<b id="c-preText"></b></span></label>
+      </div>
       <div class="fr">
         <div class="fg"><label>고객 유형</label><select id="c-type"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div>
         <div class="fg"><label>중요도</label><select id="c-priority"><option value="1">★ 낮음</option><option value="2" selected>★★ 중간</option><option value="3">★★★ 최고</option></select></div>
@@ -2576,13 +2580,11 @@ button.btn:disabled{transform:none}
       <!-- 신규 고객: 일정 추가 -->
       <div id="cNewSchedule" style="display:none">
         <div style="border-top:1px solid var(--border);margin:14px 0 12px"></div>
-        <div class="kk-note" style="margin-bottom:12px">저장하면 달력 오늘 날짜에 고객인입 일정도 들어갑니다.</div>
         <div style="font-size:13px;font-weight:700;color:var(--gold);letter-spacing:.3px;margin-bottom:10px">다음 일정 추가 (선택)</div>
         <div class="fr">
           <div class="fg"><label>날짜</label><input type="date" id="c-ev-date"></div>
           <div class="fg"><label>유형</label>
             <select id="c-ev-type">
-              <option value="inip">고객인입</option>
               <option value="meeting">미팅</option>
               <option value="sign">계약서</option>
               <option value="balance">잔금</option>
@@ -2668,7 +2670,8 @@ button.btn:disabled{transform:none}
     <div class="modal-body" id="kkCheck">
       <p class="kk-legend" id="kkLegend">노란 칸은 확실하지 않으니 한 번 더 봐주세요.</p>
       <div class="kk-dup" id="kkDup" role="status"></div>
-      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name" oninput="showDatedName('kk')"></div><div class="kk-hint" id="kkNameHint"></div><label class="name-pre"><input type="checkbox" id="kk-pre" onchange="showDatedName('kk')"><span>이름 앞에 오늘 날짜 붙이기<b id="kk-preText"></b></span></label></div>
+      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name" oninput="showDatedName('kk')"></div><div class="kk-hint" id="kkNameHint"></div><label class="name-pre"><input type="checkbox" id="kk-pre" onchange="showDatedName('kk')"><span>이름 앞에 인입일 붙이기<b id="kk-preText"></b></span></label></div>
+      <div class="kk-row"><label for="kk-inDate">인입일</label><div class="fg"><input type="date" id="kk-inDate" oninput="showDatedName('kk')"></div><div class="kk-hint" style="color:var(--text3)">달력에 고객인입으로도 추가됩니다.</div></div>
       <div class="kk-row"><label for="kk-phone">전화</label><div class="fg"><input type="tel" id="kk-phone" oninput="_kkDup()"></div><div class="kk-hint" id="kkPhoneHint"></div></div>
       <div class="kk-row"><label for="kk-company">회사</label><div class="fg"><input type="text" id="kk-company" maxlength="60"></div></div>
       <div class="kk-line"></div>
@@ -2678,7 +2681,6 @@ button.btn:disabled{transform:none}
       <div class="kk-row"><label for="kk-deposit">보증금</label><div class="kk-two"><div class="fg kk-u"><input type="text" id="kk-deposit" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div><label for="kk-rent" style="color:var(--text2);font-size:15px">월세</label><div class="fg kk-u"><input type="text" id="kk-rent" inputmode="numeric" oninput="this.value=formatMoney(this.value)"><span>만원</span></div></div></div>
       <div class="kk-row"><label for="kk-moveIn">입주</label><div class="fg"><input type="text" id="kk-moveIn" maxlength="60"></div></div>
       <div class="kk-row top"><label for="kk-memo">메모</label><div class="fg"><textarea id="kk-memo" rows="2" style="min-height:66px"></textarea></div></div>
-      <div class="kk-note" id="kkDateNote"></div>
       <div class="kk-meet" id="kkMeet">
         <label><input type="checkbox" id="kkMeetOn" onchange="_kkMeetText()"><span><b id="kkMeetText"></b>도 달력에 추가</span></label>
         <div class="kk-when" id="kkWhen"><div class="fg"><input type="date" id="kk-mDate" aria-label="미팅 날짜" oninput="_kkMeetText()"></div><div class="fg"><input type="time" id="kk-mTime" aria-label="미팅 시간" oninput="_kkMeetText()"></div></div>
@@ -5487,11 +5489,12 @@ function openClientModal(id){
     $('c-name').value='';$('c-phone').value='';$('c-memo').value='';
     $('c-priority').value='2';$('c-type').value='사무실';
     _fillWant({});
-    $('c-pre').checked=true;$('c-preRow').style.display='';showDatedName('c');
+    $('c-pre').checked=true;$('c-preRow').style.display='';
+    $('c-inDate').value=todayStr();showDatedName('c');
     $('cNewSchedule').style.display='';
     $('cScheduleHistory').style.display='none';
     $('c-ev-date').value='';
-    $('c-ev-type').value='inip';
+    $('c-ev-type').value='meeting';
   }
   $('mClient').classList.add('open');
 }
@@ -5505,6 +5508,9 @@ async function saveClient(){
   if(!name){alert('고객명을 입력해주세요.');return;}
   if(!phone){alert('전화번호를 입력해주세요.');return;}
   
+  const inDate = $('c-inDate').value;  // 새 고객만 씀
+  if(!editClientId && !_inDateOk('c')) return;
+
   const ctype = $('c-type').value;
   const priority = parseInt($('c-priority').value);
   const memo = $('c-memo').value.trim();
@@ -5586,7 +5592,7 @@ async function saveClient(){
           priority: priority,
           memo: memo || null,
           ...want,
-          inquiry_date: todayStr()
+          inquiry_date: inDate
         };
         console.log('📤 보낼 데이터:', insertData);
         
@@ -5607,12 +5613,9 @@ async function saveClient(){
 
         // 선택적 일정 저장 (사용자가 날짜를 입력한 경우만)
         const evDate = $('c-ev-date').value;
-        const evType = $('c-ev-type').value || 'inip';
-        // 고객인입은 오늘 날짜로 자동으로 넣는다 (아래에서 고객인입을 직접 고르면 그 날짜로 한 번만)
-        if(!(evDate && evType === 'inip')){
-          const inipErr = await _saveInipEvent(created, todayStr());
-          if(inipErr) alert('고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. 달력에서 직접 추가해주세요.\n(' + inipErr.message + ')');
-        }
+        const evType = $('c-ev-type').value;
+        const inipErr = await _saveInipEvent(created, inDate);
+        if(inipErr) alert('고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. 달력에서 직접 추가해주세요.\n(' + inipErr.message + ')');
         if(evDate){
           await _saveClientEvent(created.id, evDate, evType);
         }
@@ -6907,7 +6910,7 @@ const KK_ERR={
   busy:'요청이 많아 잠시 막혔습니다. 1분 뒤 다시 해주세요.',
   unreadable:'AI가 내용을 정리하지 못했습니다. 다시 하거나 직접 입력해주세요.'
 };
-let _kk={run:0,busy:false,date:''};
+let _kk={run:0,busy:false};
 async function checkKakaoAccess(){
   const uidNow=currentUser?.id;
   let on=false;
@@ -6985,6 +6988,7 @@ function _fillKakao(x){
   const guessed=!x.client_name&&!!x.company;
   set('kk-name',x.client_name||(x.company?x.company+' 손님':''),'client_name');
   if(!x.client_name)mark('kk-name',true);
+  $('kk-inDate').value=_isDate(x.received_date)&&x.received_date<todayStr()?x.received_date:todayStr();
   $('kk-pre').checked=true;showDatedName('kk');
   $('kkNameHint').textContent=x.client_name?'':guessed?'카톡에 이름이 없어 회사명으로 채웠어요.':'카톡에 이름이 없어요. 넣어주세요.';
   set('kk-phone',x.phone,'phone');
@@ -7000,8 +7004,6 @@ function _fillKakao(x){
   set('kk-moveIn',x.move_in,'move_in');
   const listings=(x.inquired_listings||[]).map(l=>'문의 매물: '+[l.listing_no,l.location,l.floor].filter(Boolean).join(' ')+(l.note?` (${l.note})`:''));
   set('kk-memo',[x.memo,...listings,x.other_contacts?'다른 연락처: '+x.other_contacts:''].filter(Boolean).join('\n'),'memo');
-  _kk.date=_isDate(x.received_date)&&x.received_date<todayStr()?x.received_date:todayStr();
-  $('kkDateNote').textContent=`저장하면 달력 ${fmtKorean(_kk.date)}에 고객인입 일정도 들어갑니다.`;
   // 미팅
   const m=x.meeting&&_isDate(x.meeting.date)?x.meeting:null;
   $('kkMeet').style.display=m?'':'none';
@@ -7019,7 +7021,13 @@ function _fillKakao(x){
 function datedName(pre){
   const name=$(pre+'-name').value.trim();
   if(!name||!$(pre+'-pre').checked||/^\d{1,2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/.test(name))return name;
-  return todayStr().slice(2).replace(/-/g,'')+(/^\d/.test(name)?' ':'')+name;
+  return($(pre+'-inDate').value||todayStr()).slice(2).replace(/-/g,'')+(/^\d/.test(name)?' ':'')+name;
+}
+function _inDateOk(pre){
+  const d=$(pre+'-inDate').value;
+  if(d&&d<=todayStr())return true;
+  alert(d?'인입일은 오늘보다 뒤로 할 수 없습니다.':'인입일을 입력해주세요.');
+  $(pre+'-inDate').focus();return false;
 }
 function showDatedName(pre){
   const n=datedName(pre);
@@ -7052,14 +7060,16 @@ async function saveKakao(){
   const txt=id=>$(id).value.trim()||null;
   const num=id=>$(id).value.trim()===''?null:Number($(id).value);
   const money=id=>$(id).value.trim()===''?null:parseMoney($(id).value);
+  const inDate=$('kk-inDate').value;
   const row={
     user_id:currentUser.id,organization_id:currentOrganization.id,
     name:datedName('kk'),phone:txt('kk-phone'),ctype:$('kk-type').value,priority:2,memo:txt('kk-memo'),
     company:txt('kk-company'),want_region:txt('kk-region'),want_area_min:num('kk-areaMin'),want_area_max:num('kk-areaMax'),
-    want_deposit_max:money('kk-deposit'),want_rent_max:money('kk-rent'),want_move_in:txt('kk-moveIn'),inquiry_date:_kk.date
+    want_deposit_max:money('kk-deposit'),want_rent_max:money('kk-rent'),want_move_in:txt('kk-moveIn'),inquiry_date:inDate
   };
   if(!row.name){alert('이름을 입력해주세요.');$('kk-name').focus();return;}
   if(!row.phone){alert('전화번호를 입력해주세요.');$('kk-phone').focus();return;}
+  if(!_inDateOk('kk'))return;
   if(row.want_area_min<0||row.want_area_max<0){alert('평수를 확인해주세요.');return;}
   if(row.want_area_min!==null&&row.want_area_max!==null&&row.want_area_min>row.want_area_max){alert('최소 평수가 최대 평수보다 큽니다.');return;}
   const meet=_kkMeetOn();
@@ -7071,7 +7081,7 @@ async function saveKakao(){
     const{data:created,error}=await supabaseClient.from('clients').insert(row).select().single();
     if(error)throw error;
     clients.push(_clientFromRow(created));
-    inipErr=await _saveInipEvent(created,_kk.date);
+    inipErr=await _saveInipEvent(created,inDate);
     if(meet){
       const title=`${row.name} ${EV.meeting.label}`,memo=_kk.meetNote||null;
       const{data:ev,error:e2}=await supabaseClient.from('events').insert({
@@ -7088,7 +7098,7 @@ async function saveKakao(){
   persist();
   closeKakao(true);
   buildMF();renderClients();drawCal();
-  if(inipErr)alert(`고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. ${fmtKorean(_kk.date)} 달력에서 직접 추가해주세요.\n(${inipErr.message})`);
+  if(inipErr)alert(`고객은 저장했지만 고객인입 일정은 저장하지 못했습니다. ${fmtKorean(inDate)} 달력에서 직접 추가해주세요.\n(${inipErr.message})`);
   if(evErr)alert(`고객은 저장했지만 미팅 일정은 저장하지 못했습니다. ${fmtKorean(mDate)}${mTime?' '+mTime:''} 미팅을 직접 추가해주세요.\n(${evErr.message})`);
   if(!inipErr&&!evErr)toast(`고객 "${row.name}" 등록 완료 · 달력에 고객인입${meet?'과 미팅':''} 추가`);
 }
