@@ -11835,6 +11835,21 @@ async function newPropFromBox(){
   if(pick.name)$('p-title').value=pick.name;
   propPhotos=got.map((x,i)=>({url:URL.createObjectURL(x.file),file:x.file,size:x.file.size,order:i,isNew:true,box:x.box}));
   renderPhotoGrid();
+  await _pbFindAddr(pick.name);
+}
+// 폴더 이름에서 지번까지만 뽑는다: '논현동20-10 2층 전체' → '논현동 20-10'. 층·호·평이나 금액은 지번으로 보지 않는다
+function _pbLot(name){
+  const m=(name||'').match(/((?:[가-힣]+[시도군구]\s+)*[가-힣]+\d*(?:동|리|읍|면|로|길)(?:\s*\d+가)?)\s*(산\s*)?(\d+(?:-\d+)?)(?![\d\-.층호평만억])/);
+  return m?`${m[1]} ${m[2]?'산':''}${m[3]}`:'';
+}
+// 새 매물 창의 주소 칸에 지번을 넣고 바로 조회한다. 결과가 그 지번 하나뿐이면 골라 두고, 여럿이면 목록에서 고르게 한다
+async function _pbFindAddr(name){
+  const lot=_pbLot(name);if(!lot)return;
+  $('p-addr-kw').value=lot;_propJusoList=[];
+  await searchPropJuso(1);
+  if(!$('mProperty').classList.contains('open')||$('p-addr-kw').value!==lot||$('p-address').value||_propJusoList.length!==1)return;
+  const at=(_propJusoList[0].jibunAddr||'')+' ';
+  if(at.includes(' '+lot.split(' ').pop()+' '))_selectPropAddrItem(0);
 }
 async function _pbAfterSave(list){
   if(!list.length)return;
