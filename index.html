@@ -703,6 +703,15 @@ html{overflow-x:hidden}
 /* ── 공유 링크 URL 박스 ── */
 .share-url-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;font-size:13px;color:var(--text2);word-break:break-all;line-height:1.5;user-select:all;cursor:text}
 /* ── 공개 소개서 뷰 ── */
+.lot-check{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:var(--text2);cursor:pointer;margin-bottom:10px}
+.fg label.lot-check,.lot-check{font-weight:400}
+.lot-check input,.fg .lot-check input{width:16px;height:16px;min-height:0;padding:0;margin:3px 0 0;flex:none}
+.lot-check small{display:block;font-size:13px;color:var(--text3)}
+.share-pic{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--text2)}
+.share-pic img{width:84px;height:63px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0}
+.share-btns{display:flex;gap:8px}
+.share-btns .btn{white-space:nowrap;justify-content:center}
+.share-btns .btn:disabled{opacity:.45;cursor:default}
 #sharedView{position:fixed;inset:0;z-index:9999;overflow-y:auto;background:var(--bg);display:none}
 .sv-hd{background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
 .sv-logo{font-family:var(--font);font-size:17px;font-weight:700;color:var(--gold);letter-spacing:1px}
@@ -3345,6 +3354,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
             <div id="p-unit-wrap" style="display:none;margin-bottom:8px">
               <input type="text" id="p-unit" placeholder="호수 입력 (예: 502호, 3층 301호)" maxlength="30">
             </div>
+            <label class="lot-check"><input type="checkbox" id="p-show-lot"><span>지번 노출하기 <small>끄면 손님에게는 동까지만 보여요</small></span></label>
             <div id="propMapWrap" style="display:none;border-radius:10px;overflow:hidden;border:1px solid var(--border)">
               <div id="propMap" style="width:100%;height:220px"></div>
             </div>
@@ -3807,14 +3817,13 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       <button class="modal-close" onclick="$('mShare').classList.remove('open')">✕</button>
     </div>
     <div style="padding:16px 20px 20px">
-      <label style="display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;margin-bottom:12px">
-        <input type="checkbox" id="shareShowAddr" onchange="onShareAddrToggle()">
-        <span style="color:var(--text2)">전체 주소 표시 (기본: 동/구까지만)</span>
-      </label>
-      <div id="shareTextBox" class="share-url-box" style="white-space:pre;font-family:monospace;line-height:1.6;margin-bottom:10px;max-height:160px;overflow-y:auto"></div>
-      <div style="display:flex;gap:8px">
-        <button class="btn btn-gold" style="flex:1" onclick="copyShareText()">복사</button>
-        <button class="btn" onclick="doSharePDF()">📥 PDF</button>
+      <label class="lot-check"><input type="checkbox" id="shareShowAddr" onchange="onShareAddrToggle()"><span>지번 노출하기 <small id="shareLotHint"></small></span></label>
+      <div class="share-pic"><img id="sharePic" alt="대표사진" style="display:none"><span id="sharePicWhy" role="status"></span></div>
+      <div id="shareTextBox" class="share-url-box" style="white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--font);line-height:1.6;margin-bottom:10px;max-height:190px;overflow-y:auto"></div>
+      <div class="share-btns">
+        <button class="btn btn-gold" id="shareKakaoBtn" style="flex:1" onclick="shareKakao()">카톡으로 보내기</button>
+        <button class="btn" onclick="copyShareText()">글 복사</button>
+        <button class="btn" onclick="doSharePDF()">PDF</button>
       </div>
     </div>
   </div>
@@ -9212,6 +9221,7 @@ function _propertyFromRow(p){
     parking_count: p.parking_count || null,
     elevator: p.elevator || null,
     notes: p.notes || '',
+    show_lot: !!p.show_lot,
     status: p.status || 'active',
     created_at: p.created_at || '',
     _supabase: true
@@ -9259,6 +9269,7 @@ async function syncPropertiesFromCloud(){
       parking_type:p.parking_type||null,
       parking_count:p.parking_count||null,
       notes:p.notes||'',
+      show_lot:!!p.show_lot,
       status:p.status||'active',
       created_at:p.created_at||'',
       _supabase:true
@@ -12725,6 +12736,7 @@ async function openPropertyModal(id){
     $('p-elevator').value=p.elevator||'';
     $('p-status').value=p.status||'active';
     $('p-notes').value=p.notes||''; _syncNotesCounter($('p-notes'));
+    $('p-show-lot').checked=!!p.show_lot;
     $('p-deposit').value=formatMoney(p.price_deposit);
     $('p-monthly').value=formatMoney(p.price_monthly);
     $('p-management').value=formatMoney(p.price_management);
@@ -12751,6 +12763,7 @@ async function openPropertyModal(id){
     if($('propPdfBtn'))$('propPdfBtn').style.display='none';
     if($('propShareBtn'))$('propShareBtn').style.display='none';
     fields.forEach(f=>{const el=$(f);if(el)el.value='';});
+    $('p-show-lot').checked=false;
     $('p-ptype').value='office';$('p-txtype').value='monthly';
     $('p-direction').value='';$('p-elevator').value='';$('p-movein').value='';$('p-status').value='active';
     $('p-area-sqm').textContent='';
@@ -12838,6 +12851,7 @@ async function _saveProperty(){
     elevator: $('p-elevator').value||null,
     status: $('p-status').value||'active',
     notes: $('p-notes').value.trim()||null,
+    show_lot: $('p-show-lot').checked,
     parking_type: (()=>{const v=$('p-parking-type').value;return v==='custom'?($('p-parking-custom').value.trim()||null):v||null;})(),
     parking_count: $('p-parking-type').value==='available'?parseInt($('p-parking-count').value)||null:null,
     move_in_type: (()=>{const i=$('p-movein-immediate')?.checked,n=$('p-movein-negotiable')?.checked;return i&&n?'immediate_and_negotiable':i?'immediate':n?'negotiable':null;})(),
@@ -13795,11 +13809,23 @@ ${photoPages.map((pg,i)=>`<!-- PAGE ${2+i}: 사진 -->
 /* 웹 링크 공유 */
 let _sharePropId=null;
 
+// 손님에게 보일 주소와 제목. 규칙은 supabase/property_show_lot.sql의 mask_lot_*과 같아야 한다
 function _maskAddr(addr){
-  if(!addr||typeof addr!=='string')return '';
-  const m=addr.match(/^.*?[동읍면리](?:\s|$)/);
-  if(m)return m[0].trim();
-  return addr.split(' ').slice(0,3).join(' ');
+  const a=typeof addr==='string'?addr.trim():'';
+  const m=a.match(/^((?:\S+\s+)*?\S*(?:[동읍면리]|[동로]\d+가))(?:\s|$|(?=산?\d)(?!\d+가))/);
+  return m?m[1]:a.split(/\s+/).slice(0,3).join(' ').replace(/\s산?\s*\d.*$/,'');
+}
+function _maskLot(t){
+  return String(t||'')
+    .replace(/([가-힣]\d*(?:동|리|읍|면|로|길)(?:\s*\d+가)?)\s*(?:산\s*)?(?:\d+-\d+|\d+(?=번지|[\s,()]|$)|\d{3,}(?![\d.,\/층호평만억]))(?:번지)?(?![\d\-.,\/]|\s*[층호평만억])/g,'$1 ')
+    .replace(/(^|[^\d\-.])\d{1,4}-\d{1,4}(?:번지)?(?![\d\-.]|\s*[층호평])/g,'$1')
+    .replace(/\s+/g,' ').trim();
+}
+// 제목 속 금액(3000.280.20)은 가격 칸에 따로 나오므로 손님에게 보일 때는 뺀다
+function _guestTitle(p){
+  const t=(p.show_lot?String(p.title||''):_maskLot(p.title)).split(/\s+/).filter(w=>!_pbPrice(w)).join(' ')
+    .replace(/\(\s*\)/g,' ').replace(/\s+,\s*/g,' ').replace(/\s+/g,' ').trim();
+  return t||'매물';
 }
 
 function _getShareUrl(){
@@ -13808,14 +13834,13 @@ function _getShareUrl(){
 
 function _buildShareText(p){
   const txL={monthly:'월세',yearly:'전세',jeonse:'전세',sale:'매매'};
-  const showAddr=$('shareShowAddr')?.checked||false;
-  const addr=showAddr?(p.address||''):_maskAddr(p.address||'');
+  const addr=p.show_lot?(p.address||''):_maskAddr(p.address);
   const price=_buildPriceTxt(p);
   const tx=txL[p.transaction_type]||'';
   const area=p.area_pyeong?`${p.area_pyeong}평`:'';
   const floor=p.floor_current?`${p.floor_current}층 / 총 ${p.floor_total||'?'}층`:'';
   const url=_getShareUrl();
-  const lines=[`🏠 ${p.title||'매물'}`,`💰 ${[tx,price].filter(Boolean).join(' ')}`];
+  const lines=[`🏠 ${_guestTitle(p)}`,`💰 ${[tx,price].filter(Boolean).join(' ')}`];
   if(area)lines.push(`📐 ${area}`);
   if(floor)lines.push(`🏢 ${floor}`);
   if(addr)lines.push(`📍 ${addr}`);
@@ -13832,16 +13857,112 @@ function _updateSharePreview(){
   box.textContent=_buildShareText(p);
 }
 
-function onShareAddrToggle(){ _updateSharePreview(); }
+// 매물에 저장한다. 공유 글, 카톡 카드, 링크를 연 화면이 모두 같은 값을 따른다
+async function onShareAddrToggle(){
+  const box=$('shareShowAddr'),id=_sharePropId,on=box.checked;
+  const p=properties.find(x=>idEq(x.id,id));if(!p)return;
+  box.disabled=true;
+  try{
+    if(p._supabase){
+      const{data,error}=await supabaseClient.from('properties').update({show_lot:on}).eq('id',id).select('id');
+      if(error)throw error;
+      if(!data?.length)throw new Error('내가 올린 매물만 바꿀 수 있어요');
+    }
+    const now=properties.find(x=>idEq(x.id,id));if(now)now.show_lot=on;
+    sv(KEY.properties,properties);
+    // 매물 창 위에서 열었으면 그 창의 체크란도 맞춘다. 저장된 값이므로 "바꾼 것"으로 보지 않는다
+    if($('mProperty').classList.contains('open')&&idEq(editPropertyId,id)){
+      const same=!_formDirty('mProperty');
+      $('p-show-lot').checked=on;
+      if(same)_markForm('mProperty');
+    }
+  }catch(err){
+    console.error('[지번 노출]',err);
+    if(idEq(_sharePropId,id))box.checked=!on;
+    toast('바꾸지 못했어요. '+errText(err));
+  }
+  if(idEq(_sharePropId,id)){box.disabled=false;_updateSharePreview();}
+}
 
 function sharePropertyLink(propId){
   const targetId=propId||editPropertyId;
   const p=properties.find(x=>idEq(x.id,targetId));
   if(!p){toast('매물 정보를 찾을 수 없습니다');return;}
   _sharePropId=targetId;
-  if($('shareShowAddr'))$('shareShowAddr').checked=false;
+  const mine=!p.user_id||p.user_id===currentUser?.id;
+  $('shareShowAddr').checked=!!p.show_lot;
+  $('shareShowAddr').disabled=!mine;
+  $('shareLotHint').textContent=mine?'끄면 손님에게는 동까지만 보여요':'매물을 올린 사람만 바꿀 수 있어요';
   _updateSharePreview();
   $('mShare').classList.add('open');
+  _prepareShare(p);
+}
+
+// ── 카톡으로 보내기: 대표사진과 매물 정보를 카드 한 장으로 보낸다 ──
+// 카카오 개발자 콘솔에 brokid.kr이 JavaScript SDK 도메인과 제품 링크 웹 도메인으로 등록돼 있어야 한다
+let _sharePhoto={id:null,url:''},_kakaoShareLoad=null;
+function _loadKakaoShare(){
+  return _kakaoShareLoad||(_kakaoShareLoad=new Promise((ok,no)=>{
+    const s=document.createElement('script');
+    s.src='https://t1.kakaocdn.net/kakao_js_sdk/2.8.4/kakao.min.js';
+    s.integrity='sha384-BGX7Wb16GmRFagri4bLJV2DgipVZaU2AI812GZtHtHzzDQJnfHasDXN5houxv45w';
+    s.crossOrigin='anonymous';
+    s.onload=()=>{try{if(!Kakao.isInitialized())Kakao.init(KAKAO_JS_KEY);ok();}catch(e){no(e);}};
+    s.onerror=()=>{s.remove();no(new Error('kakao-share-load'));};
+    document.head.appendChild(s);
+  }).catch(e=>{_kakaoShareLoad=null;throw e;}));
+}
+// 누르는 순간 카톡 창이 바로 떠야 브라우저가 막지 않으므로 공유 창을 열 때 미리 준비한다
+async function _prepareShare(p){
+  const run={id:p.id,url:''},btn=$('shareKakaoBtn'),img=$('sharePic'),why=$('sharePicWhy');
+  _sharePhoto=run;
+  btn.disabled=true;img.style.display='none';img.removeAttribute('src');why.textContent='대표사진을 찾는 중이에요';
+  const pic=(async()=>{
+    if(!p._supabase)return'';
+    const{data,error}=await supabaseClient.from('property_photos').select('photo_url,display_order').eq('property_id',p.id).order('display_order').limit(1);
+    if(error)throw error;
+    return data?.[0]?.photo_url||'';
+  })();
+  const[a,b]=await Promise.allSettled([pic,_loadKakaoShare()]);
+  if(_sharePhoto!==run)return;
+  if(b.status==='rejected'){
+    console.error('[카톡 공유]',b.reason);
+    why.textContent='지금은 카톡으로 보내기를 쓸 수 없어요. 글 복사를 이용해주세요';return;
+  }
+  if(a.status==='rejected'){
+    console.error('[대표사진]',a.reason);
+    why.textContent='대표사진을 불러오지 못했어요. 카톡에는 글만 가요';
+  }else if(a.value){
+    run.url=a.value;img.src=a.value;img.style.display='';
+    why.textContent='카톡으로 보내면 이 대표사진이 함께 가요';
+  }else why.textContent='등록된 사진이 없어서 카톡에는 글만 가요';
+  btn.disabled=false;
+}
+function _kakaoCard(p,photo){
+  const url=_getShareUrl(),link={mobileWebUrl:url,webUrl:url};
+  const buttons=[{title:'매물 자세히 보기',link}];
+  if(!photo)return{objectType:'text',text:_buildShareText(p).split('\n👉')[0].trim().slice(0,200),link,buttons};
+  const won=v=>formatKoreanPrice(v)||'';
+  const tx=p.transaction_type;
+  const addr=p.show_lot?(p.address||''):_maskAddr(p.address);
+  // 카카오 규칙: 5줄까지, 이름 6자, 값 25자
+  const items=(tx==='monthly'
+      ?[['보증금',won(p.price_deposit)],['월세',won(p.price_monthly)],['관리비',won(p.price_management)]]
+      :tx==='sale'?[['매매',won(p.price_sale)]]:[['전세',won(p.price_deposit)]])
+    .concat([
+      ['층',p.floor_current?`${p.floor_current}층${p.floor_total?` / 총 ${p.floor_total}층`:''}`:''],
+      ['위치',addr.replace(/^\S+(?:특별시|광역시|특별자치시|도)\s+(?=\S)/,'')]
+    ]).filter(([,v])=>v).slice(0,5).map(([item,v])=>({item,itemOp:v.slice(0,25)}));
+  const kind={monthly:'월세',yearly:'전세',jeonse:'전세',sale:'매매'}[tx]||'';
+  return{objectType:'feed',
+    content:{title:_guestTitle(p),description:[kind,p.area_pyeong?`${p.area_pyeong}평`:''].filter(Boolean).join(' · '),imageUrl:photo,link},
+    itemContent:{items},buttons};
+}
+function shareKakao(){
+  const p=properties.find(x=>idEq(x.id,_sharePropId));
+  if(!p)return;
+  try{Kakao.Share.sendDefault(_kakaoCard(p,_sharePhoto.url));}
+  catch(err){console.error('[카톡 공유]',err);toast('카톡으로 보내지 못했어요. 글 복사를 이용해주세요');}
 }
 
 function copyShareText(){
@@ -13920,7 +14041,8 @@ function renderSharedProperty(p,photos,orgName,agentProfile){
 
   const badge=`${ptL[p.property_type]||''} · ${txL[p.transaction_type]||''}`.replace(/^ · | · $/,'');
   $('svBadge').textContent=badge;
-  $('svTitle').textContent=p.title||'제목 없음';
+  p={...p,title:_guestTitle(p)};
+  $('svTitle').textContent=p.title;
   $('svAddress').textContent=`${p.address||'주소 미입력'}`;
 
   const priceText=_buildPriceTxt(p);
@@ -13954,7 +14076,7 @@ function renderSharedProperty(p,photos,orgName,agentProfile){
   }
 
   // 위치 지도: 비동기 로드 (페이지 표시를 막지 않음)
-  _renderSvMap(p.address||'');
+  _renderSvMap(p.address||'',p.show_lot);
 
   // 담당 중개사 카드
   const svAgentWrap=$('svAgentWrap'),svAgentCard=$('svAgentCard');
@@ -14035,7 +14157,8 @@ function svPrev(){svSlideTo(_svIdx-1);}
 function svNext(){svSlideTo(_svIdx+1);}
 
 // 공유 링크 페이지 위치 지도 (비동기 — 페이지 표시를 막지 않음)
-function _renderSvMap(addr){
+// 지번을 숨긴 매물은 동 이름으로 찾은 위치라 표시(핀) 없이 동네만 보여준다
+function _renderSvMap(addr,exact){
   if(!addr)return;
   // 호수 제거: 마지막 ", " 이후 — 지오코딩은 순수주소로
   const ci=addr.lastIndexOf(', ');
@@ -14051,11 +14174,11 @@ function _renderSvMap(addr){
       const latlng=new kakao.maps.LatLng(parseFloat(y),parseFloat(x));
       mapWrap.style.display='';
       if(!_svMapInst){
-        _svMapInst=new kakao.maps.Map(mapDiv,{center:latlng,level:3});
-        _svMapMarker=new kakao.maps.Marker({position:latlng,map:_svMapInst});
+        _svMapInst=new kakao.maps.Map(mapDiv,{center:latlng,level:exact?3:5});
+        if(exact)_svMapMarker=new kakao.maps.Marker({position:latlng,map:_svMapInst});
       }else{
         _svMapInst.setCenter(latlng);
-        _svMapMarker.setPosition(latlng);
+        _svMapMarker?.setPosition(latlng);
         _svMapInst.relayout();
       }
     });
