@@ -1611,6 +1611,7 @@ body.box-on #navBox{display:flex}
 .pe-f b{font-size:15.5px;color:var(--text)}
 .pe-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:#f0f2f7}
 .pe-seg button{flex:1;min-width:0;min-height:36px;padding:0 2px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--text3);font:600 14.5px var(--font);white-space:nowrap;cursor:pointer}
+.pe-seg svg{width:17px;height:17px;margin:0 2px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pe-seg button:hover{background:#e4e8f1}
 .pe-seg button[aria-pressed=true]{background:#fff;border-color:#c9d3f0;color:var(--gold2);font-weight:700}
 .pe-tilt{display:flex;align-items:center;gap:6px}.pe-tilt .btn{width:44px;padding:0;justify-content:center;font-size:19px!important}
@@ -1637,6 +1638,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 @media(min-width:769px) and (max-height:760px){.pe-right{gap:12px;padding-block:10px}.pe-th{width:84px;height:62px}}
 /* 낮은 화면(노트북)에서도 도구가 스크롤 없이 다 보이게 */
 @media(min-width:769px) and (max-height:820px){.pe-in .pe-right{gap:8px;padding-block:8px}.pe-in .pe-right .pe-f{gap:5px}.pe-in .pe-right .pe-seg button{min-height:32px}.pe-in .pe-right .btn{min-height:36px;height:36px}.pe-in .pe-right input[type=range]{height:24px}.pe-in #peAngVal{min-height:26px}.pe-in .pe-top{min-height:48px;padding-block:3px}.pe-in .pe-top button{min-height:40px}.pe-in .pe-foot{padding-block:7px}}
+@media(min-width:769px) and (max-height:700px){.pe-in .pe-right{gap:5px;padding-block:5px}.pe-in .pe-right .pe-f{gap:3px}.pe-in .pe-right .pe-seg{padding:2px}.pe-in .pe-right .pe-seg button{min-height:28px}.pe-in .pe-right .btn{min-height:32px;height:32px}.pe-in .pe-right input[type=range]{height:20px}}
 @media(max-width:1080px) and (min-width:769px){#photoEdit{inset:8px}#peBody{grid-template-columns:176px minmax(0,1fr) 232px}.pe-item img{width:48px;height:40px}.pe-right{padding-inline:12px}}
 @media(max-width:768px){
   #photoEdit{inset:0;border-radius:0}
@@ -3261,8 +3263,9 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     </div>
     <div class="pe-right">
       <div class="pe-f"><div><b>밝기</b><span>매물 전체</span></div><div class="pe-seg" id="peBr" role="group" aria-label="밝기"></div></div>
-      <div class="pe-f"><div><b>수평</b><button type="button" id="peAngVal" aria-label="수평 처음으로" onclick="peTilt(0,true)"></button></div>
-        <div class="pe-tilt"><button type="button" class="btn" aria-label="왼쪽으로 조금" onclick="peNudge(-.2)">−</button><input type="range" id="peAng" aria-label="수평" min="-10" max="10" step="0.1"><button type="button" class="btn" aria-label="오른쪽으로 조금" onclick="peNudge(.2)">+</button></div></div>
+      <div class="pe-f"><div><b>수평·돌리기·반전</b><button type="button" id="peAngVal" aria-label="수평 처음으로" onclick="peTilt(0,true)"></button></div>
+        <div class="pe-tilt"><button type="button" class="btn" aria-label="왼쪽으로 조금" onclick="peNudge(-.2)">−</button><input type="range" id="peAng" aria-label="수평" min="-10" max="10" step="0.1"><button type="button" class="btn" aria-label="오른쪽으로 조금" onclick="peNudge(.2)">+</button></div>
+        <div class="pe-seg" role="group" aria-label="돌리기와 반전"><button type="button" title="왼쪽으로 90도" onclick="peTurn('l')"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9a6.5 6.5 0 1 1 1.5 5.5M4 4v5h5"/></svg>90°</button><button type="button" title="오른쪽으로 90도" onclick="peTurn('r')">90°<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 9a6.5 6.5 0 1 0-1.5 5.5M16 4v5h-5"/></svg></button><button type="button" title="좌우 반전" onclick="peTurn('h')">좌우</button><button type="button" title="위아래 반전" onclick="peTurn('v')">상하</button></div></div>
       <div class="pe-f"><div><b>가리기</b></div><div class="pe-seg" id="peFx" role="group" aria-label="가리기 모양"></div><div class="pe-seg" id="peStr" role="group" aria-label="가리기 세기"></div><div class="pe-seg" id="peTool" role="group" aria-label="가리기 도구"></div>
         <label id="peSizeRow" for="peSize"><span>브러시 크기</span><span id="peSizeVal"></span></label><input type="range" id="peSize" min="8" max="150" oninput="peSize(this.value)"></div>
       <div class="pe-f"><div><b>되돌리기</b></div><div class="pe-two"><button type="button" class="btn" onclick="undoPhotoEdit()">한 단계</button><button type="button" class="btn" onclick="resetPhotoEdit()">처음으로</button></div></div>
@@ -7938,15 +7941,15 @@ function _fillKakao(x){
   _kkMeetText();_kkDup();
   $('kkLegend').style.display=$('kkCheck').querySelector('.unsure')?'':'none';
 }
-// ─── 새 고객 이름 앞에 붙일 말: 날짜(261226방송스튜디오)·12월손님·손님·직접 입력·안 붙임 ───
+// ─── 새 고객 이름 앞에 붙일 말: 날짜(261226방송스튜디오) 또는 직접 입력(비우면 안 붙음) ───
 // pre: 'kk'(카톡으로 추가), 'c'(직접 추가), 'inip'(일정 추가의 고객인입). 고른 것은 이 브라우저에 계정별로 기억한다
 const NAME_PRE_KEY='brokid_name_pre';
 function _namePre(){
   let v=null;try{v=JSON.parse(localStorage.getItem(NAME_PRE_KEY));}catch(e){}
-  return v&&v.user===currentUser?.id?v:{mode:'date',text:''};
+  return v&&v.user===currentUser?.id?{mode:v.mode==='own'?'own':'date',text:v.text||''}:{mode:'date',text:''};
 }
 const _preDate=pre=>$(pre==='inip'?'ev-date':pre+'-inDate').value||todayStr();
-const _preWord=(mode,text,date)=>mode==='date'?date.slice(2).replace(/-/g,''):mode==='month'?+date.slice(5,7)+'월손님':mode==='word'?'손님':mode==='own'?text.trim():'';
+const _preWord=(mode,text,date)=>mode==='own'?text.trim():date.slice(2).replace(/-/g,'');
 function datedName(pre){
   const name=$(pre+'-name').value.trim();
   if(!name||(pre==='c'&&editClientId))return name;
@@ -7967,9 +7970,9 @@ function _inDateOk(pre){
 }
 function showDatedName(pre){
   const box=document.querySelector(`.name-pre[data-pre="${pre}"]`),{mode,text}=_namePre(),date=_preDate(pre),n=datedName(pre);
-  if(!box.firstChild)box.innerHTML=`<label for="${pre}-pre">이름 앞에</label><select id="${pre}-pre" onchange="setNamePre('${pre}');if(this.value==='own')$('${pre}-preOwn').focus()">${['date','month','word','own','none'].map(m=>`<option value="${m}"></option>`).join('')}</select><input type="text" id="${pre}-preOwn" maxlength="12" placeholder="예: 소개" aria-label="이름 앞에 붙일 말" oninput="setNamePre('${pre}')"><span></span>`;
+  if(!box.firstChild)box.innerHTML=`<label for="${pre}-pre">이름 앞에</label><select id="${pre}-pre" onchange="setNamePre('${pre}');if(this.value==='own')$('${pre}-preOwn').focus()"><option value="date"></option><option value="own">직접 입력</option></select><input type="text" id="${pre}-preOwn" maxlength="12" placeholder="예: 3월손님" aria-label="이름 앞에 붙일 말 (비우면 안 붙음)" oninput="setNamePre('${pre}')"><span></span>`;
   const sel=$(pre+'-pre'),own=$(pre+'-preOwn'),out=box.querySelector('span');
-  [...sel.options].forEach(o=>{o.textContent=o.value==='own'?'직접 입력':o.value==='none'?'안 붙임':(o.value==='date'?'날짜 ':'')+_preWord(o.value,'',date);});
+  sel.options[0].textContent='날짜 '+_preWord('date','',date);
   sel.value=mode;
   if(own.value!==text)own.value=text;
   box.classList.toggle('own',mode==='own');
@@ -12097,8 +12100,8 @@ function resetPhotoBox(){
 // ═══════════════════════════════════════════════════════
 // 사진함 편집창: 은수님의 PC 프로그램(매물사진정리)과 배치·계산 방식이 같다
 // ═══════════════════════════════════════════════════════
-// 편집 기록(photo_box.edits): br 밝기 0~5, ang 수평, ops 가리기 [{fx,str,b:브러시,r,p:[x,y,...]}]
-// 좌표와 크기는 사진 가로를 1로 본 값이고 기울이기 전 기준이다. 원본 사진은 바꾸지 않고 저장할 때 새로 만든다
+// 편집 기록(photo_box.edits): br 밝기 0~5, ang 수평, ops 가리기 [{fx,str,b:브러시,r,p:[x,y,...]}], flip 좌우 반전 0·1, rot 오른쪽으로 90도씩 0~3
+// 좌표와 크기는 원본 사진 가로를 1로 본 값이고 기울이기·반전·돌리기 전 기준이다. 원본 사진은 바꾸지 않고 저장할 때 새로 만든다
 const PE_KEY='brokid_photo_edit';
 let _peSet={fx:0,str:1,tool:0,size:40,br:0,day:1,small:true,big:false,toB:true,toP:false};
 try{Object.assign(_peSet,JSON.parse(localStorage.getItem(PE_KEY)||'{}'));}catch(e){}
@@ -12107,7 +12110,7 @@ let _pe={open:false,gid:null,id:null,sel:new Set(),hist:[],base:null,frame:null,
 const PE_HINT='옆으로 끌면 순서, 왼쪽 매물로 끌면 이동';
 const _pePcOk=()=>'showDirectoryPicker' in window;
 
-// ── 계산: 밝기 → 가리기 → 수평 ──
+// ── 계산: 밝기 → 가리기 → 수평 → 반전 → 돌리기 ──
 const _pixX=[0,32,64,96,128,160,192,224,255],_pixY=[0,49,93,132,166,195,220,238,255],_pixPower=[0,.34,.67,1,1.35,1.7],_pixCell=[9,15,26];
 const _pixZoom=(ang,w,h)=>{const t=Math.abs(ang)*Math.PI/180;return ang?(Math.cos(t)+Math.sin(t)*Math.max(w/h,h/w))*1.004:1;};  // 빈 모서리가 안 보이게
 function _pixBright(A,level){
@@ -12167,7 +12170,14 @@ function _pixPaint(A,W,H,code,who,box){
 }
 const _peCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const _pe2d=c=>c.getContext('2d',{willReadFrequently:true});
-// base: 사진을 편 화소. 가로 outW의 편집된 그림을 돌려준다
+// 반전한 뒤 오른쪽으로 90도씩 돌린다 (화소를 옮기기만 해서 화질은 그대로)
+function _pixTurn(c,ed){
+  const rot=ed.rot||0;if(!rot&&!ed.flip)return c;
+  const o=rot%2?_peCanvas(c.height,c.width):_peCanvas(c.width,c.height),g=_pe2d(o);
+  g.translate(o.width/2,o.height/2);g.rotate(rot*Math.PI/2);if(ed.flip)g.scale(-1,1);g.drawImage(c,-c.width/2,-c.height/2);
+  return o;
+}
+// base: 사진을 편 화소. 가로 outW의 편집된 그림을 돌려준다 (outW는 다 돌린 뒤의 가로)
 function _pixRender(base,ed,outW){
   const{width:W,height:H}=base,img=new ImageData(new Uint8ClampedArray(base.data),W,H),ops=ed.ops||[],ang=ed.ang||0;
   _pixBright(img.data,ed.br||0);
@@ -12176,11 +12186,11 @@ function _pixRender(base,ed,outW){
     for(let c=0;c<6;c++)if(box[c])_pixPaint(img.data,W,H,c,who,box[c]);
   }
   const a=_peCanvas(W,H);_pe2d(a).putImageData(img,0,0);
-  outW=outW||W;
-  if(!ang&&outW===W)return a;
+  outW=!outW?W:ed.rot%2?Math.max(1,Math.round(outW*W/H)):outW;
+  if(!ang&&outW===W)return _pixTurn(a,ed);
   const h=Math.max(1,Math.round(H*outW/W)),o=_peCanvas(outW,h),g=_pe2d(o),k=_pixZoom(ang,outW,h)*outW/W;
   g.imageSmoothingQuality='high';g.translate(outW/2,h/2);g.rotate(ang*Math.PI/180);g.scale(k,k);g.drawImage(a,-W/2,-H/2);
-  return o;
+  return _pixTurn(o,ed);
 }
 async function _pixBase(blob,w){
   const bmp=await createImageBitmap(blob),W=w?Math.min(w,bmp.width):bmp.width,H=Math.max(1,Math.round(bmp.height*W/bmp.width)),c=_peCanvas(W,H),g=_pe2d(c);
@@ -12188,7 +12198,7 @@ async function _pixBase(blob,w){
   return g.getImageData(0,0,W,H);
 }
 const _pixJpg=(c,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진을 만들지 못했어요')),'image/jpeg',q));
-const _peEdited=p=>!!(p.edits?.br||p.edits?.ang||p.edits?.ops?.length);
+const _peEdited=p=>!!(p.edits?.br||p.edits?.ang||p.edits?.ops?.length||p.edits?.rot||p.edits?.flip);
 
 // 보관함의 사진 파일. 한 번 받은 것은 다시 받지 않는다 (받는 양에 한도가 있음)
 async function _pbBlob(p){
@@ -12202,7 +12212,7 @@ async function _pbBlob(p){
 async function _pbFinal(p,width){
   const blob=await _pbBlob(p);
   if(!width&&!_peEdited(p))return blob;
-  const base=await _pixBase(blob),c=_pixRender(base,p.edits||{},width?Math.min(width,base.width):0);
+  const base=await _pixBase(blob),c=_pixRender(base,p.edits||{},width?Math.min(width,p.edits?.rot%2?base.height:base.width):0);
   if(width)return _pixJpg(c,.93);
   let out;for(const q of [.9,.82,.74,.66]){out=await _pixJpg(c,q);if(out.size<=500*1024)break;}
   return out;
@@ -12336,7 +12346,7 @@ function renderPhotoEdit(){
   $('peSplit').disabled=i===g.ps.length-1;$('peMerge').disabled=gs.length<2;
   const seg=(id,names,cur,fn)=>{$(id).innerHTML=names.map((t,n)=>`<button type="button" aria-pressed="${n===cur}" onclick="${fn}(${n})">${t}</button>`).join('');};
   seg('peBr',['끔','1','2','3','4','5'],e.br||0,'peBright');seg('peFx',['모자이크','크리스탈'],_peSet.fx,'peFx');seg('peStr',['약','중','강'],_peSet.str,'peStr');seg('peTool',['네모','브러시'],_peSet.tool,'peTool');
-  _peAngle(e.ang||0);
+  _peAngle(_peTiltOf(p));
   $('peSize').value=_peSet.size;$('peSizeVal').textContent=_peSet.size;$('peSize').disabled=!_peSet.tool;$('peSizeRow').classList.toggle('off',!_peSet.tool);
   $('peHint').textContent=_pe.hint;
   _peShow();_peThumbs();
@@ -12404,21 +12414,40 @@ function peSize(n){_peSet.size=Math.max(8,Math.min(150,+n));_peKeepSet();$('peSi
 // 수평: 막대를 끄는 동안은 한 번의 편집으로 본다
 function peTilt(v,end){
   const p=_pePhoto();if(!p||_pe.saving)return;
+  const way=p.edits?.flip?-1:1;  // 반전한 사진은 기울기도 반대로 보인다. 막대는 보이는 방향을 따른다
   let a=Math.max(-10,Math.min(10,Math.round(v*10)/10));if(_pe.slide&&Math.abs(a)<.2)a=0;a=a||0;  // 막대를 끌 때는 0 근처에서 붙는다
-  if(!_pe.tilting){if(a===(p.edits?.ang||0)){_peAngle(a);return;}_pePush();_pe.tilting=!end;}
-  p.edits={...p.edits,ang:a};_peAngle(a);
+  if(!_pe.tilting){if(a===_peTiltOf(p)){_peAngle(a);return;}_pePush();_pe.tilting=!end;}
+  p.edits={...p.edits,ang:a*way||0};_peAngle(a);
   clearTimeout(_pe.grid);_pe.grid=setTimeout(()=>{_pe.grid=0;_pePaint();},1500);
   if(end){_pe.tilting=false;_peChanged();}else _peDraw();
 }
 function peTiltEnd(){if(_pe.tilting){_pe.tilting=false;_peChanged();}}
-const peNudge=d=>peTilt((_pePhoto()?.edits?.ang||0)+d,true);
-function resetPhotoEdit(){
-  const e=_pePhoto()?.edits;if(!e||(!e.ang&&!e.ops?.length))return;
-  _peEdit(x=>({...x,ang:0,ops:[]}),'이 사진의 가리기와 수평을 모두 풀었어요');
+const _peTiltOf=p=>(p?.edits?.ang||0)*(p?.edits?.flip?-1:1)||0;
+const peNudge=d=>peTilt(_peTiltOf(_pePhoto())+d,true);
+// 돌리기 r·l, 좌우 반전 h, 상하 반전 v. 여러 장을 골랐으면 모두 바꾼다
+function peTurn(how){
+  if(!_pePhoto()||_pe.saving)return;
+  const ps=_peSel();_pe.draw=null;_pePush();
+  ps.forEach(p=>{
+    const e=p.edits||{},rot=e.rot||0,flip=e.flip||0;
+    p.edits=how==='r'||how==='l'?{...e,rot:(rot+(how==='r'?1:3))%4}:{...e,rot:((how==='h'?4:6)-rot)%4,flip:flip?0:1};
+  });
+  const what={r:'오른쪽으로 돌렸어요',l:'왼쪽으로 돌렸어요',h:'좌우를 뒤집었어요',v:'위아래를 뒤집었어요'}[how];
+  _peChanged(ps.length>1?`고른 ${ps.length}장을 ${what}`:what);
 }
-// 화면(기울인 뒤) 좌표를 기울이기 전 좌표로
+function resetPhotoEdit(){
+  const e=_pePhoto()?.edits;if(!e||(!e.ang&&!e.ops?.length&&!e.rot&&!e.flip))return;
+  _peEdit(x=>({...x,ang:0,ops:[],rot:0,flip:0}),'이 사진의 가리기, 수평, 돌리기를 모두 풀었어요');
+}
+// 보이는 사진의 세로/가로 비율, 그리고 보이는 가로가 원본 가로의 몇 배인지
+const _peTall=()=>{const q=_pe.base.height/_pe.base.width;return _pePhoto().edits?.rot%2?1/q:q;};
+const _peWid=()=>_pePhoto().edits?.rot%2?_pe.base.height/_pe.base.width:1;
+// 화면(다 돌린 뒤) 좌표를 원본 사진의 좌표로
 function _peToBase([px,py]){
-  const q=_pe.base.height/_pe.base.width,a=_pePhoto().edits?.ang||0,k=_pixZoom(a,1,q),t=a*Math.PI/180,x=(px-.5)/k,y=(py-q/2)/k,r=v=>Math.round(v*1e5)/1e5;
+  const q=_pe.base.height/_pe.base.width,a=_pePhoto().edits?.ang||0,k=_pixZoom(a,1,q),t=a*Math.PI/180,r=v=>Math.round(v*1e5)/1e5;
+  let x=(px-.5)*_peWid()/k,y=(py-_peTall()/2)*_peWid()/k;
+  for(let i=_pePhoto().edits?.rot||0;i>0;i--)[x,y]=[y,-x];
+  if(_pePhoto().edits?.flip)x=-x;
   return[r(.5+x*Math.cos(t)+y*Math.sin(t)),r(q/2-x*Math.sin(t)+y*Math.cos(t))];
 }
 function _peAt(ev){const b=$('peCanvas').getBoundingClientRect();return[(ev.clientX-b.left)/b.width,(ev.clientY-b.top)/b.width];}
@@ -12426,12 +12455,12 @@ function _peDown(ev){
   if(ev.button||_pe.saving||!_pe.base||_pe.baseId!==_pe.id)return;
   ev.preventDefault();$('photoEdit').focus();try{ev.target.setPointerCapture(ev.pointerId);}catch(e){}
   const at=_peAt(ev);
-  if(_peSet.tool){const k=_pixZoom(_pePhoto().edits?.ang||0,_pe.base.width,_pe.base.height);_pe.draw={op:{fx:_peSet.fx,str:_peSet.str,b:1,r:Math.round(_peSet.size/740/2/k*1e5)/1e5,p:_peToBase(at)}};_peDraw();}
+  if(_peSet.tool){const k=_pixZoom(_pePhoto().edits?.ang||0,_pe.base.width,_pe.base.height);_pe.draw={op:{fx:_peSet.fx,str:_peSet.str,b:1,r:Math.round(_peSet.size/740/2*_peWid()/k*1e5)/1e5,p:_peToBase(at)}};_peDraw();}
   else _pe.draw={rect:[at,at]};
 }
 function _peMove(ev){
   _pe.hover=_peAt(ev);const d=_pe.draw;
-  if(d?.rect){const q=_pe.base.height/_pe.base.width;d.rect[1]=[Math.max(0,Math.min(1,_pe.hover[0])),Math.max(0,Math.min(q,_pe.hover[1]))];}
+  if(d?.rect){const q=_peTall();d.rect[1]=[Math.max(0,Math.min(1,_pe.hover[0])),Math.max(0,Math.min(q,_pe.hover[1]))];}
   if(d?.op){
     // 붓 굵기에 비해 아주 조금 움직인 점은 넣지 않는다 (모양은 같고 훨씬 가볍다)
     const p=d.op.p,at=_peToBase(_pe.hover);
