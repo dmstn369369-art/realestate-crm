@@ -1477,7 +1477,26 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
   .compact .app .month-row div{padding:7px 2px;font-size:13px}
 }
 
+/* 폰 연락처에 저장 */
+.tel-save{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text2);font-family:var(--font);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tel-save:hover{border-color:var(--gold);color:var(--gold2)}
+.tel-save svg,.btn-photo svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ed-tel{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
+#mQr{z-index:600}
+#mQr .modal-box{width:340px}
+#mQr .modal-body{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+#qrCode{width:232px;height:232px;margin-bottom:8px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+#qrCode svg{display:block;width:100%;height:100%}
+#qrName{font-size:17px;overflow-wrap:anywhere}
+#qrTel{font-size:15.5px;color:var(--text2)}
+#mQr p{margin:10px 0 4px;font-size:14px;line-height:1.55;color:var(--text2);word-break:keep-all}
+
 /* 사진함 (허용된 계정만 보임) */
+.btn-photo{display:none}
+@media(max-width:768px){
+  .tel-save{min-height:36px}
+  body.box-on[data-page="schedule"] .btn-photo{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:6px 10px;font-size:12px;white-space:nowrap}
+}
 #navBox{display:none}
 body.box-on #navBox{display:flex}
 #boxBadge{background:var(--gold)}
@@ -1853,6 +1872,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           로그인
         </button>
       </div>
+      <button type="button" class="btn btn-photo" onclick="$('boxInput').click()"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="12" rx="2"/><circle cx="5.5" cy="6" r="1.3"/><path d="M1.5 12l4-3.5 2.5 2 3-3 3.5 3.5"/></svg>사진 올리기</button>
       <button class="btn btn-gold btn-event" onclick="openEventModal(null,null)" style="white-space:nowrap">+ 일정 추가</button>
       <button class="btn btn-gold pc-only btn-direct" onclick="openClientModal(null)">+ 직접 추가</button>
       <button class="btn btn-gold btn-kakao" onclick="openKakao()">카톡으로 추가</button>
@@ -3073,6 +3093,14 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
   <div class="modal-box" role="dialog" aria-label="일정 상세" id="evDetail"></div>
 </div>
 
+<!-- 연락처 QR (PC): 폰 카메라로 비추면 이름과 번호가 채워진다 -->
+<div class="modal" id="mQr">
+  <div class="modal-box" role="dialog" aria-label="폰 연락처에 저장">
+    <div class="modal-head"><div class="modal-title">폰 연락처에 저장</div><button type="button" class="modal-close" aria-label="닫기" onclick="closeQr()">✕</button></div>
+    <div class="modal-body"><div id="qrCode"></div><b id="qrName"></b><span id="qrTel"></span><p>폰 카메라로 비추고, 화면에 뜨는 연락처 추가를 눌러주세요.</p></div>
+  </div>
+</div>
+
 <!-- 고객 상세 (휴대폰). PC는 고객관리 오른쪽 #clientDetail에 같은 내용을 보여준다 -->
 <div class="modal" id="mClientView">
   <div class="modal-box" role="dialog" aria-label="고객 상세" id="clientSheet"></div>
@@ -3983,10 +4011,11 @@ async function commitUndo(){
 
 // ─── 전화번호: 누르면 휴대폰은 전화 걸기, PC는 번호 복사 ───
 const _canCall=()=>navigator.userAgentData?.mobile??/Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent);
+const telNum=phone=>(String(phone||'').match(/\+?\d[\d\s().-]*/)?.[0]||'').replace(/[^\d+]/g,'');
 function telHtml(phone){
-  const text=String(phone||'').trim(),num=text.match(/\+?\d[\d\s().-]*/)?.[0];
+  const text=String(phone||'').trim(),num=telNum(text);
   if(!num)return text?`<span class="tel-none">${escHtml(text)}</span>`:'';
-  return `<a class="tel" href="tel:${num.replace(/[^\d+]/g,'')}"${_canCall()?'':' title="누르면 번호 복사"'}>${escHtml(text)}</a>`;
+  return `<a class="tel" href="tel:${num}"${_canCall()?'':' title="누르면 번호 복사"'}>${escHtml(text)}</a>`;
 }
 document.addEventListener('click',async e=>{
   const a=e.target.closest?.('a.tel');
@@ -3997,6 +4026,110 @@ document.addEventListener('click',async e=>{
   try{await navigator.clipboard.writeText(a.textContent);toast(`${a.textContent} 번호를 복사했어요`);}
   catch(err){toast('번호를 복사하지 못했어요. 번호를 끌어서 복사해주세요');}
 },true);
+
+// ─── 폰 연락처에 저장: 폰은 연락처 파일, PC는 폰으로 비추는 QR. 이름과 번호만 넣고 서버로는 아무것도 보내지 않는다 ───
+function saveContactHtml(c){
+  if(telNum(c.phone).length<9)return '';  // '010'처럼 덜 적은 번호
+  return `<button type="button" class="tel-save" data-id="${escHtml(String(c.id))}" onclick="saveToPhone(this.dataset.id)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6.5" cy="5" r="2.8"/><path d="M1.5 14c0-2.900 2-4.600 5-4.600 1.200 0 2.200.3 3 .8M12.500 9.500v5M10 12h5"/></svg>연락처 저장</button>`;
+}
+function vCard(name,phone){
+  const n=String(name||'이름 없음').replace(/\s+/g,' ').trim().replace(/[\\;,]/g,'\\$&');
+  return ['BEGIN:VCARD','VERSION:3.0',`N:${n};;;;`,`FN:${n}`,`TEL;TYPE=CELL:${telNum(phone)}`,'END:VCARD',''].join('\r\n');
+}
+function saveToPhone(id){
+  const c=clients.find(x=>idEq(x.id,id));
+  if(!c)return;
+  if(_canCall()){
+    const a=document.createElement('a'),url=URL.createObjectURL(new Blob([vCard(c.name,c.phone)],{type:'text/vcard;charset=utf-8'}));
+    a.href=url;a.download=c.name.replace(/[\\/:*?"<>|\s]+/g,' ').trim().slice(0,60)+'.vcf';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);  // 바로 지우면 폰에서 받기가 끊길 수 있다
+    toast('연락처 파일을 받았어요. 받은 파일을 열고 저장을 눌러주세요');
+    return;
+  }
+  const m=qrMatrix(vCard(c.name.slice(0,60),c.phone)),n=m.length;
+  let d='';
+  m.forEach((row,y)=>row.forEach((on,x)=>{if(on)d+=`M${x+4} ${y+4}h1v1h-1z`;}));
+  $('qrCode').innerHTML=`<svg viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="연락처 QR 코드"><path fill="#fff" d="M0 0h${n+8}v${n+8}H0z"/><path d="${d}"/></svg>`;
+  $('qrName').textContent=c.name;$('qrTel').textContent=c.phone;
+  $('mQr').classList.add('open');
+}
+function closeQr(){$('mQr').classList.remove('open');$('qrCode').innerHTML='';$('qrName').textContent=$('qrTel').textContent='';}
+// QR 코드 만들기 (ISO 18004, 글자는 UTF-8, 오류 복원 M, 버전 1~20). 칸마다 true/false인 표를 돌려준다
+function qrMatrix(text){
+  const EC=[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26],BL=[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16];
+  const bytes=new TextEncoder().encode(text);
+  const total=v=>{let n=(16*v+128)*v+64;if(v>1){const a=Math.floor(v/7)+2;n-=(25*a-10)*a-55;if(v>6)n-=36;}return n>>3;};
+  let v=1;
+  while(v<=20&&(total(v)-EC[v-1]*BL[v-1])*8<4+(v<10?8:16)+bytes.length*8)v++;
+  if(v>20)throw new Error('QR에 넣기에는 글이 너무 길어요');
+  const size=v*4+17,ec=EC[v-1],nb=BL[v-1],all=total(v),cap=all-ec*nb;
+  // 글자 → 비트 → 바이트
+  const bits=[],put=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>i&1);};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,cap*8-bits.length));put(0,(8-bits.length%8)%8);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=0xEC;data.length<cap;p^=0xEC^0x11)data.push(p);
+  // 오류 복원 코드 (리드-솔로몬)
+  const mul=(a,b)=>{let z=0;for(let i=7;i>=0;i--)z=(z<<1)^((z>>7)*0x11D)^((b>>i&1)*a);return z;};
+  const gen=Array(ec).fill(0);gen[ec-1]=1;
+  for(let i=0,root=1;i<ec;i++,root=mul(root,2))for(let j=0;j<ec;j++)gen[j]=mul(gen[j],root)^(gen[j+1]||0);
+  const short=nb-all%nb,len=Math.floor(all/nb)-ec,blocks=[];
+  for(let i=0,k=0;i<nb;i++){
+    const part=data.slice(k,k+=len+(i<short?0:1)),rem=Array(ec).fill(0);
+    part.forEach(b=>{const f=b^rem.shift();rem.push(0);gen.forEach((g,j)=>rem[j]^=mul(g,f));});
+    blocks.push({part,rem});
+  }
+  const out=[];
+  for(let i=0;i<=len;i++)blocks.forEach(b=>{if(i<b.part.length)out.push(b.part[i]);});
+  for(let i=0;i<ec;i++)blocks.forEach(b=>out.push(b.rem[i]));
+  // 자리를 정해진 무늬부터 채운다 (undefined = 아직 빈칸)
+  const m=Array.from({length:size},()=>Array(size)),set=(x,y,on)=>{if(m[y]&&x>=0&&x<size)m[y][x]=!!on;};
+  for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0);}
+  [[3,3],[size-4,3],[3,size-4]].forEach(([cx,cy])=>{for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));set(cx+x,cy+y,d!==2&&d!==4);}});
+  if(v>1){
+    const cnt=Math.floor(v/7)+2,step=Math.floor((v*8+cnt*3+5)/(cnt*4-4))*2,pos=[6];
+    for(let p=size-7;pos.length<cnt;p-=step)pos.splice(1,0,p);
+    pos.forEach((cx,i)=>pos.forEach((cy,j)=>{if(!i&&!j||!i&&j===cnt-1||i===cnt-1&&!j)return;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)set(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!==1);}));
+  }
+  const format=mask=>{
+    let rem=mask;for(let i=0;i<10;i++)rem=(rem<<1)^((rem>>9)*0x537);  // 복원 M의 표시 값은 00
+    const b=(mask<<10|rem)^0x5412,on=i=>b>>i&1;
+    for(let i=0;i<=5;i++)set(8,i,on(i));
+    set(8,7,on(6));set(8,8,on(7));set(7,8,on(8));
+    for(let i=9;i<15;i++)set(14-i,8,on(i));
+    for(let i=0;i<8;i++)set(size-1-i,8,on(i));
+    for(let i=8;i<15;i++)set(8,size-15+i,on(i));
+    set(8,size-8,true);
+  };
+  format(0);
+  if(v>6){
+    let rem=v;for(let i=0;i<12;i++)rem=(rem<<1)^((rem>>11)*0x1F25);
+    const b=v<<12|rem;for(let i=0;i<18;i++){const a=size-11+i%3,c=Math.floor(i/3);set(a,c,b>>i&1);set(c,a,b>>i&1);}
+  }
+  const free=[];
+  for(let right=size-1;right>=1;right-=2){
+    if(right===6)right=5;
+    for(let k=0;k<size;k++)for(let j=0;j<2;j++){const x=right-j,y=(right+1&2)===0?size-1-k:k;if(m[y][x]===undefined)free.push([x,y]);}
+  }
+  free.forEach(([x,y],i)=>{m[y][x]=!!(out[i>>3]>>(7-(i&7))&1);});
+  // 가장 읽기 쉬운 가림 무늬를 고른다
+  const MASK=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+  const flip=k=>free.forEach(([x,y])=>{if(!MASK[k](x,y))m[y][x]=!m[y][x];});
+  const score=()=>{
+    let s=0,dark=0;
+    for(let a=0;a<size;a++)for(const line of [m[a].map(c=>c?1:0).join(''),m.map(row=>row[a]?1:0).join('')]){
+      for(const run of line.match(/0{5,}|1{5,}/g)||[])s+=run.length-2;
+      s+=40*(line.match(/(?=00001011101|10111010000)/g)||[]).length;
+    }
+    for(let y=0;y<size;y++)for(let x=0;x<size;x++){dark+=m[y][x];if(x&&y&&m[y][x]===m[y-1][x]&&m[y][x]===m[y][x-1]&&m[y][x]===m[y-1][x-1])s+=3;}
+    return s+Math.floor(Math.abs(dark*20/(size*size)-10))*10;
+  };
+  let best=0,low=Infinity;
+  for(let k=0;k<8;k++){flip(k);format(k);const s=score();if(s<low){low=s;best=k;}flip(k);}
+  flip(best);format(best);
+  return m;
+}
 
 // PC·휴대폰의 현지 날짜 기준 (toISOString은 UTC라 오전 9시 전에는 어제가 됨)
 function todayStr(){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}
@@ -4681,7 +4814,7 @@ function openEventDetail(id){
   $('evDetail').innerHTML=`<div class="modal-head"><div class="ed-top">${_evTag(e.type)}<span>${fmtKorean(e.date)} (${_wd(e.date)}) ${evTime(e)||'종일'}</span></div><button type="button" class="modal-close" aria-label="닫기" onclick="closeEventDetail()">✕</button></div>
     <div class="modal-body">
       <h2 class="ed-name">${escHtml(_evName(e,c))}</h2>
-      ${c?`<div class="ed-who">${telHtml(c.phone)}<span>${escHtml(cond)}</span></div>`:''}
+      ${c?`<div class="ed-who"><span class="ed-tel">${telHtml(c.phone)}${saveContactHtml(c)}</span><span>${escHtml(cond)}</span></div>`:''}
       <p class="ed-memo">${escHtml(texts.join('\n')||'메모 없음')}</p>
       ${c?`<button type="button" class="btn ed-hist" data-id="${escHtml(String(c.id))}" onclick="showClient(this.dataset.id)">이 손님 히스토리 보기</button>`:''}
     </div>
@@ -4965,7 +5098,7 @@ function _renderClientDetail(byClient,now){
   box.innerHTML=`<div class="cv-top">
       <div class="cv-head"><div><h2>${escHtml(c.name)}</h2>${_stageSelect(c,stage)}${_stars(c)}</div>
         <button type="button" class="btn btn-sm" data-action="edit-client" data-id="${id}">수정</button>${phone?'<button type="button" class="modal-close" aria-label="닫기" onclick="closeClientSheet()">✕</button>':''}</div>
-      <div class="cv-want">${telHtml(c.phone)}${cond?`<span>${escHtml(cond)}</span>`:''}</div>
+      <div class="cv-want">${telHtml(c.phone)}${saveContactHtml(c)}${cond?`<span>${escHtml(cond)}</span>`:''}</div>
       <dl class="cv-info">${info.map(([k,v])=>`<dt>${k}</dt><dd>${escHtml(v||'-')}</dd>`).join('')}<dt>메모</dt><dd class="wide">${escHtml(c.memo||'-')}</dd></dl>
       <div class="cv-btns"><button type="button" class="btn btn-done" data-id="${id}" onclick="openContactDone(this.dataset.id)">연락 기록</button><button type="button" class="btn" data-id="${id}" onclick="addEventForClient(this.dataset.id)">일정 추가</button></div>
     </div>
@@ -8449,6 +8582,7 @@ document.querySelectorAll('.modal').forEach(m=>{
       else if(m.id==='mPeSet'||m.id==='mPeAgain')m.classList.remove('open');
       else if(m.id==='mProperty')askClose('mProperty');
       else if(m.id==='mClientDelChoice')closeClientDelChoice();
+      else if(m.id==='mQr')closeQr();
       else if(m.id==='mEvDetail')closeEventDetail();
       else if(m.id==='mClientView')closeClientSheet();
       else if(m.id==='mProfile')closeProfileModal();
@@ -8594,6 +8728,7 @@ document.addEventListener('keydown',e=>{
     }
     // 위에 떠 있는 창부터 닫는다
     else if($('mClientDelChoice').classList.contains('open'))closeClientDelChoice();
+    else if($('mQr').classList.contains('open'))closeQr();
     else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
     else if($('mBoxPick').classList.contains('open'))closeBoxPick();
     else if($('mBoxView').classList.contains('open'))closeBoxView();
@@ -10305,6 +10440,7 @@ function handleSignedOut(){
   _takeUndo();
   openClientId = null;
   closeEventDetail();
+  closeQr();
   localStorage.removeItem(ALERT_SEEN);
   localStorage.removeItem('brokid_local_only');  // 서버에 없던 항목의 사본도 이 PC에 남기지 않는다
   $('alertCards').innerHTML = '';
@@ -11464,6 +11600,7 @@ async function addToPhotoBox(files){
     .map((file,i)=>({id:crypto.randomUUID(),file,name:file.name,modified:file.lastModified,seq:at+i/1000}));
   if($('boxInput'))$('boxInput').value='';
   if(!list.length)return;
+  if(curPage!=='photobox')go('photobox',$('navBox'));  // 첫 화면의 "사진 올리기": 보내는 모습을 바로 보여준다
   list=await _pbCap(list);if(!_pbOn())return;
   _pb.queue.push(...list);
   if(_pb.sending)_pb.total+=list.length;
