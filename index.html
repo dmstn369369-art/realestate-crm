@@ -940,7 +940,7 @@ button.cd-ev:hover{filter:brightness(.95)}
 .kk-meet input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold);flex-shrink:0}
 .kk-when{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .kk-when .fg{margin:0}
-:is(#mClient,#mEvent) .modal-foot{position:sticky;bottom:0;z-index:1}  /* 창이 길어도 저장 버튼이 항상 보이게 */
+:is(#mClient,#mEvent,#mContactDone) .modal-foot{position:sticky;bottom:0;z-index:1}  /* 창이 길어도 저장 버튼이 항상 보이게 */
 .kk-foot{position:sticky;bottom:0;margin:4px -26px -16px;padding:14px 26px 22px;background:var(--bg2)}
 #kkCheck input[type=number]{appearance:textfield;-moz-appearance:textfield}
 #kkCheck input[type=number]::-webkit-inner-spin-button{appearance:none;margin:0}
@@ -1017,6 +1017,7 @@ body:has(.undo-bar.show) .toast{bottom:88px}
 .hs-line::after{content:'';position:absolute;left:2.5px;top:8px;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:var(--dot);border:2.5px solid var(--dot)}
 .hs .later .hs-line::after{background:#fff}
 .hs li>.hs-text{color:var(--text);overflow-wrap:anywhere}
+.hs li>.hs-text{white-space:pre-line}
 .hs-text b{margin-right:8px}
 .hs-text em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--gold2);margin-left:8px}
 
@@ -1180,6 +1181,13 @@ body:has(.undo-bar.show) .toast{bottom:88px}
 .pick-btn[data-r="고민 중"][aria-pressed="true"]{border-color:#d9a400;background:#fcf1cc;color:#735400}
 .pick-btn[data-r="관심 없음"][aria-pressed="true"]{border-color:#d9463d;background:#fde5e3;color:#a3211a}
 .pick-btn[data-r="연락 안 됨"][aria-pressed="true"]{border-color:#737c8d;background:#eceff4;color:#465064}
+#cdNote{min-height:66px;resize:none}
+.cd-cond-btn{width:100%;justify-content:space-between}
+.cd-cond{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}
+.cd-cond[hidden]{display:none}
+.cd-cond .fg{margin:0}
+.cd-cond .mh:empty{display:none}
+.cd-cond .cd-wide{grid-column:1/-1}
 .pick-next{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .pick-next .pick-btn{height:62px;padding:0;line-height:1.35}
 .pick-next .pick-btn span{display:block;font-size:13px;font-weight:400}
@@ -3197,7 +3205,17 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     </div>
     <div class="modal-body">
       <div class="pick" id="cdReact" role="group" aria-label="손님 반응"></div>
-      <div class="fg"><input type="text" id="cdNote" maxlength="300" aria-label="메모" placeholder="한 줄 메모 (선택)" onkeydown="if(event.key==='Enter'&&!event.isComposing)saveContactDone()"></div>
+      <div class="fg"><textarea id="cdNote" rows="2" maxlength="500" aria-label="코멘트" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&!_canCall()){event.preventDefault();saveContactDone();}"></textarea></div>
+      <div id="cdCondWrap">
+        <button type="button" class="btn cd-cond-btn" id="cdCondBtn" aria-expanded="false" aria-controls="cdCond" onclick="toggleCdCond()"></button>
+        <div class="cd-cond" id="cdCond" hidden>
+          <div class="fg"><label for="cd-region">지역</label><input type="text" id="cd-region" maxlength="60"></div>
+          <div class="fg"><label>평수</label><div class="range"><input type="number" id="cd-areaMin" min="0" step="any" inputmode="decimal" aria-label="최소 평수"><span>~</span><input type="number" id="cd-areaMax" min="0" step="any" inputmode="decimal" aria-label="최대 평수"></div></div>
+          <div class="fg"><label for="cd-deposit">보증금 (만원)</label><input type="text" id="cd-deposit" inputmode="numeric" data-money="man" data-big="10000000" oninput="fmtMan(this)"><div class="mh"></div></div>
+          <div class="fg"><label for="cd-rent">월세 (만원)</label><input type="text" id="cd-rent" inputmode="numeric" data-money="man" data-big="10000" oninput="fmtMan(this)"><div class="mh"></div></div>
+          <div class="fg cd-wide"><label for="cd-moveIn">입주 시기</label><input type="text" id="cd-moveIn" maxlength="60"></div>
+        </div>
+      </div>
       <div id="cdNextWrap"><div class="mini-h" style="margin-top:18px">다음 연락</div><div class="pick pick-next" id="cdNext" role="group" aria-label="다음 연락"></div></div>
     </div>
     <div class="modal-foot">
@@ -4735,7 +4753,7 @@ function renderSide(){
   showDayHoliday('dayHoliday',ds);
   $('dayToday').hidden=ds===today;
   const list=calItems(ds);
-  if(_phoneMQ.matches){_renderDayCards(list);return;}
+  if(_phoneMQ.matches){_renderDayCards(ds===today?[...meetingsToNote(now).filter(e=>e.date<today),...list]:list,now);return;}
 
   const due=dueContacts(today),late=due.filter(l=>l.date<today).length;
   $('sideContactCount').textContent=due.length+'명';
@@ -4748,10 +4766,12 @@ function renderSide(){
 
   // 오늘은 연락을 위 목록에서 보여주므로 빼고, 지난 일정은 접어 둔다
   const isToday=ds===today,day=isToday?list.filter(e=>!e._log):list;
-  const past=isToday?day.filter(e=>isPastEvent(e,now)):[],rest=day.filter(e=>!past.includes(e));
+  const note=isToday?meetingsToNote(now).slice(0,3):[];  // 끝난 미팅: 맨 위에서 어땠는지 묻는다
+  const past=isToday?day.filter(e=>isPastEvent(e,now)&&!note.includes(e)):[],rest=day.filter(e=>!past.includes(e)&&!note.includes(e));
   const next=isToday?rest.find(e=>evTime(e)):null;
   $('dayCount').textContent=isToday?`남은 일정 ${rest.length}건`:`${day.length}건`;
-  $('dayEvList').innerHTML=((_side.events?rest:rest.slice(0,5)).map(e=>_evRow(e,evTime(e)||'종일',e===next?_waitText(e,now):'')).join('')||`<p class="sd-none">${_emptyText('events',isToday?'남은 일정이 없어요.':'일정이 없어요.')}</p>`)
+  $('dayEvList').innerHTML=note.map(e=>_personRow(_clientOf(e),'',`${e.date===today?'':'어제 '}${evTime(e)||'종일'}`,_evTexts(e,_clientOf(e)).join(' · ')||'미팅',`<button type="button" class="btn btn-sm btn-done" data-id="${escHtml(String(e.id))}" onclick="openMeetingNote(this.dataset.id)">어땠나요?</button>`)).join('')
+    +((_side.events?rest:rest.slice(0,5)).map(e=>_evRow(e,evTime(e)||'종일',e===next?_waitText(e,now):'')).join('')||`<p class="sd-none">${_emptyText('events',isToday?'남은 일정이 없어요.':'일정이 없어요.')}</p>`)
     +(rest.length>5?_more('events',_side.events?'접기':`${rest.length-5}건 더 보기`):'')
     +(past.length?(_side.past?`<div class="sd-past">${past.map(e=>_evRow(e,evTime(e)||'종일')).join('')}</div>`:'')+_more('past',_side.past?'지난 일정 접기':`지난 일정 ${past.length}건 보기`):'');
 
@@ -4780,15 +4800,17 @@ function _evRow(e,when,wait){
     <span class="sd-time">${when}</span><div class="sd-who"><span class="sd-l">${_evTag(e.type)}<b title="${name}">${name}</b></span>${sub?`<span class="sd-sub">${escHtml(sub)}</span>`:''}</div>${wait?`<span class="sd-wait">${wait}</span>`:''}</div>`;
 }
 // 휴대폰: 예전 카드 배치 (누르면 일정 상세)
-function _renderDayCards(list){
+function _renderDayCards(list,now){
+  const ds=selDate||now.slice(0,10);
   $('dayCount').textContent=list.length?list.length+'건':'';
   $('dayEvList').innerHTML=list.map(e=>{
     const c=_clientOf(e),id=escHtml(String(e.id)),[a,b]=[_evTexts(e,c),(e.memo||'').trim()],extra=a.filter(x=>x!==b).join(' · '),memo=a.includes(b)?b:'';
     return`<div class="dl-item dl-${escHtml(e.type)}" data-id="${id}" onclick="if(!event.target.closest('button,a,[data-action]'))openEventDetail(this.dataset.id)">
       <div class="dl-top">
         ${_evTag(e.type)}
-        <span class="dl-when">${evTime(e)||'종일'}</span>
+        <span class="dl-when">${e.date<ds?'어제 ':''}${evTime(e)||'종일'}</span>
         <div class="dl-acts">
+          ${_canMeetNote(e,now)&&!_meetingLog(e.id)?`<button type="button" class="dl-btn done" data-id="${id}" onclick="openMeetingNote(this.dataset.id)">어땠나요?</button>`:''}
           ${e._log?`<button type="button" class="dl-btn done" data-id="${id}" onclick="openContactDone(null,{logId:this.dataset.id})">연락함</button>`:''}
           <button type="button" class="dl-btn" data-id="${id}" onclick="openEventDetail(this.dataset.id)">자세히</button>
         </div>
@@ -4840,7 +4862,7 @@ function openEventDetail(id){
       ${c?`<button type="button" class="btn ed-hist" data-id="${escHtml(String(c.id))}" onclick="showClient(this.dataset.id)">이 손님 히스토리 보기</button>`:''}
     </div>
     <div class="modal-foot"><button type="button" class="btn-del" data-id="${key}" onclick="${l?'deleteLog':'deleteEvent'}(this.dataset.id)">삭제</button>
-      <div class="modal-foot-right">${l&&!l.done?`<button type="button" class="btn btn-done" data-id="${key}" onclick="closeEventDetail();openContactDone(null,{logId:this.dataset.id})">연락함</button>`:''}
+      <div class="modal-foot-right">${l&&!l.done?`<button type="button" class="btn btn-done" data-id="${key}" onclick="closeEventDetail();openContactDone(null,{logId:this.dataset.id})">연락함</button>`:''}${_canMeetNote(e,nowStamp())?`<button type="button" class="btn btn-done" data-id="${key}" onclick="closeEventDetail();openMeetingNote(this.dataset.id)">${_meetingLog(e.id)?'기록 보기':'미팅 기록'}</button>`:''}
       <button type="button" class="btn btn-gold" data-id="${key}" onclick="closeEventDetail();${l?'editLog':'openEventModal'}(this.dataset.id)">수정</button></div></div>`;
   $('mEvDetail').classList.add('open');
 }
@@ -4893,6 +4915,9 @@ function buildMF(){
 const STAGES=['문의','추천','미팅','협상','계약','종료'];
 const KIND_STAGE={before:'문의',soon:'미팅',met:'미팅',deposit:'계약',contract:'계약',paid:'계약'};
 const HIST_LABEL={change:'조건 변경',lease:'임대 만기'};
+// 기록을 남긴 때: 연락(기본) · 미팅 후 · 종료. client_logs.detail.from에 저장
+const LOG_LABEL={meeting:'미팅 후',end:'종료'};
+const _logFrom=l=>l.kind==='contact'&&l.detail?.from||'';
 
 // 시간 없이 저장된 일정은 불러올 때 12:00으로 채워지므로 noTime으로 구분
 function evTime(e){return e.noTime?'':(e.time||'').slice(0,5);}
@@ -4971,7 +4996,7 @@ function clientHistory(c,evs,now){
   cts.forEach(ct=>{if(ct.leaseEnd)items.push({date:ct.leaseEnd,time:'',type:'lease',text:ctText(ct),later:ct.leaseEnd>=now.slice(0,10)});});
   logs.filter(l=>idEq(l.cid,c.id)).forEach(l=>items.push(l.kind==='change'
     ?{date:l.date,time:l.time,type:'change',text:changeText(l.detail),later:false}
-    :{date:l.date,time:l.time,type:'contact',text:[l.memo,l.note].filter(Boolean).join(' · '),react:l.reaction,later:!l.done,late:!l.done&&l.date<now.slice(0,10),logId:l.id,open:!l.done}));
+    :{date:l.date,time:l.time,type:{meeting:'meeting',end:'change'}[_logFrom(l)]||'contact',label:LOG_LABEL[_logFrom(l)],text:[l.memo,l.note].filter(Boolean).join(' · '),react:l.reaction,later:!l.done,late:!l.done&&l.date<now.slice(0,10),logId:l.id,open:!l.done}));
   const rank=x=>x.type==='inip'?0:1;
   return items.sort((a,b)=>a.date.localeCompare(b.date)||rank(a)-rank(b)||a.time.localeCompare(b.time));
 }
@@ -5117,7 +5142,7 @@ function _renderClientDetail(byClient,now){
   const info=[['회사',c.company],['유형',c.ctype],['입주',c.moveIn],['인입',shortDate(c.date)]];
   const hist=clientHistory(c,evs,now).reverse().map(h=>`<li class="${h.later?'later':''}" style="--dot:var(--c-${h.type}-dot)">
       <span class="hs-line" aria-hidden="true"></span><span>${shortDate(h.date)}</span><span>${h.time}</span>
-      <span class="hs-text"><b style="color:var(--c-${h.type})">${escHtml(HIST_LABEL[h.type]||EV[h.type]?.label||h.type)}</b>${h.react?`<span class="react" data-r="${escHtml(h.react)}">${escHtml(h.react)}</span>`:''}${escHtml(h.text)}${h.late?'<em class="hs-late">지남</em>':h.later?'<em>예정</em>':''}${h.logId?`<button type="button" class="hs-edit" data-id="${escHtml(String(h.logId))}" onclick="${h.open?'openEventDetail':'editLog'}(this.dataset.id)">${h.open?'자세히':'수정'}</button>`:''}</span></li>`).join('');
+      <span class="hs-text"><b style="color:var(--c-${h.type})">${escHtml(h.label||HIST_LABEL[h.type]||EV[h.type]?.label||h.type)}</b>${h.react?`<span class="react" data-r="${escHtml(h.react)}">${escHtml(h.react)}</span>`:''}${escHtml(h.text)}${h.late?'<em class="hs-late">지남</em>':h.later?'<em>예정</em>':''}${h.logId?`<button type="button" class="hs-edit" data-id="${escHtml(String(h.logId))}" onclick="${h.open?'openEventDetail':'editLog'}(this.dataset.id)">${h.open?'자세히':'수정'}</button>`:''}</span></li>`).join('');
   box.innerHTML=`<div class="cv-top">
       <div class="cv-head"><div><h2>${escHtml(c.name)}</h2>${_stageSelect(c,stage)}${_stars(c)}</div>
         <button type="button" class="btn btn-sm" data-action="edit-client" data-id="${id}">수정</button>${phone?'<button type="button" class="modal-close" aria-label="닫기" onclick="closeClientSheet()">✕</button>':''}</div>
@@ -6533,6 +6558,7 @@ async function _saveClient(){
   console.log('☁️ canUseCloud:', canUseCloud);
 
   // ═══ 3단계: 클라우드 모드 ═══
+  let endedId = null;
   if(canUseCloud){
     console.log('📡 클라우드 모드로 처리');
     
@@ -6560,6 +6586,7 @@ async function _saveClient(){
         
         // 로컬 배열 업데이트
         const i = clients.findIndex(x => idEq(x.id, editClientId));
+        if(updated.stage === '종료' && clients[i]?.stage !== '종료') endedId = updated.id;
         if(i >= 0){
           clients[i] = _clientFromRow(updated);
         }
@@ -6636,6 +6663,7 @@ async function _saveClient(){
   buildMF();
   renderClients();
   if(curPage === 'schedule') drawCal();
+  if(endedId) openContactDone(endedId,{from:'end',ended:true});  // 이미 종료로 저장됨. 이유만 묻는다
   console.log('═══════════════════════════════════════');
 }
 
@@ -7645,6 +7673,7 @@ async function changeClientStage(id,stage){
   const c=clients.find(x=>idEq(x.id,id));
   if(!c)return;
   if(!_cloudOn()||!c._supabase){toast('로그인이 필요합니다');renderClients();return;}
+  if(stage==='종료'){openContactDone(id,{from:'end'});return;}  // 이유를 묻는 창에서 저장한다
   const before=c.stage,from=clientStage(c,clientProgress(eventsByClient().get(String(id))||[],nowStamp()));
   if(await _saveStage(id,stage))showUndo(c.name,` ${from} → ${stage} 변경됨`,()=>_saveStage(id,before));
 }
@@ -7750,7 +7779,7 @@ function deleteLog(id){
   if(!_cloudOn()){alert(NO_CLOUD_MSG);return;}
   logs=logs.filter(x=>!idEq(x.id,id));
   closeEventDetail();closeContactDone();_refreshAfterDelete();
-  showUndo(_clientOf(l)?.name||'고객',l.done?' 연락 기록을 삭제했어요':' 연락 일정을 삭제했어요',()=>{
+  showUndo(_clientOf(l)?.name||'고객',l.done?' 기록을 삭제했어요':' 연락 일정을 삭제했어요',()=>{
     if(!logs.some(x=>idEq(x.id,id)))logs.push(l);
     _refreshAfterDelete();
   },async()=>{
@@ -7760,8 +7789,11 @@ function deleteLog(id){
   });
 }
 
-// 연락함: 반응 + 한 줄 메모 + 다음 연락 날짜
+// 기록 창: 연락한 뒤 · 미팅 뒤(from:'meeting') · 손님 종료(from:'end')가 함께 쓴다
+// 반응(종료는 이유) + 코멘트 + 바뀐 조건 + 다음 연락 날짜
 const REACTIONS=['관심 있음','고민 중','다음에','관심 없음','연락 안 됨'];
+const END_REASONS=['다른 곳 계약함','조건이 안 맞음','계획 취소','연락 안 됨'];
+const CD_COND=[['region','want_region'],['areaMin','want_area_min'],['areaMax','want_area_max'],['deposit','want_deposit_max'],['rent','want_rent_max'],['moveIn','want_move_in']];
 let _cd={};
 function _bizDays(ds,n){while(n>0){ds=_addDays(ds,1);if(!'토일'.includes(_wd(ds))&&!holidayName(ds))n--;}return ds;}
 function openContactDone(cid,o={}){
@@ -7771,57 +7803,145 @@ function openContactDone(cid,o={}){
   if(picked)cid=picked.cid;
   const c=clients.find(x=>idEq(x.id,cid));
   if(!c){toast('고객을 찾을 수 없습니다');return;}
+  const from=edit?_logFrom(edit):o.from||'';
   const open=logs.filter(l=>l.kind==='contact'&&!l.done&&idEq(l.cid,cid)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-  // 오늘까지 잡혀 있던 연락은 이번 기록으로 끝난 것으로 본다. 미래 연락은 그대로 둔다
-  const target=edit?null:picked||open.find(l=>l.date<=today)||null;
+  // 오늘까지 잡혀 있던 연락은 이번 연락 기록으로 끝난 것으로 본다. 미래 연락과, 미팅·종료 기록 때의 연락은 그대로 둔다
+  const target=edit||from?null:picked||open.find(l=>l.date<=today)||null;
   const future=open.find(l=>l!==target&&l.date>today)||null;
-  _cd={cid:c.id,editId:edit?.id||null,target,future,contractId:o.contractId||null,react:edit?.reaction||'',next:'',
+  _cd={cid:c.id,from,ev:o.ev||null,ended:!!o.ended,newId:crypto.randomUUID(),cond:null,before:c.stage,
+    was:clientStage(c,clientProgress(eventsByClient().get(String(c.id))||[],nowStamp())),
+    editId:edit?.id||null,target,future,contractId:o.contractId||null,react:edit?.reaction||'',next:'',
     nexts:[[future?'그대로':'안 잡음',''],['2일 뒤',_bizDays(today,2)],['1주 뒤',_addDays(today,7)],['2주 뒤',_addDays(today,14)],['한 달 뒤',_addDays(today,30)]]};
-  $('cdTitle').textContent=`${c.name} 손님, ${edit?'연락 기록':'어땠나요?'}`;
-  $('cdSub').textContent=[c.phone,[c.region,areaText(c.areaMin,c.areaMax)].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
+  $('cdTitle').textContent=`${c.name.replace(/\s*손님$/,'')} 손님, ${edit?(LOG_LABEL[from]||'연락')+' 기록':from==='end'?'왜 종료하나요?':from==='meeting'?'미팅 어땠나요?':'어땠나요?'}`;
+  $('cdSub').textContent=[c.phone,condText(c,true)].filter(Boolean).join(' · ');
   $('cdNote').value=edit?.note||'';
-  $('cdNextWrap').style.display=edit?'none':'';
+  $('cdNote').placeholder=from==='end'?'이유나 코멘트 (안 써도 돼요)':'코멘트 (선택)';
+  $('cdReact').setAttribute('aria-label',from==='end'?'종료 이유':'손님 반응');
+  $('cdReact').style.display=edit&&from==='end'?'none':'';  // 종료 이유는 코멘트에 함께 저장돼 있다
+  $('cdCondWrap').style.display=edit?'none':'';
+  $('cdCond').hidden=true;_cdCondLabel();
+  $('cdNextWrap').style.display=edit||from==='end'?'none':'';
   $('cdDel').style.display=edit?'inline-flex':'none';
   _renderContactDone();
   $('mContactDone').classList.add('open');
 }
 function _renderContactDone(){
-  $('cdReact').innerHTML=REACTIONS.map(k=>`<button type="button" class="pick-btn" data-r="${k}" aria-pressed="${_cd.react===k}" onclick="_cd.react=_cd.react===this.dataset.r?'':this.dataset.r;_renderContactDone()">${k}</button>`).join('');
+  $('cdReact').innerHTML=(_cd.from==='end'?END_REASONS:_cd.from==='meeting'?REACTIONS.slice(0,4):REACTIONS).map(k=>`<button type="button" class="pick-btn" data-r="${k}" aria-pressed="${_cd.react===k}" onclick="_cd.react=_cd.react===this.dataset.r?'':this.dataset.r;_renderContactDone()">${k}</button>`).join('');
   $('cdNext').innerHTML=_cd.nexts.map(([label,ds])=>{
     const sub=ds||_cd.future?.date;
     return`<button type="button" class="pick-btn" data-d="${ds}" aria-pressed="${_cd.next===ds}" onclick="_cd.next=this.dataset.d;_renderContactDone()">${label}<span>${sub?`${Number(sub.slice(5,7))}.${Number(sub.slice(8,10))} ${_wd(sub)}`:'-'}</span></button>`;
   }).join('');
-  $('cdSave').textContent=_cd.next?'저장하고 다음 연락 잡기':'저장';
+  $('cdSave').textContent=_cd.from==='end'&&!_cd.editId&&!_cd.ended?'종료하기':_cd.next?'저장하고 다음 연락 잡기':'저장';
 }
-function closeContactDone(){$('mContactDone').classList.remove('open');}
+function _cdCondLabel(){
+  const open=!$('cdCond').hidden;
+  $('cdCondBtn').innerHTML=`<span>조건이 바뀌었어요</span><span aria-hidden="true">${open?'▲':'▼'}</span>`;
+  $('cdCondBtn').setAttribute('aria-expanded',open);
+}
+const _cdCondVals=()=>Object.fromEntries(CD_COND.map(([k])=>[k,$('cd-'+k).value.trim()]));
+// 처음 펼칠 때 지금 조건을 채운다. 접어도 고친 값은 남고 함께 저장된다
+function toggleCdCond(){
+  if(!_cd.cond){
+    const c=clients.find(x=>idEq(x.id,_cd.cid));
+    if(!c)return;
+    CD_COND.forEach(([k])=>{const v=c[k];$('cd-'+k).value=v==null?'':k==='deposit'||k==='rent'?v.toLocaleString():v;});
+    $('cdCond').querySelectorAll('[data-money]').forEach(moneyHint);
+    _cd.cond=_cdCondVals();
+  }
+  $('cdCond').hidden=!$('cdCond').hidden;
+  _cdCondLabel();
+}
+// 바뀐 조건만 골라 clients 칸 이름으로. 잘못 적었으면 null
+function _cdCondPatch(){
+  if(!_cd.cond)return{};
+  const v=_cdCondVals(),show=()=>{$('cdCond').hidden=false;_cdCondLabel();};
+  if([v.deposit,v.rent].some(x=>x.includes('.'))){show();moneyOk('cd-deposit','cd-rent');return null;}
+  const a=v.areaMin===''?null:Number(v.areaMin),b=v.areaMax===''?null:Number(v.areaMax);
+  if(!$('cd-areaMin').validity.valid||!$('cd-areaMax').validity.valid||a<0||b<0){show();alert('평수를 확인해주세요.');return null;}
+  if(a!==null&&b!==null&&a>b){show();alert('최소 평수가 최대 평수보다 큽니다.');return null;}
+  const num={areaMin:Number,areaMax:Number,deposit:parseMoney,rent:parseMoney};
+  return Object.fromEntries(CD_COND.filter(([k])=>v[k]!==_cd.cond[k]).map(([k,col])=>[col,v[k]===''?null:num[k]?num[k](v[k]):v[k]]));
+}
+function closeContactDone(){
+  $('mContactDone').classList.remove('open');
+  if(_cd.from==='end'&&!_cd.editId)renderClients();  // 저장하지 않고 닫으면 단계 칸을 원래대로
+}
 async function saveContactDone(){
   if(_logSaving)return;
   if(!_cloudOn()){toast('로그인이 필요합니다');return;}
-  const note=$('cdNote').value.trim()||null,reaction=_cd.react||null;
+  const end=_cd.from==='end'&&!_cd.editId;
+  const text=$('cdNote').value.trim(),note=(end?[_cd.react,text].filter(Boolean).join(' · '):text)||null,reaction=_cd.from==='end'?null:_cd.react||null;
+  const patch=_cdCondPatch();
+  if(!patch)return;
+  const condChanged=Object.keys(patch).length>0,cur=_cd;
+  if(end&&!cur.ended)patch.stage='종료';
   const now=new Date().toISOString();
   const base={user_id:currentUser.id,client_id:_cd.cid,kind:'contact',detail:null,updated_at:now};
+  let step='',logged=false;
   _logSaving=true;$('cdSave').disabled=true;
   try{
+    // 조건·단계를 먼저 저장한다. 뒤의 기록이 실패해 다시 눌러도 같은 값을 한 번 더 넣을 뿐이다
+    if(Object.keys(patch).length){
+      const{data,error}=await supabaseClient.from('clients').update({...patch,updated_at:now}).eq('id',cur.cid).select();
+      if(error)throw error;
+      if(!data?.length)throw new Error('고객을 찾을 수 없습니다');
+      const i=clients.findIndex(x=>idEq(x.id,cur.cid));
+      if(i>=0)clients[i]=_clientFromRow(data[0]);
+      persist();
+      step=end&&!cur.ended?'손님은 종료됐지만 ':'바뀐 조건은 저장됐지만 ';
+      if(condChanged)await _reloadClientLogs(cur.cid);  // DB가 남긴 '조건 변경' 기록을 가져온다
+    }
     let res;
-    if(_cd.editId){
-      res=await supabaseClient.from('client_logs').update({reaction,note,updated_at:now}).eq('id',_cd.editId).select();
+    if(cur.editId){
+      res=await supabaseClient.from('client_logs').update({reaction,note,updated_at:now}).eq('id',cur.editId).select();
     }else{
       // 이번 기록과 다음 연락을 한 번에 저장 (둘 다 되거나 둘 다 안 되거나)
-      const rows=[{...base,id:_cd.target?.id||crypto.randomUUID(),log_date:todayStr(),log_time:nowStamp().slice(11),done:true,reaction,memo:_cd.target?.memo||null,note}];
-      if(_cd.next)rows.push({...base,id:_cd.future?.id||crypto.randomUUID(),log_date:_cd.next,log_time:null,done:false,reaction:null,memo:_cd.future?.memo||null,note:null});
-      res=await supabaseClient.from('client_logs').upsert(rows).select();
+      const ev=cur.ev&&events.find(e=>idEq(e.id,cur.ev));
+      const rows=[];
+      // 종료는 이유를 적었을 때만 남긴다. 미팅 기록은 그 미팅 날짜에 남긴다
+      if(!end||note)rows.push({...base,id:cur.target?.id||cur.newId,log_date:ev?.date||todayStr(),log_time:ev?evTime(ev)||null:nowStamp().slice(11),done:true,reaction,memo:cur.target?.memo||null,note,
+        detail:cur.from?{from:cur.from,...(cur.ev?{ev:cur.ev}:{})}:null});
+      logged=rows.length>0;
+      if(cur.next)rows.push({...base,id:cur.future?.id||crypto.randomUUID(),log_date:cur.next,log_time:null,done:false,reaction:null,memo:cur.future?.memo||null,note:null});
+      if(rows.length)res=await supabaseClient.from('client_logs').upsert(rows).select();
     }
-    if(res.error)throw res.error;
-    if(!res.data?.length)throw new Error('저장된 내용이 없습니다');
-    res.data.forEach(_setLog);
+    if(res?.error)throw res.error;
+    if(res&&!res.data?.length)throw new Error('저장된 내용이 없습니다');
+    res?.data.forEach(_setLog);
   }catch(err){
-    alert('연락 기록을 저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해주세요.\n('+errText(err)+')');
+    alert(step+'기록을 저장하지 못했습니다. 입력한 내용은 그대로 있으니 다시 저장해주세요.\n('+errText(err)+')');
     return;
   }finally{_logSaving=false;$('cdSave').disabled=false;}
-  const leaseOk=!_cd.contractId||await _markLeaseContacted(_cd.contractId);
+  const leaseOk=!cur.contractId||await _markLeaseContacted(cur.contractId);
   closeContactDone();
-  refreshContactViews();
-  if(leaseOk)toast(_cd.next?`저장했어요. 다음 연락은 ${fmtKorean(_cd.next)}이에요`:'연락 기록을 저장했어요');
+  renderClients();refreshContactViews();
+  if(end&&!cur.ended){
+    const name=clients.find(x=>idEq(x.id,cur.cid))?.name||'고객';
+    showUndo(name,` ${cur.was} → 종료 변경됨`,()=>_undoEnd(cur,logged));
+  }else if(leaseOk)toast(cur.next?`저장했어요. 다음 연락은 ${fmtKorean(cur.next)}이에요`:condChanged?'기록과 바뀐 조건을 저장했어요':'기록을 저장했어요');
+}
+// 종료 되돌리기: 단계를 돌려놓고 종료 이유도 지운다 (바뀐 조건은 그대로)
+async function _undoEnd(cur,logged){
+  if(!await _saveStage(cur.cid,cur.before)||!logged)return;
+  const{data,error}=await supabaseClient.from('client_logs').delete().eq('id',cur.newId).select('id');
+  if(error||!data?.length){alert('단계는 되돌렸지만 종료 이유는 지우지 못했습니다. 히스토리에서 지워주세요.');return;}
+  logs=logs.filter(l=>!idEq(l.id,cur.newId));
+  renderClients();
+}
+
+// ─── 미팅 뒤 기록 ───
+const _meetingLog=id=>logs.find(l=>_logFrom(l)==='meeting'&&idEq(l.detail.ev,id));
+const _canMeetNote=(e,now)=>e.type==='meeting'&&!e._log&&!!_clientOf(e)&&isPastEvent(e,now);
+// 어제와 오늘 끝난 미팅 가운데 아직 기록하지 않은 것 (기록을 못 불러왔으면 묻지 않는다)
+function meetingsToNote(now){
+  const today=now.slice(0,10),from=_addDays(today,-1);
+  if(_loadFailed('logs'))return[];
+  return events.filter(e=>e.date>=from&&e.date<=today&&_canMeetNote(e,now)&&!_meetingLog(e.id)).sort((a,b)=>(b.date+evTime(b)).localeCompare(a.date+evTime(a)));
+}
+function openMeetingNote(id){
+  const e=events.find(x=>idEq(x.id,id)),l=_meetingLog(id);
+  if(!e){toast('일정을 찾을 수 없습니다');return;}
+  openContactDone(e.cid,l?{editId:l.id}:{from:'meeting',ev:e.id});
 }
 
 // ─── 카톡으로 고객 추가 (AI) ───
@@ -8171,7 +8291,7 @@ function renderAlerts(){
 function _lastContact(cid){
   const l=logs.filter(x=>x.kind==='contact'&&x.done&&idEq(x.cid,cid)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
   const t=l&&[l.reaction,l.note].filter(Boolean).join(' · ');
-  return t?'지난 연락: '+t:'';
+  return t?`지난 ${_logFrom(l)==='meeting'?'미팅':'연락'}: `+t:'';
 }
 async function leaseContact(id){
   const ct=contracts.find(x=>idEq(x.id,id));
@@ -8322,7 +8442,7 @@ async function exportBackupCsv(){
       count++;
       _bkDownload(_toCsv(data.client_logs,
         ['날짜','시간','고객','종류','반응','할 일','결과','조건 변경'],
-        r => [r.log_date, (r.log_time||'').slice(0,5), clients.find(c => idEq(c.id, r.client_id))?.name, r.kind==='change'?'조건 변경':r.done?'연락함':'연락 예정', r.reaction, r.memo, r.note, r.detail?changeText(r.detail):'']),
+        r => [r.log_date, (r.log_time||'').slice(0,5), clients.find(c => idEq(c.id, r.client_id))?.name, r.kind==='change'?'조건 변경':r.done?LOG_LABEL[r.detail?.from]||'연락함':'연락 예정', r.reaction, r.memo, r.note, r.detail?changeText(r.detail):'']),
         `client_logs_${d}.csv`, 'text/csv;charset=utf-8');
       count++;
     }
