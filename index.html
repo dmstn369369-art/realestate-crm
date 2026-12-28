@@ -12,8 +12,8 @@
 <!-- ═══════════════════════════════════════════════════════ -->
 <!-- Supabase Client Library (v2) -->
 <!-- ═══════════════════════════════════════════════════════ -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/lib/chart-4.4.0.js"></script>
+<script src="/lib/supabase-js-2.121.0.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
@@ -10555,7 +10555,11 @@ function updateAuthUI(user){
     const _sfAvatarUrl = currentProfile?.avatar_url||'';
     if($('sfAvatar')){
       if(_sfAvatarUrl){
-        $('sfAvatar').innerHTML=`<img src="${_sfAvatarUrl}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block" alt="" onerror="this.parentElement.innerHTML='';this.parentElement.textContent='${firstChar}'">`;
+        const img=document.createElement('img');  // 주소를 HTML 글자로 끼워 넣지 않는다
+        img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%;display:block';
+        img.onerror=()=>{if(img.parentElement)img.parentElement.textContent=firstChar;};
+        img.src=_sfAvatarUrl;
+        $('sfAvatar').replaceChildren(img);
       }else{
         $('sfAvatar').textContent=firstChar;
       }

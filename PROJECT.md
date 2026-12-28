@@ -188,6 +188,14 @@ const canUseCloud = (
 - 유일한 예외: 소속이 비어 있는 본인이 본인 소유 사무소를 처음 연결 (`createDefaultOrganization`)
 - 트리거 함수의 `search_path`는 `public` 유지 (비우면 `my_org_id()` 등이 실패해 프로필 저장이 막힘)
 
+### 사무소·탈퇴 기록·사진 보관함 보호 (2026-12-28 추가, `supabase/security_fixes_20261228.sql`)
+
+- `organizations`: 앱에서는 이름·사업자번호·주소·전화·초대코드·updated_at만 수정 가능. `plan`·`max_members`·`owner_id`는 서버에서만 바꾼다. 생성은 본인 소유의 무료·1인 사무소만
+- `organizations`에 앱이 고치는 칸을 새로 추가하면 `grant update (칸) ... to authenticated`도 필요
+- `deletion_logs`는 `delete_my_account()`만 기록. 옛 `delete_user()`는 앱에서 호출 불가
+- `property-photos`는 20MB, `avatars`는 5MB까지, 사진 형식만 허용
+- 외부 프로그램(supabase-js 2.121.0, chart.js 4.4.0)은 CDN 대신 `lib/`의 고정된 파일을 쓴다. 올릴 때는 npm의 새 파일을 넣고 로그인·저장을 시험할 것
+
 ### properties 공개 조회 (2026-12 변경)
 
 - **삭제된 정책 — 절대 복구 금지**: `anyone can view properties for sharing` (비로그인 사용자가 전체 매물 조회 가능)
