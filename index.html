@@ -906,12 +906,27 @@ button.cd-ev:hover{filter:brightness(.95)}
 .kk-hint:empty{display:none}
 #mKakao .unsure{border-color:#d9a400;background:#fffaeb}
 .kk-legend{margin:0 0 14px;font-size:13.5px;color:#735400}
-.kk-row>.name-pre{grid-column:2;display:flex;align-items:flex-start;gap:8px;padding:2px 0 4px;font-size:14px;line-height:1.45;cursor:pointer}
-.name-pre input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--gold);flex-shrink:0}
-.name-pre span{min-width:0;overflow-wrap:anywhere}
-.name-pre b{display:block;color:var(--text)}
-.fr>.name-pre{display:flex;align-items:flex-start;gap:8px;padding-top:29px;font-size:14px;line-height:1.45;cursor:pointer}
-@media(max-width:768px){.fr>.name-pre{padding:0 0 12px}}
+.name-pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;margin-bottom:12px;font-size:14px}
+.kk-row>.name-pre{grid-column:2;margin:4px 0 0}
+.name-pre label{color:var(--text2);white-space:nowrap}
+.name-pre select,.name-pre input{height:34px;padding:0 8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font:600 14px var(--font)}
+.name-pre input{width:92px;font-weight:400}
+.name-pre:not(.own) input,.kk-row>.name-pre.own label{display:none}
+.name-pre span{flex:1 1 80px;min-width:0;color:var(--text3);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name-pre b{color:var(--text)}
+@media(min-width:769px){  /* 직접 추가: 옆의 인입일 칸과 높이를 맞춘다 */
+  .fr>.name-pre{align-content:flex-start;gap:4px 8px}
+  .fr>.name-pre label{font-size:12.5px;font-weight:600}
+  .fr>.name-pre span{flex-basis:calc(100% - 80px);line-height:1.2}
+  .fr>.name-pre :is(select,input){order:1;flex:1 1 40%;min-width:0;height:44px}
+  .fr>.name-pre:not(.own) select{flex-basis:100%}
+}
+@media(max-width:768px){
+  .name-pre select,.name-pre input{height:40px;font-size:16px}
+  .kk-row>.name-pre{grid-column:1/-1}
+  .name-pre span:not(:has(b)){font-size:13px;white-space:normal}
+  .name-pre.own label{display:none}
+}
 .kk-line{height:1px;background:var(--border);margin:18px 0}
 .kk-dup{margin-bottom:14px;padding:12px 14px;border-radius:10px;border:1px solid #d9a400;background:#fffaeb;font-size:14px;line-height:1.6}
 .kk-dup button{border:none;background:none;padding:0;color:var(--gold);font:700 14px var(--font);text-decoration:underline;cursor:pointer}
@@ -1424,7 +1439,9 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
   .compact .modal :is(.fg input:not([type=checkbox]):not([type=radio]),.fg select,.client-search-input-row){min-height:36px;padding-top:5px;padding-bottom:5px;font-size:14px!important}
   .compact .modal .client-search-input-row input{min-height:0!important;padding:0!important}
   .compact .modal .fg textarea{min-height:72px;font-size:14px!important}
-  .compact .fr>.name-pre{padding-top:24px}
+  .compact .name-pre{margin-bottom:9px}
+  .compact .name-pre :is(select,input){height:30px}
+  .compact .fr>.name-pre :is(select,input){height:36px}
   .compact .ev-types{margin-bottom:10px;gap:5px}
   .compact .ev-type-btn{min-height:34px;padding:0 10px;font-size:13.5px;border-radius:8px}
   .compact .pick{gap:6px;margin-bottom:10px}
@@ -3036,7 +3053,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
             <option value="general">일반일정</option>
           </select>
         </div>
-        <div class="fg"><label>날짜 *</label><input type="date" id="ev-date" onchange="renderLease('ev')"></div>
+        <div class="fg"><label>날짜 *</label><input type="date" id="ev-date" onchange="renderLease('ev');showDatedName('inip')"></div>
       </div>
       <div class="fr">
         <div class="fg"><label>시간 (비우면 종일)</label><input type="time" id="ev-time" oninput="renderQuickTimes()"></div>
@@ -3046,9 +3063,9 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       </div>
       <!-- 고객인입 전용 -->
       <div id="inip-section">
-        <div class="info-box" id="inipInfoBox">고객 정보를 적으면 고객 목록에도 함께 등록돼요. 비워두면 일정만 등록돼요</div>
+        <div class="name-pre" data-pre="inip"></div>
         <div class="fr">
-          <div class="fg"><label>고객명</label><input type="text" id="inip-name" placeholder="홍길동"></div>
+          <div class="fg"><label>고객명</label><input type="text" id="inip-name" placeholder="홍길동" oninput="showDatedName('inip')"></div>
           <div class="fg"><label>전화번호</label><input type="tel" id="inip-phone" placeholder="010-0000-0000" inputmode="tel" oninput="showPhoneDup('inip-phone','inipDup','openDupFromEvent')"></div>
         </div>
         <div class="kk-dup dup-note" id="inipDup" role="status"></div>
@@ -3121,7 +3138,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       <div class="kk-dup dup-note" id="cDup" role="status"></div>
       <div class="fr" id="c-preRow">
         <div class="fg"><label for="c-inDate">인입일 (달력에 고객인입으로 추가)</label><input type="date" id="c-inDate" oninput="showDatedName('c')"></div>
-        <label class="name-pre"><input type="checkbox" id="c-pre" onchange="showDatedName('c')"><span>이름 앞에 인입일 붙이기<b id="c-preText"></b></span></label>
+        <div class="name-pre" data-pre="c"></div>
       </div>
       <div class="fr">
         <div class="fg"><label>고객 유형</label><select id="c-type"><option>사무실</option><option>상가</option><option>주거</option><option>매매</option></select></div>
@@ -3204,7 +3221,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <div class="modal-body" id="kkCheck">
       <p class="kk-legend" id="kkLegend">노란 칸은 확실하지 않으니 한 번 더 봐주세요.</p>
       <div class="kk-dup" id="kkDup" role="status"></div>
-      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name" oninput="showDatedName('kk')"></div><div class="kk-hint" id="kkNameHint"></div><label class="name-pre"><input type="checkbox" id="kk-pre" onchange="showDatedName('kk')"><span>이름 앞에 인입일 붙이기<b id="kk-preText"></b></span></label></div>
+      <div class="kk-row"><label for="kk-name">이름</label><div class="fg"><input type="text" id="kk-name" oninput="showDatedName('kk')"></div><div class="kk-hint" id="kkNameHint"></div><div class="name-pre" data-pre="kk"></div></div>
       <div class="kk-row"><label for="kk-inDate">인입일</label><div class="fg"><input type="date" id="kk-inDate" oninput="showDatedName('kk')"></div><div class="kk-hint" style="color:var(--text3)">달력에 고객인입으로도 추가됩니다.</div></div>
       <div class="kk-row"><label for="kk-phone">전화</label><div class="fg"><input type="tel" id="kk-phone" oninput="_kkDup()"></div><div class="kk-hint" id="kkPhoneHint"></div></div>
       <div class="kk-row"><label for="kk-company">회사</label><div class="fg"><input type="text" id="kk-company" maxlength="60"></div></div>
@@ -4499,10 +4516,11 @@ const EV={
 
 function getActiveDate(){return selDate||todayStr()}
 
-// 달력 칸에서만 이름 앞 인입일(261203홍길동)을 뺀다. 실제로 있는 지난 날짜이고 뒤에 이름이 이어질 때만
+// 달력 칸에서만 이름 앞 인입일(261203홍길동)과 "12월손님 "·"손님 "을 뺀다. 날짜는 실제로 있는 지난 날짜이고 뒤에 이름이 이어질 때만
 function calName(name){
   const m=String(name||'').match(/^(\d{2})(\d{2})(\d{2})(?!\d)[\s_.-]*(\S.*)$/s),ds=m&&`20${m[1]}-${m[2]}-${m[3]}`;
-  return m&&_isDate(ds)&&ds>='2015'&&ds<=todayStr()?m[4]:name;
+  if(m&&_isDate(ds)&&ds>='2015'&&ds<=todayStr())return m[4];
+  return String(name||'').replace(/^(\d{1,2}월)?손님\s+(?=\S)/,'');
 }
 
 function drawCal(){
@@ -6087,7 +6105,7 @@ const FORMS={
   mProperty:{close:()=>closePropertyModal(),saving:()=>_propSaving}
 };
 function _formState(id){
-  const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease'));
+  const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease,.name-pre'));
   return JSON.stringify([els.map(el=>el.type==='checkbox'?el.checked:el.value),FORMS[id].extra?.()]);
 }
 function _markForm(id){
@@ -6158,6 +6176,7 @@ function openEventModal(eventId, date, presetType){
     $('inip-memo').value='';
     $('inip-priority').value='2';
     $('inip-ctype').value='사무실';
+    showDatedName('inip');
     $('ev-memo').value='';
     clearClientSelection();
     initLease('ev','','');
@@ -6379,7 +6398,7 @@ async function _saveEvent(){
 
   } else {
     // ── 신규 추가 모드 ──
-    const name=$('inip-name').value.trim();
+    const name=datedName('inip');
     const phone=$('inip-phone').value.trim();
     if(type==='inip'&&(name||phone)){
       // 고객 정보 있으면 둘 다 필수
@@ -6441,14 +6460,14 @@ function openClientModal(id){
     $('c-priority').value=c.priority;
     $('c-memo').value=c.memo||'';
     _fillWant(c);
-    $('c-pre').checked=false;$('c-preRow').style.display='none';  // 수정할 때는 이름을 그대로 둔다
+    $('c-preRow').style.display='none';  // 수정할 때는 이름을 그대로 둔다
     $('cNewSchedule').style.display='none';
   } else {
     $('cModalTitle').textContent='고객 추가';
     $('c-name').value='';$('c-phone').value='';$('c-memo').value='';
     $('c-priority').value='2';$('c-type').value='사무실';
     _fillWant({});
-    $('c-pre').checked=true;$('c-preRow').style.display='';
+    $('c-preRow').style.display='';
     $('c-inDate').value=todayStr();showDatedName('c');
     $('cNewSchedule').style.display='';
     $('c-ev-date').value='';
@@ -7892,7 +7911,7 @@ function _fillKakao(x){
   set('kk-name',x.client_name||(x.company?x.company+' 손님':''),'client_name');
   if(!x.client_name)mark('kk-name',true);
   $('kk-inDate').value=_isDate(x.received_date)&&x.received_date<todayStr()?x.received_date:todayStr();
-  $('kk-pre').checked=true;showDatedName('kk');
+  showDatedName('kk');
   $('kkNameHint').textContent=x.client_name?'':guessed?'카톡에 이름이 없어 회사명으로 채웠어요.':'카톡에 이름이 없어요. 넣어주세요.';
   set('kk-phone',x.phone,'phone');
   if(!x.phone)mark('kk-phone',true);
@@ -7919,12 +7938,26 @@ function _fillKakao(x){
   _kkMeetText();_kkDup();
   $('kkLegend').style.display=$('kkCheck').querySelector('.unsure')?'':'none';
 }
-// 저장될 이름: "261226방송스튜디오". 이미 날짜(61202·261202)로 시작하면 다시 붙이지 않는다
-// pre: 'kk'(카톡으로 추가) 또는 'c'(직접 추가)
+// ─── 새 고객 이름 앞에 붙일 말: 날짜(261226방송스튜디오)·12월손님·손님·직접 입력·안 붙임 ───
+// pre: 'kk'(카톡으로 추가), 'c'(직접 추가), 'inip'(일정 추가의 고객인입). 고른 것은 이 브라우저에 계정별로 기억한다
+const NAME_PRE_KEY='brokid_name_pre';
+function _namePre(){
+  let v=null;try{v=JSON.parse(localStorage.getItem(NAME_PRE_KEY));}catch(e){}
+  return v&&v.user===currentUser?.id?v:{mode:'date',text:''};
+}
+const _preDate=pre=>$(pre==='inip'?'ev-date':pre+'-inDate').value||todayStr();
+const _preWord=(mode,text,date)=>mode==='date'?date.slice(2).replace(/-/g,''):mode==='month'?+date.slice(5,7)+'월손님':mode==='word'?'손님':mode==='own'?text.trim():'';
 function datedName(pre){
   const name=$(pre+'-name').value.trim();
-  if(!name||!$(pre+'-pre').checked||/^\d{1,2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/.test(name))return name;
-  return($(pre+'-inDate').value||todayStr()).slice(2).replace(/-/g,'')+(/^\d/.test(name)?' ':'')+name;
+  if(!name||(pre==='c'&&editClientId))return name;
+  const{mode,text}=_namePre(),word=_preWord(mode,text,_preDate(pre));
+  // 이미 날짜(61202·261202)나 같은 말로 시작하면 다시 붙이지 않는다
+  if(!word||name.startsWith(word)||(mode==='date'&&/^\d{1,2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/.test(name)))return name;
+  return word+(mode==='date'&&!/^\d/.test(name)?'':' ')+name;
+}
+function setNamePre(pre){
+  sv(NAME_PRE_KEY,{user:currentUser?.id,mode:$(pre+'-pre').value,text:$(pre+'-preOwn').value});
+  showDatedName(pre);
 }
 function _inDateOk(pre){
   const d=$(pre+'-inDate').value;
@@ -7933,8 +7966,15 @@ function _inDateOk(pre){
   $(pre+'-inDate').focus();return false;
 }
 function showDatedName(pre){
-  const n=datedName(pre);
-  $(pre+'-preText').textContent=n&&$(pre+'-pre').checked?'저장될 이름: '+n:'';
+  const box=document.querySelector(`.name-pre[data-pre="${pre}"]`),{mode,text}=_namePre(),date=_preDate(pre),n=datedName(pre);
+  if(!box.firstChild)box.innerHTML=`<label for="${pre}-pre">이름 앞에</label><select id="${pre}-pre" onchange="setNamePre('${pre}');if(this.value==='own')$('${pre}-preOwn').focus()">${['date','month','word','own','none'].map(m=>`<option value="${m}"></option>`).join('')}</select><input type="text" id="${pre}-preOwn" maxlength="12" placeholder="예: 소개" aria-label="이름 앞에 붙일 말" oninput="setNamePre('${pre}')"><span></span>`;
+  const sel=$(pre+'-pre'),own=$(pre+'-preOwn'),out=box.querySelector('span');
+  [...sel.options].forEach(o=>{o.textContent=o.value==='own'?'직접 입력':o.value==='none'?'안 붙임':(o.value==='date'?'날짜 ':'')+_preWord(o.value,'',date);});
+  sel.value=mode;
+  if(own.value!==text)own.value=text;
+  box.classList.toggle('own',mode==='own');
+  out.innerHTML=n?`→ <b>${escHtml(n)}</b>`:pre==='inip'?'이름을 비우면 일정만 등록돼요':'';
+  out.title=n?'저장될 이름: '+n:'';
 }
 function _kkMeetText(){
   const d=$('kk-mDate').value,t=$('kk-mTime').value;
