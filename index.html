@@ -1319,6 +1319,67 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
 /* 휴대폰 계약 창: 날짜와 구분은 윗줄, 금액은 아랫줄 (한 줄이면 금액이 보이지 않음) */
 @media(max-width:768px){.pay-row{grid-template-columns:auto 1fr auto}.pay-side-tag{justify-self:start}.pay-amt{grid-row:2;grid-column:1/-1}.mh:empty{display:none}}
 
+/* ── 중개보수 계산 (정산관리) ── */
+.fc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:14px;align-items:start;max-width:1180px}
+.fc-col{display:grid;gap:14px;min-width:0}
+.fc-card{background:var(--bg2);border:1px solid #e6eaf3;border-radius:var(--radius2);box-shadow:var(--lift1);padding:18px 20px;min-width:0}
+.fc-card h2{font-size:16px;font-weight:700;margin:0 0 12px}
+.fc-card h3{font-size:14px;font-weight:700;margin:0 0 6px}
+.fc-picks{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:12px}
+.fc-pick{display:flex;gap:5px}
+.fc .pick-btn{white-space:nowrap;min-height:40px;padding:0 10px;font-size:14px}
+.fc-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fc .fg{margin-bottom:0}
+.fc-sum{background:var(--bg3);border-radius:var(--radius);padding:10px 14px;margin:12px 0 14px;font-size:14px;line-height:1.7;word-break:keep-all}
+.fc-end{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.fc-end .btn{white-space:nowrap;flex-shrink:0}
+.fc-end .btn:disabled,.fc .mh:empty{display:none}
+.fc-out{font-size:14px;line-height:1.6;word-break:keep-all}
+.fc-out strong{font-size:19px;color:var(--gold)}
+.fc-over{color:var(--red);font-weight:600}
+.fc-tbl{display:grid;gap:2px;margin-top:12px}
+.fc-row{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) 72px;gap:8px;align-items:center;width:100%;min-height:32px;padding:0 10px;border:1px solid transparent;border-radius:8px;background:none;font:500 14px var(--font);color:var(--text);text-align:right}
+button.fc-row{cursor:pointer}
+button.fc-row:hover{background:var(--bg3)}
+.fc-row>:first-child{text-align:left;font-weight:700}
+.fc-row>:last-child{font-size:12.5px;font-weight:600;white-space:nowrap}
+.fc-row.head{min-height:26px;font-size:12.5px;color:var(--text3)}
+.fc-row.head>*{font-weight:600}
+.fc-row.max{background:var(--green-dim);color:var(--green)}
+.fc-row.over,button.fc-row.over:hover{background:var(--red-dim);color:var(--red)}
+.fc-row[aria-pressed=true]{border-color:currentColor}
+.fc-ref{width:100%;border-collapse:collapse;font-size:13.5px}
+.fc-ref th{font-size:12.5px;font-weight:600;color:var(--text3)}
+.fc-ref th,.fc-ref td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+.fc-ref :is(th,td):first-child{text-align:left}
+.fc-ref .now td{background:var(--gold-dim);color:var(--gold2);font-weight:700}
+.fc-homes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fc-flat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;margin-top:14px;padding:10px 6px;border-radius:8px;word-break:keep-all}
+.fc-flat small{grid-column:1/-1;font-size:13px;color:var(--text2)}
+.fc-flat.now{background:var(--gold-dim);color:var(--gold2)}
+.fc-card details{font-size:13.5px;margin-top:8px}
+.fc-card summary{cursor:pointer;font-weight:600;min-height:32px;display:list-item;line-height:32px}
+.fc-ord{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 12px;margin:4px 0 0;padding:0;list-style:none}
+.fc-ord a,.fc-src a{color:var(--gold2)}
+.fc-ord a{display:inline-block;padding:4px 0}
+.fc-note{margin:0;padding-left:18px;font-size:13.5px;line-height:1.7;word-break:keep-all}
+.fc-src{margin:10px 0 0;font-size:13px;color:var(--text2);word-break:keep-all}
+.fee-ref{background:var(--bg3);border-radius:var(--radius);padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.65;word-break:keep-all}
+.fee-ref-top{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin-bottom:8px}
+.fee-ref-top span{font-size:12.5px;color:var(--text3)}
+.fee-ref-in{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;margin-bottom:8px}
+.fee-ref .fg{margin-bottom:0}
+.fee-ref strong{font-size:16px;color:var(--gold)}
+.cr-rate{margin-top:6px;font-size:13px;color:var(--text2);word-break:keep-all}
+@media(max-width:1080px){.fc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px){
+  .fc-card{padding:14px}
+  .fc-homes{grid-template-columns:minmax(0,1fr)}
+  .fc-row{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 60px;gap:4px;padding:0 6px;font-size:13.5px;min-height:44px}
+  .fc .pick-btn{min-height:44px}
+  #p-settlement .tab{word-break:keep-all;padding:5px 8px;text-align:center}
+}
+
 /* ── 작게 보기 (설정에서 켜고 끔, PC 전용) ── */
 .compact-card{display:none}
 .sw{flex-shrink:0;appearance:none;width:46px;height:26px;margin:0;border-radius:13px;background:#8a94a6;position:relative;cursor:pointer;transition:background .15s}
@@ -2145,6 +2206,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         <div class="tab" onclick="setTab('monthly',this)">월별 현황</div>
         <div class="tab" onclick="setTab('yearly',this)">연도별 현황</div>
         <div class="tab" onclick="setTab('personal-stats',this)">개인 현황판</div>
+        <div class="tab" onclick="setTab('fee-calc',this)">중개보수계산</div>
       </div>
 
       <!-- 계약 정산 (잔금 완료 고객) -->
@@ -2246,6 +2308,35 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         </div>
         <div id="personalStatsCards"></div>
         <div id="personalFunnelWrap" style="margin-top:12px"></div>
+      </div>
+
+      <!-- 중개보수계산: 계산만 하고 아무것도 저장하지 않는다 -->
+      <div id="st-fee-calc" style="display:none">
+        <div class="fc">
+          <div class="fc-col"><section class="fc-card">
+            <h2>중개보수 계산</h2>
+            <div class="fc-picks"><div class="fc-pick" id="fcUse" role="group" aria-label="건물 종류"></div>
+            <div class="fc-pick" id="fcDeal" role="group" aria-label="거래 종류"></div></div>
+            <div class="fc-two">
+              <div class="fg"><label for="fc-deposit" id="fcDepositLabel">보증금 (만원)</label>
+                <input type="text" id="fc-deposit" inputmode="decimal" placeholder="0" autocomplete="off" data-money="won" oninput="fmtMan(this);renderFeeCalc()"><div class="mh"></div></div>
+              <div class="fg" id="fcMonthlyBox"><label for="fc-monthly">월세 (만원)</label>
+                <input type="text" id="fc-monthly" inputmode="decimal" placeholder="0" autocomplete="off" data-money="won" oninput="fmtMan(this);renderFeeCalc()"><div class="mh"></div></div>
+            </div>
+            <div class="fc-sum" id="fcSum" aria-live="polite"></div>
+            <h3>직접 입력</h3>
+            <div class="fc-two">
+              <div class="fg"><label for="fc-rate">요율 (%)</label>
+                <input type="text" id="fc-rate" inputmode="decimal" placeholder="0.9" autocomplete="off" oninput="fmtRate(this);_fc.by=this.value?'rate':'limit';renderFeeCalc()"></div>
+              <div class="fg"><label for="fc-amount">받을 금액 (만원, 부가세 별도)</label>
+                <input type="text" id="fc-amount" inputmode="decimal" placeholder="0" autocomplete="off" data-money="won" oninput="fmtMan(this);_fc.by=this.value?'amount':'limit';renderFeeCalc()"><div class="mh"></div></div>
+            </div>
+            <div class="fc-end"><div class="fc-out" id="fcOut" aria-live="polite"></div>
+              <button type="button" class="btn btn-gold" id="fcCopy" onclick="copyFeeText()">문구 복사</button></div>
+            <div class="fc-tbl" id="fcTable"></div>
+          </section></div>
+          <div class="fc-col" id="fcRef"></div>
+        </div>
       </div>
     </div>
 
@@ -3771,6 +3862,18 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 
       <div id="lease-ct"></div>
 
+      <!-- 중개보수 참고: 보기만 하는 값. 계약·수수료·내 정산에 넣지 않는다 -->
+      <div class="fee-ref" id="ctmFee">
+        <div class="fee-ref-top"><b>중개보수 참고</b><span>보기만 하는 값이라 정산 금액에는 들어가지 않아요</span></div>
+        <div class="fee-ref-in">
+          <div class="fg"><label for="ctm-feeUse">건물 종류</label>
+            <select id="ctm-feeUse" onchange="_ctFee.use=this.value;_ctFee.typed=false;renderContractFee()"></select></div>
+          <div class="fg"><label for="ctm-feeRate">요율 (%)</label>
+            <input type="text" id="ctm-feeRate" inputmode="decimal" placeholder="0.9" autocomplete="off" oninput="fmtRate(this);_ctFee.typed=!!this.value;renderContractFee()"></div>
+        </div>
+        <div id="ctmFeeOut" aria-live="polite"></div>
+      </div>
+
       <hr class="section-divider" style="border:none;border-top:1px solid var(--border);margin:16px 0 12px">
 
       <!-- 수수료 수령 내역 -->
@@ -5206,7 +5309,7 @@ let stTab='contracts';
 function setTab(t,el){
   stTab=t;
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));el.classList.add('on');
-  ['st-contracts','st-monthly','st-yearly','st-personal-stats'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
+  ['st-contracts','st-monthly','st-yearly','st-personal-stats','st-fee-calc'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
   $('st-'+t).style.display='block';
   renderSettlement();
 }
@@ -5214,6 +5317,7 @@ function setTab(t,el){
 function renderSettlement(){
   const now=new Date();
   if(stTab==='personal-stats'){renderPersonalStats();return;}
+  if(stTab==='fee-calc'){renderFeeCalc();return;}
   if(stTab==='contracts'){
     renderContracts();
     return;
@@ -5387,6 +5491,177 @@ function _renderFunnelHTML(inip,meeting,sign,balance){
   });
   html+=`</div></div>`;
   return html;
+}
+
+// ═══════════════════════════════════════════════════════
+// 중개보수 계산 (보기만 함. 저장하거나 정산 금액을 바꾸지 않는다)
+// 근거: 공인중개사법 시행규칙 제20조·별표 1·별표 2와 시·도 조례. 바뀌면 아래 표와 FEE_CHECKED를 함께 고친다
+// ═══════════════════════════════════════════════════════
+const FEE_CHECKED='2026-12-29';
+const FEE_USE={other:'업무용·상가',home:'주택',officetel:'주거용 오피스텔'};
+// [거래금액이 이 금액(원) 미만, 상한요율(%), 한도액(원)]
+const FEE_HOME={
+  sale:[[5e7,.6,250000],[2e8,.5,800000],[9e8,.4],[12e8,.5],[15e8,.6],[Infinity,.7]],
+  lease:[[5e7,.5,200000],[1e8,.4,300000],[6e8,.3],[12e8,.4],[15e8,.5],[Infinity,.6]]
+};
+const FEE_FLAT={officetel:{sale:.5,lease:.4},other:{sale:.9,lease:.9}};
+// [지역, 국가법령정보센터의 조례 이름, 확인한 조례의 시행일]
+const FEE_ORD=[
+  ['서울','서울특별시주택중개보수등에관한조례','2022-12-30'],['부산','부산광역시주택의중개보수등에관한조례','2025-12-31'],
+  ['대구','대구광역시주택중개보수등에관한조례','2023-08-10'],['인천','인천광역시주택중개보수등에관한조례','2024-11-11'],
+  ['대전','대전광역시주택의중개보수등에관한조례','2024-05-17'],['울산','울산광역시주택의중개보수등에관한조례','2025-07-03'],
+  ['세종','세종특별자치시주택의중개보수등에관한조례','2023-04-17'],['경기','경기도주택중개보수등에관한조례','2025-09-26'],
+  ['강원','강원특별자치도주택중개보수등에관한조례','2023-09-27'],['충북','충청북도주택중개보수등에관한조례','2025-07-11'],
+  ['충남','충청남도주택의중개보수등에관한조례','2025-09-30'],['전북','전북특별자치도주택의중개보수조례','2024-01-18'],
+  ['전남광주','전남광주통합특별시주택중개보수등에관한조례','2026-11-12'],['경북','경상북도주택의중개보수등에관한조례','2025-01-01'],
+  ['경남','경상남도주택의중개보수등에관한조례','2024-08-01'],['제주','제주특별자치도주택의중개보수등에관한조례','2023-05-10']
+];
+// 거래금액: 보증금 + 월세×100. 그 합이 5천만원 미만이면 월세×70 (시행규칙 제20조제5항)
+function feeBase(deal,deposit,monthly){
+  if(deal==='sale'||!monthly)return{base:deposit,mul:0};
+  const mul=deposit+monthly*100<5e7?70:100;
+  return{base:deposit+monthly*mul,mul};
+}
+const feeAmount=(base,rate)=>Math.floor(base*Math.round(rate*1e5)/1e7+1e-6);
+// 한쪽에게 받을 수 있는 최대 금액
+function feeLimit(use,deal,base){
+  const[,rate,cap]=use==='home'?FEE_HOME[deal].find(t=>base<t[0]):[0,FEE_FLAT[use][deal]];
+  const full=feeAmount(base,rate);
+  return{rate,cap,max:Math.min(full,cap??Infinity),capped:full>cap};
+}
+const feeWithVat=n=>n+Math.round(n/10);
+const ratePct=n=>String(Number(n.toFixed(3)));
+function fmtRate(input){
+  const[a,...b]=input.value.replace(/[^\d.]/g,'').split('.');
+  input.value=a.slice(0,2)+(b.length?'.'+b.join('').slice(0,3):'');
+}
+const baseText=(deal,deposit,monthly,b)=>`거래금액 <b>${wonText(b.base)}</b>${deal==='sale'||!b.mul?'':` (보증금 ${wonText(deposit)} + 월세 ${wonText(monthly)} × ${b.mul})`}`;
+const limitText=l=>`법정 한도 <b>${l.rate}%, ${wonText(l.max)}</b>${l.capped?` (이 구간은 한도액 ${wonText(l.cap)}까지)`:''}`;
+
+// ── 계약 정산: 받은 수수료의 요율과 할인 ──
+const feeUseOf=c=>({사무실:'other',상가:'other',주거:'home'})[c?.ctype];
+function contractFee(ct,use){
+  const deal=ct.contractType==='매매'?'sale':'lease';
+  const deposit=parseMoney(ct.deposit),monthly=deal==='sale'?0:parseMoney(ct.monthly);
+  const b=feeBase(deal,deposit,monthly);
+  return{deal,deposit,monthly,b,lim:b.base?feeLimit(use,deal,b.base):null};
+}
+function feeCompare(side,amount,base,lim){
+  const gap=lim.max-amount,head=`${side} <b>${ratePct(Math.round(amount/base*1e4)/100)}%</b>`;
+  if(gap>0)return`${head}, 한도보다 <b>${wonText(gap)}</b> 할인`;
+  if(!gap)return`${head}, 한도와 같음`;
+  return`<span class="fc-over">${head}, 한도보다 ${wonText(-gap)} 많음${amount<=feeWithVat(lim.max)?' (부가세를 넣은 금액인지 확인)':''}</span>`;
+}
+function feeSides(base,lim,tenant,landlord){
+  return[['임차인측',tenant],['임대인측',landlord]].filter(x=>x[1]).map(([t,n])=>feeCompare(t,n,base,lim));
+}
+function contractRateHtml(ct,c,tenant,landlord){
+  const use=feeUseOf(c);
+  if(!use||!(tenant||landlord))return'';
+  const f=contractFee(ct,use);
+  if(!f.lim)return'';
+  return`<div class="cr-rate">${FEE_USE[use]} 한도 ${f.lim.rate}%, ${wonText(f.lim.max)} · ${feeSides(f.b.base,f.lim,tenant,landlord).join(' · ')}</div>`;
+}
+let _ctFee={use:'other',typed:false};
+function renderContractFee(){
+  const ct=getEditingContract();
+  if(!ct)return;
+  const f=contractFee(ct,_ctFee.use),out=$('ctmFeeOut'),input=$('ctm-feeRate');
+  if(!f.lim){
+    if(!_ctFee.typed)input.value='';
+    out.textContent=f.deal==='sale'?'매매가를 보증금 칸에 적으면 계산돼요':'보증금과 월세를 적으면 계산돼요';
+    return;
+  }
+  if(!_ctFee.typed&&document.activeElement!==input)input.value=f.lim.rate;
+  const rate=_ctFee.typed?Number(input.value)||0:f.lim.rate;
+  const amount=_ctFee.typed?feeAmount(f.b.base,rate):f.lim.max;
+  const sum=side=>(ct.payments||[]).filter(p=>p.side===side).reduce((s,p)=>s+parseMoney(p.amount),0);
+  out.innerHTML=[
+    `<strong>${wonText(amount)}</strong> 부가세 포함 ${wonText(feeWithVat(amount))}${amount>f.lim.max?' <span class="fc-over">법정 한도를 넘어요</span>':''}`,
+    baseText(f.deal,f.deposit,f.monthly,f.b)+(f.deal==='sale'?' (보증금 칸의 금액)':''),
+    limitText(f.lim),
+    ...feeSides(f.b.base,f.lim,sum('tenant'),sum('landlord'))
+  ].map(t=>`<div>${t}</div>`).join('');
+}
+
+// ── 중개보수계산 탭 ──
+// by: 마지막으로 정한 방법. limit=법정 한도 그대로, rate=요율, amount=받을 금액
+let _fc={use:'other',deal:'lease',by:'limit'};
+let _fcText='';
+function pickFee(key,val){_fc[key]=val;_fc.by='limit';renderFeeCalc();}
+function pickFeeRate(rate){$('fc-rate').value=rate;_fc.by='rate';renderFeeCalc();}
+function renderFeeCalc(){
+  const{use,deal}=_fc,sale=deal==='sale';
+  const picks=(el,key,list)=>{$(el).innerHTML=list.map(([k,t])=>`<button type="button" class="pick-btn" aria-pressed="${_fc[key]===k}" onclick="pickFee('${key}','${k}')">${t}</button>`).join('');};
+  picks('fcUse','use',Object.entries(FEE_USE));
+  picks('fcDeal','deal',[['lease','전세·월세'],['sale','매매']]);
+  $('fcDepositLabel').textContent=sale?'매매가 (만원)':'보증금 (만원)';
+  $('fcMonthlyBox').style.display=sale?'none':'';
+  const deposit=manToWon($('fc-deposit').value),monthly=sale?0:manToWon($('fc-monthly').value);
+  const b=feeBase(deal,deposit,monthly),base=b.base,lim=base?feeLimit(use,deal,base):null;
+  const rateIn=$('fc-rate'),amtIn=$('fc-amount'),set=(el,v)=>{if(document.activeElement!==el)el.value=v;};
+  _fcText='';
+  let rate=Number(rateIn.value)||0,amount=0;
+  if(!lim){
+    if(_fc.by==='limit'){set(rateIn,'');set(amtIn,'');}
+    else if(_fc.by==='rate')set(amtIn,'');
+    else set(rateIn,'');
+    $('fcSum').textContent=sale?'매매가를 적으면 계산돼요':'보증금과 월세를 적으면 계산돼요';
+    $('fcOut').innerHTML='';
+  }else{
+    if(_fc.by==='limit'){rate=lim.rate;amount=lim.max;set(rateIn,rate);set(amtIn,wonToMan(amount));}
+    else if(_fc.by==='rate'){amount=feeAmount(base,rate);set(amtIn,wonToMan(amount));}
+    else{amount=manToWon(amtIn.value);rate=amount/base*100;set(rateIn,ratePct(rate));}
+    const over=amount>lim.max;
+    $('fcSum').innerHTML=`<div>${baseText(deal,deposit,monthly,b)}</div><div>${limitText(lim)}</div>`;
+    $('fcOut').innerHTML=`<strong>${wonText(amount)}</strong> 부가세 포함 <b>${wonText(feeWithVat(amount))}</b><br>`+
+      (over?`<span class="fc-over">법정 한도보다 ${wonText(amount-lim.max)} 많아요. 이 금액은 받을 수 없어요</span>`:amount<lim.max?`법정 한도보다 <b>${wonText(lim.max-amount)}</b> 할인`:'법정 한도까지 받는 금액이에요');
+    if(amount&&!over){
+      const about=_fc.by==='amount'&&feeAmount(base,Number(ratePct(rate)))!==amount?'약 ':'';
+      const money=sale?`매매가 ${wonText(deposit)}`:monthly?`보증금 ${wonText(deposit)} / 월세 ${wonText(monthly)}`:`보증금 ${wonText(deposit)}`;
+      _fcText=['[중개보수 안내]',money,...(b.mul?[`거래금액 ${wonText(base)} (보증금 + 월세 × ${b.mul})`]:[]),
+        `중개보수 ${wonText(amount)} (${_fc.by==='limit'&&lim.capped?'한도액 적용':about+ratePct(rate)+'%'}, 부가세 별도)`,
+        `부가세 포함 ${wonText(feeWithVat(amount))}`].join('\n');
+    }
+  }
+  [amtIn,$('fc-deposit'),$('fc-monthly')].forEach(moneyHint);
+  $('fcCopy').disabled=!_fcText;
+  $('fcTable').innerHTML='<div class="fc-row head"><span>요율</span><span>중개보수</span><span>부가세 포함</span><span></span></div>'+
+    [1,2,3,4,5,6,7,8,9].map(i=>{
+      const r=i/10,n=feeAmount(base,r),over=lim&&n>lim.max,max=lim&&!over&&r===lim.rate;
+      return`<button type="button" class="fc-row${over?' over':max?' max':''}" aria-pressed="${!!lim&&Math.abs(r-rate)<1e-9}" onclick="pickFeeRate(${r})"><span>${r}%</span><span>${lim?wonText(n):'-'}</span><span>${lim?wonText(feeWithVat(n)):'-'}</span><span>${over?'한도 넘음':max?'법정 한도':''}</span></button>`;
+    }).join('');
+  renderFeeRef(use,deal,base,lim);
+}
+function renderFeeRef(use,deal,base,lim){
+  const open=$('fcOrd')?.open;
+  const table=d=>`<table class="fc-ref"><thead><tr><th>거래금액</th><th>상한요율</th><th>한도액</th></tr></thead><tbody>${FEE_HOME[d].map(([to,r,cap],i,all)=>{
+    const from=i?all[i-1][0]:0,now=lim&&use==='home'&&deal===d&&base>=from&&base<to;
+    const man=n=>manText(n/1e4).replace(/원$/,'');
+    return`<tr class="${now?'now':''}"><td>${!i?man(to)+' 미만':to===Infinity?man(from)+' 이상':man(from)+' ~ '+man(to)}</td><td>${r}%</td><td>${cap?wonText(cap):'없음'}</td></tr>`;}).join('')}</tbody></table>`;
+  const flat=(k,title,right,note)=>`<div class="fc-flat${lim&&use===k?' now':''}"><b>${title}</b><b>${right}</b><small>${note}</small></div>`;
+  $('fcRef').innerHTML=`<section class="fc-card"><h2>법정 한도 요율표</h2>
+    <div class="fc-homes"><div><h3>주택 전세·월세</h3>${table('lease')}</div><div><h3>주택 매매</h3>${table('sale')}</div></div>
+    ${flat('other','업무용·상가·토지','0.9%','매매와 임대 모두, 금액과 상관없이 같아요. 아래 조건에 맞지 않는 오피스텔도 여기에 들어가요.')}
+    ${flat('officetel','주거용 오피스텔','임대 0.4%, 매매 0.5%','전용면적 85㎡ 이하이고 전용 부엌, 화장실, 목욕시설을 모두 갖춘 오피스텔이에요.')}
+    </section>
+    <section class="fc-card"><h2>시·도 조례</h2>
+    <p class="fc-src" style="margin-top:0">주택 요율은 시·도 조례로 정해요. 지금은 <b>16개 시·도가 모두 위 표와 같아요.</b> 업무용·상가와 오피스텔은 조례가 아니라 전국 공통 규칙이에요.</p>
+    <details id="fcOrd"${open?' open':''}><summary>지역별 조례와 시행일 보기</summary><ul class="fc-ord">${FEE_ORD.map(([t,n,d])=>`<li><a href="https://www.law.go.kr/자치법규/${n}" target="_blank" rel="noopener">${t}</a> ${d}</li>`).join('')}</ul></details></section>
+    <section class="fc-card"><h2>알아둘 점</h2><ul class="fc-note">
+    <li>한도는 임차인과 임대인(매수인과 매도인) <b>한쪽마다</b> 따로 적용돼요.</li>
+    <li>월세는 보증금 + 월세 × 100으로 계산하고, 그 합이 5,000만원보다 적으면 월세 × 70으로 다시 계산해요.</li>
+    <li>한도액이 있는 구간은 요율로 계산한 금액이 더 커도 한도액까지만 받을 수 있어요.</li>
+    <li>매물이 다른 지역에 있어도 <b>우리 사무소가 있는 시·도</b>의 조례를 따라요.</li>
+    <li>주택과 상가가 섞인 건물은 주택 면적이 절반 이상이면 주택 요율이에요.</li>
+    <li>업무용·상가는 사무소에 게시한 요율표에 적은 요율보다 더 받을 수 없어요.</li>
+    <li>부가세는 일반과세 10%로 계산했어요. 간이과세 사무소는 다를 수 있어요.</li></ul>
+    <p class="fc-src">출처: 국가법령정보센터 <a href="https://www.law.go.kr/법령/공인중개사법시행규칙/제20조" target="_blank" rel="noopener">공인중개사법 시행규칙 제20조</a>, 별표 1·2와 시·도 조례. ${FEE_CHECKED.replace(/-/g,'.')} 확인. 법이 바뀌면 이 표도 고쳐야 해요.</p></section>`;
+}
+async function copyFeeText(){
+  if(!_fcText)return;
+  try{await navigator.clipboard.writeText(_fcText);toast('문구를 복사했어요. 카톡에 붙여넣으세요');}
+  catch{toast('복사하지 못했어요. 다시 눌러주세요');}
 }
 
 // ── 개인 현황판 ──────────────────────────────────────
@@ -5674,6 +5949,7 @@ function renderContracts(){
           <span class="cr-fee-item cr-fee-tenant">임차인측 ${wonText(tenantFee)}</span>
           <span class="cr-fee-item cr-fee-landlord">임대인측 ${wonText(landlordFee)}</span>
         </div>
+        ${contractRateHtml(ct,c,tenantFee,landlordFee)}
         ${total>0?`<div class="cr-my-share">
           <span class="cr-my-share-label">내 정산 <span class="cr-my-share-ratio">(${getMyShareRatio()}%)</span></span>
           <span class="cr-my-share-val">${wonText(calcMyShare(total))}</span>
@@ -5845,6 +6121,10 @@ function openContractModal(contractId){
     );
   }
 
+  _ctFee={use:feeUseOf(c)||'other',typed:false};
+  $('ctm-feeUse').innerHTML=Object.entries(FEE_USE).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+  $('ctm-feeUse').value=_ctFee.use;
+
   // 수령 내역 렌더링
   renderPaymentsList();
   updateModalTotal();
@@ -5928,6 +6208,7 @@ function updateContractField(field, value){
   if(!ct)return;
   ct[field]=value;
   ct._saved=false;
+  renderContractFee();
 }
 
 // === 수령 내역 (Payments) ===
@@ -6007,6 +6288,7 @@ function updateModalTotal(){
     $('ctm-myshare-val').textContent=wonText(calcMyShare(total));
     $('ctm-myshare-ratio').textContent=getMyShareRatio();
   }
+  renderContractFee();
 }
 
 let _contractSaving=false; // 저장 중복 클릭 방지
@@ -6142,7 +6424,7 @@ const FORMS={
   mProperty:{close:()=>closePropertyModal(),saving:()=>_propSaving}
 };
 function _formState(id){
-  const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease,.name-pre'));
+  const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease,.name-pre,.fee-ref'));
   return JSON.stringify([els.map(el=>el.type==='checkbox'?el.checked:el.value),FORMS[id].extra?.()]);
 }
 function _markForm(id){
