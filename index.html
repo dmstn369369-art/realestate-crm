@@ -1599,7 +1599,11 @@ body.box-on #navBox{display:flex}
 #peChip{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:3px 12px;border-radius:13px;background:rgba(20,26,38,.72);color:#fff;font-size:14.5px;white-space:pre;pointer-events:none}
 .pe-nav{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border:1px solid var(--border2);border-radius:50%;background:#fff;color:var(--text);font-size:22px;line-height:1;cursor:pointer}
 .pe-nav[hidden]{display:none}#pePrev{left:4px}#peNext{right:4px}
-#peStrip{flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 4px 6px}
+.pe-strip{position:relative;flex:none;min-width:0}
+.pe-side{position:absolute;z-index:3;top:4px;width:38px;height:74px;padding:0;border:1px solid var(--border2);border-radius:10px;background:#fff;color:var(--text);font-size:24px;line-height:1;box-shadow:0 0 12px 4px rgba(255,255,255,.85);cursor:pointer}
+.pe-side:hover{background:var(--gold-dim);color:var(--gold2)}
+.pe-side[hidden],.dragging .pe-side{display:none}#peStripL{left:0}#peStripR{right:0}
+#peStrip{display:flex;gap:6px;overflow-x:auto;padding:4px 4px 6px}
 .pe-th{position:relative;flex:none;width:98px;height:74px;border-radius:10px;background:var(--bg4)}
 .pe-go{display:block;width:100%;height:100%;padding:0;border:0;border-radius:10px;overflow:hidden;background:transparent;cursor:pointer}
 .pe-go img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1643,7 +1647,7 @@ body.box-on #navBox{display:flex}
 .bx-opt.on{border-color:var(--gold);background:var(--gold-dim)}
 .bx-foot .pe-open{border-color:#a9b9f5;color:var(--gold2);font-weight:700}
 body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
-@media(min-width:769px) and (max-height:760px){.pe-right{gap:12px;padding-block:10px}.pe-th{width:84px;height:62px}}
+@media(min-width:769px) and (max-height:760px){.pe-right{gap:12px;padding-block:10px}.pe-th{width:84px;height:62px}.pe-side{height:62px}}
 /* 낮은 화면(노트북)에서도 도구가 스크롤 없이 다 보이게 */
 @media(min-width:769px) and (max-height:820px){.pe-in .pe-right{gap:8px;padding-block:8px}.pe-in .pe-right .pe-f{gap:5px}.pe-in .pe-right .pe-seg button{min-height:32px}.pe-in .pe-right .btn{min-height:36px;height:36px}.pe-in .pe-right input[type=range]{height:24px}.pe-in #peAngVal{min-height:26px}.pe-in .pe-top{min-height:48px;padding-block:3px}.pe-in .pe-top button{min-height:40px}.pe-in .pe-foot{padding-block:7px}}
 @media(min-width:769px) and (max-height:700px){.pe-in .pe-right{gap:5px;padding-block:5px}.pe-in .pe-right .pe-f{gap:3px}.pe-in .pe-right .pe-seg{padding:2px}.pe-in .pe-right .pe-seg button{min-height:28px}.pe-in .pe-right .btn{min-height:32px;height:32px}.pe-in .pe-right input[type=range]{height:20px}}
@@ -3276,7 +3280,8 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <div class="pe-mid">
       <div id="peStage"><canvas id="peCanvas" width="1110" height="832"></canvas><span id="peChip"></span>
         <button type="button" class="pe-nav" id="pePrev" aria-label="이전 사진" onclick="peGo(-1)">‹</button><button type="button" class="pe-nav" id="peNext" aria-label="다음 사진" onclick="peGo(1)">›</button></div>
-      <div id="peStrip"></div>
+      <div class="pe-strip"><div id="peStrip"></div>
+        <button type="button" class="pe-side" id="peStripL" aria-label="왼쪽 사진 더 보기" onclick="peStripGo(-1)" hidden>‹</button><button type="button" class="pe-side" id="peStripR" aria-label="오른쪽 사진 더 보기" onclick="peStripGo(1)" hidden>›</button></div>
       <div class="pe-acts"><button type="button" class="btn" onclick="openPeTo('copy')">복사·이동</button><button type="button" class="btn" id="peSplit" onclick="splitPhotoEdit()">나누기</button><button type="button" class="btn" id="peMerge" onclick="openPeTo('merge')">합치기</button><button type="button" class="btn" onclick="_peDelete(_peGroup().ps)">모두 지우기</button><span id="peHint" role="status"></span></div>
     </div>
     <div class="pe-right">
@@ -12467,6 +12472,7 @@ function renderPhotoEdit(){
   strip.innerHTML=g.ps.map((q,n)=>`<div class="pe-th${n===i?' on':_pe.sel.has(q.id)?' sel':''}" draggable="true" data-p="${q.id}"><button type="button" class="pe-go" aria-label="${n+1}번 사진">${img(q,'')}</button>${n?'':'<i>대표</i>'}${q.edits?.ops?.length?'<i class="cov">가림</i>':''}<button type="button" class="pe-x" aria-label="${n+1}번 사진 지우기">✕</button></div>`).join('');
   strip.scrollLeft=sl;
   const on=strip.children[i];if(on&&_pe.shown!==p.id){const l=on.offsetLeft-strip.offsetLeft;if(l<sl||l+on.offsetWidth>sl+strip.clientWidth)strip.scrollLeft=l-strip.clientWidth/2+on.offsetWidth/2;_pe.shown=p.id;}
+  _peStripNav();
   $('peChip').textContent=`${i+1} / ${g.ps.length}${_pe.sel.size>1?`   ${_pe.sel.size}장 선택`:''}`;
   $('pePrev').hidden=!i;$('peNext').hidden=i===g.ps.length-1;
   $('peSplit').disabled=i===g.ps.length-1;$('peMerge').disabled=gs.length<2;
@@ -12695,6 +12701,18 @@ function _peToPick(id){
 function closePeTo(){$('mPeTo').classList.remove('open');$('photoEdit').focus();}
 function okPeTo(){const ps=_peSel(),to=[..._peTo.on],how=_peTo.how;closePeTo();how?_peMoveTo(ps,to[0]):_peCopyTo(ps,to);}
 
+// ── 사진 줄 양옆 버튼: 보이는 만큼 넘긴다. 더 볼 사진이 없는 쪽은 숨긴다 ──
+function _peStripNav(){
+  const s=$('peStrip');
+  $('peStripL').hidden=s.scrollLeft<=4;
+  $('peStripR').hidden=s.scrollLeft+s.clientWidth>=s.scrollWidth-4;
+}
+function peStripGo(d){
+  const s=$('peStrip'),one=(s.children[1]?.offsetLeft-s.children[0]?.offsetLeft)||104;
+  // 양옆 버튼에 가려진 사진이 다음 화면에서 온전히 보이게 한 장쯤 겹쳐서 넘긴다
+  s.scrollBy({left:d*Math.max(one,s.clientWidth-one),behavior:'smooth'});
+}
+
 // ── 끌어 놓기와 키 ──
 function _peWire(){
   const root=$('photoEdit'),cv=$('peCanvas'),strip=$('peStrip'),list=$('peList');
@@ -12707,6 +12725,7 @@ function _peWire(){
     if(e.ctrlKey){if(_peSet.tool)peSize(_peSet.size+(e.deltaY<0?6:-6));return;}
     if(Date.now()-wheelAt>120&&!_pe.draw){wheelAt=Date.now();peGo(e.deltaY<0?-1:1);}
   },{passive:false});
+  strip.addEventListener('scroll',_peStripNav,{passive:true});new ResizeObserver(_peStripNav).observe(strip);
   strip.addEventListener('wheel',e=>{if(e.deltaY){e.preventDefault();strip.scrollLeft+=e.deltaY;}},{passive:false});
   strip.addEventListener('click',e=>{const t=e.target.closest('.pe-th');if(!t)return;if(e.target.closest('.pe-x'))_peDelete(_peGroup().ps.filter(p=>p.id===t.dataset.p));else _pePick(t.dataset.p,e);});
   list.addEventListener('click',e=>{const t=e.target.closest('.pe-item');if(t&&!_pe.saving){_peOpenGroup(t.dataset.g);}});
