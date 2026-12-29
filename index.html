@@ -1526,6 +1526,8 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
 body.box-on #navBox{display:flex}
 #boxBadge{background:var(--gold)}
 .bx-bar1{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;color:var(--text3);font-size:14.5px}
+.pb-once{color:var(--text3);font-size:13px;white-space:nowrap}
+.bx-add{display:flex;align-items:center;gap:10px}
 #boxTop,#boxGroups{display:grid;gap:14px}
 #boxTop:not(:empty){margin-bottom:14px}
 .bx{padding-bottom:18px}
@@ -1577,8 +1579,8 @@ body.box-on #navBox{display:flex}
 #p-photobox.pe-in.on{display:flex;flex-direction:column;height:100%}
 .pe-in #photoEdit{position:relative;inset:auto;z-index:0;flex:1;min-height:440px;border:1px solid var(--border);border-radius:14px;box-shadow:none}
 .pe-in :is(.bx-bar1,#boxGroups,.pe-top h2,.pe-close){display:none}
-.pe-in .pe-top{gap:8px;padding:6px 10px}.pe-top .pe-add{margin-right:auto;border:1px solid var(--border2)}
-#photoEdit:not(.pe-in *) .pe-add{display:none}
+.pe-in .pe-top{gap:8px;padding:6px 10px}.pe-top .pb-once{margin-right:auto}.pe-top .pe-add{border:1px solid var(--border2)}
+#photoEdit:not(.pe-in *) :is(.pe-add,.pb-once){display:none}
 .pe-in #photoEdit.pe-none{flex:none;min-height:0}.pe-none :is(#peBody,.pe-foot){display:none}
 .pe-in #boxTop .bx-send{padding-block:12px}
 #peBody{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 264px}
@@ -1994,7 +1996,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <!-- 사진함 -->
     <div class="page" id="p-photobox">
       <div class="bx-bar1"><span>폰에서 보낸 사진이 저장하기 전까지 여기 있어요. 여러 장은 <span class="only-touch">사진을 꾹 누른 채</span><span class="only-mouse">누른 채</span> 쓸면 한꺼번에 골라져요. 나만 볼 수 있어요.</span>
-        <button type="button" class="btn" onclick="$('boxInput').click()">+ 사진 넣기</button>
+        <span class="bx-add"><button type="button" class="btn" onclick="$('boxInput').click()">+ 사진 넣기</button><small class="pb-once"></small></span>
         <input type="file" id="boxInput" accept="image/*" multiple style="display:none" onchange="addToPhotoBox(this.files)"></div>
       <div id="boxTop" role="status"></div>
       <div id="boxGroups"></div>
@@ -3271,7 +3273,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 <!-- 사진함 편집창 -->
 <div id="photoEdit" role="dialog" aria-label="매물 사진 편집" tabindex="-1" hidden>
   <div id="peBusy" role="status" hidden><div><b id="peBusyText"></b><div class="bx-bar"><i id="peBusyBar"></i></div><span>끝날 때까지 이 창을 닫지 마세요.</span></div></div>
-  <div class="pe-top"><h2>매물사진</h2><button type="button" class="btn pe-add" onclick="$('boxInput').click()">+ 사진 넣기</button>
+  <div class="pe-top"><h2>매물사진</h2><button type="button" class="btn pe-add" onclick="$('boxInput').click()">+ 사진 넣기</button><small class="pb-once"></small>
     <button type="button" onclick="openPeAgain()">다시 열기</button>
     <button type="button" onclick="openPeSet()">설정</button>
     <button type="button" class="pe-close" aria-label="편집창 닫기" onclick="closePhotoEdit()">✕</button></div>
@@ -11631,7 +11633,8 @@ async function loadPropertyThumbs(){
 // ═══════════════════════════════════════════════════════
 // 사진함: 폰에서 보낸 매물 사진이 매물에 들어가기 전까지 머무는 곳 (본인만)
 // ═══════════════════════════════════════════════════════
-const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=20,PB_ONCE=50;  // PB_MAX: 매물 하나, PB_ONCE: 한 번에 보내는 장수
+const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=20,PB_ONCE=100;  // PB_MAX: 매물 하나, PB_ONCE: 한 번에 보내는 장수
+document.querySelectorAll('.pb-once').forEach(el=>{el.textContent=`한 번에 ${PB_ONCE}장까지`;});
 // photos: 서버에 있는 사진, sel: 고른 사진, urls: 잠깐 쓰는 주소, queue: 이 기기에서 아직 못 보낸 사진
 let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0,rev:0};
 const _pbOn=()=>document.body.classList.contains('box-on')&&_cloudOn();
@@ -11755,7 +11758,7 @@ async function _pbShrink(file){
   return blob;
 }
 
-// 한 번에 50장까지. 넘으면 먼저 찍은 50장만 남긴다 (한 번에 고른 사진은 seq의 정수 부분이 같다)
+// 한 번에 PB_ONCE장까지. 넘으면 먼저 찍은 PB_ONCE장만 남긴다 (한 번에 고른 사진은 seq의 정수 부분이 같다)
 async function _pbCap(list){
   const m=new Map(),out=[];
   list.forEach(p=>{const k=p.raw?p.id:Math.floor(p.seq);m.has(k)?m.get(k).push(p):m.set(k,[p]);});
@@ -11914,7 +11917,7 @@ function renderPhotoBoxTop(){
   if(_pb.sending)h=`<div class="al-box bx-send"><h2>보내는 중이에요<span>${_pb.done} / ${_pb.total}장</span></h2><div class="bx-bar"><i style="width:${_pb.total?Math.round(_pb.done/_pb.total*100):0}%"></i></div><p>다 될 때까지 이 화면을 켜 두세요. 폰의 원본 사진은 그대로 있어요.</p></div>`;
   else if(left)h=`<div class="al-box bx-send"><h2>사진 ${left}장을 아직 못 보냈어요</h2><p>${escHtml(_pb.err||'이어서 보낼 수 있어요')}</p><button type="button" class="btn btn-gold" onclick="sendPhotoBox()">다시 보내기</button></div>`;
   else if(_pb.sent&&!_peWide.matches)h=`<div class="al-box bx-send"><h2>${_pb.sent}장 다 보냈어요</h2>${phone?'<p>PC에서 브로키드를 열고 사진함을 누르면 보여요.</p>':''}</div>`;
-  if(_pb.over)h+=`<div class="al-box bx-send"><h2>한 번에 ${PB_ONCE}장까지 올라가요</h2><p>먼저 찍은 ${PB_ONCE}장만 올리고, 나중에 찍은 ${_pb.over}장은 뺐어요. 빠진 사진은 한 번 더 보내주세요.</p></div>`;
+  if(_pb.over)h+=`<div class="al-box bx-send"><h2>한 번에 ${PB_ONCE}장까지 올라가요</h2><p>먼저 찍은 ${PB_ONCE}장만 올리고, 나중에 찍은 ${_pb.over}장은 뺐어요. 빠진 사진은 나눠서 한 번 더 올려주세요.</p></div>`;
   if(_pb.bad)h+=`<div class="al-box bx-send"><h2>${_pb.bad}장은 열 수 없는 사진이라 빠졌어요</h2><p>폰 카메라 설정에서 사진 형식을 JPG로 바꾸면 보낼 수 있어요.</p></div>`;
   if(phone&&!app&&!_pb.sending&&!_pb.sent)h+=`<div class="al-box bx-send"><h2>갤러리에서 바로 보내려면</h2>${_pbInstall?'<p>폰에 브로키드를 설치하면 갤러리의 공유 목록에 브로키드가 나와요.</p><button type="button" class="btn" onclick="installBrokid()">폰에 설치하기</button>':'<p>크롬 오른쪽 위 ⋮ 를 누르고 "홈 화면에 추가"에서 "설치"를 고르세요. 그러면 갤러리의 공유 목록에 브로키드가 나와요.</p>'}</div>`;
   el.innerHTML=h;
