@@ -777,7 +777,8 @@ html{overflow-x:hidden}
 body{font-size:14px;letter-spacing:-.01em}
 button,input,select,textarea{font-family:var(--font);letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.logo{border-bottom:none}
+.logo{border:0;background:none;width:100%;display:flex;align-items:center;gap:10px;font:inherit;text-align:left;cursor:pointer}
+.logo-txt>span{display:block}
 .logo-name{color:var(--text);font-weight:800;line-height:1.2}
 .logo-sub{letter-spacing:0;text-transform:none;margin-top:1px;color:var(--text3);white-space:nowrap}
 .ns{letter-spacing:0}
@@ -1550,7 +1551,7 @@ button.fc-row:hover{background:var(--bg3)}
 @media(min-width:769px) and (max-width:1020px){
   .compact .sidebar{width:68px;min-width:68px}
   .compact .logo{justify-content:center;padding:10px 0 4px}
-  .compact .logo>div,.compact .sf :is(#sfName,#sfJobTitle){display:none}
+  .compact .logo-txt,.compact .sf :is(#sfName,#sfJobTitle){display:none}
   .compact .ns{height:0;padding:0!important;margin:0;overflow:hidden}
   .compact .ns-rare{margin:5px 8px}
   .compact .sf{padding:8px 4px}
@@ -1898,16 +1899,16 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 
 <div class="app" id="mainApp" style="display:none">
 <div class="sidebar" id="sidebar">
-  <div class="logo" style="display:flex;align-items:center;gap:10px">
-    <svg width="36" height="36" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
+  <button type="button" class="logo" aria-label="Brokid, 일정관리로 가기" title="일정관리로 가기" onclick="goHome()">
+    <svg aria-hidden="true" width="36" height="36" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0">
       <path d="M 40 10 L 68 32 L 68 68 L 12 68 L 12 32 Z" fill="#3f5bd9" stroke="#3f5bd9" stroke-width="6" stroke-linejoin="round"/>
       <text x="40" y="58" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
     </svg>
-    <div>
-      <div class="logo-name" style="font-size:19px">Brokid</div>
-      <div class="logo-sub">부동산 중개 보조 시스템</div>
-    </div>
-  </div>
+    <span class="logo-txt">
+      <span class="logo-name" style="font-size:19px">Brokid</span>
+      <span class="logo-sub">부동산 중개 보조 시스템</span>
+    </span>
+  </button>
   <nav class="nav">
     <div class="ns">매일 쓰는 메뉴</div>
     <div class="ni on" onclick="go('schedule',this)">
@@ -4319,6 +4320,7 @@ function showDayHoliday(id,ds){const el=$(id);if(el)el.textContent=holidayName(d
 let curPage='schedule';
 function go(id,el){
   const was=curPage;
+  _navPush(id);
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
   $('p-'+id).classList.add('on');
@@ -4341,6 +4343,54 @@ function go(id,el){
   else if(id==='admin')renderAdminDashboard();
   closeMobileMenu();
 }
+
+const navEl=id=>document.querySelector(`.ni[onclick^="go('${id}'"]`);
+function goHome(){go('schedule',navEl('schedule'));}
+
+// ── 브라우저의 뒤로·앞으로: 브로키드 안에서 메뉴를 오간다 ──
+// 0번 칸은 나가기 전에 한 번 붙잡는 자리, 1번부터가 본 메뉴다. 주소는 바꾸지 않는다
+const _nav={i:-1,back:false,timer:null};
+const _navOn=()=>!!currentUser&&!_sharedKey();
+function _navStart(){
+  if(_nav.i>0||!_navOn())return;
+  const i=history.state?.brokid;
+  if(i>0)_nav.i=i;  // 새로고침: 있던 칸에서 이어간다
+  else{history.replaceState({brokid:0},'');_nav.i=0;}
+  _nav.i?history.replaceState({brokid:_nav.i,page:curPage},''):_navPush(curPage,true);
+}
+function _navPush(id,force){
+  if(_nav.back||_nav.i<0||(!force&&id===curPage))return;
+  clearTimeout(_nav.timer);
+  _nav.i++;history.pushState({brokid:_nav.i,page:id},'');
+}
+// 로그아웃: 앞사람이 보던 메뉴로 돌아가지 않게 맨 앞으로
+function _navStop(){
+  clearTimeout(_nav.timer);
+  if(_nav.i>0)history.go(-_nav.i);
+  _nav.i=-1;
+}
+const _navRearm=()=>{if(_nav.i===0&&_navOn())history.go(1);};
+window.addEventListener('popstate',e=>{
+  const i=e.state?.brokid;
+  if(_nav.i<0||i===undefined||i===_nav.i)return;
+  // 열린 창이 있으면 그 창만 닫고 메뉴는 그대로 둔다
+  if(_closeTop(true)){history.go(_nav.i-i);return;}
+  const was=_nav.i;
+  _nav.i=i;clearTimeout(_nav.timer);
+  if(i===0){
+    toast('한 번 더 누르면 브로키드에서 나갑니다');
+    _nav.timer=setTimeout(_navRearm,4000);
+    return;
+  }
+  if(was===0){history.replaceState({brokid:i,page:curPage},'');return;}
+  const el=navEl(e.state.page),ok=el&&getComputedStyle(el).display!=='none';
+  const id=ok?e.state.page:'schedule';
+  if(id===curPage)return;
+  _nav.back=true;
+  try{go(id,ok?el:navEl(id));}finally{_nav.back=false;}
+});
+// 나가지 않고 화면을 누르면 다시 붙잡을 수 있게 돌려놓는다
+document.addEventListener('click',()=>{if(_nav.i===0)setTimeout(_navRearm);},true);
 
 function toggleMobileMenu(){
   const sb=$('sidebar');
@@ -9148,6 +9198,56 @@ function closeClientDelChoice(){
   $('mClientDelChoice').classList.remove('open');
 }
 
+// 맨 위에 열린 창 하나를 닫는다. 열린 창이 있었으면 true (묻고 나서 안 닫은 경우도). back: 브라우저의 뒤로·앞으로로 부름
+function _closeTop(back){
+  if($('mConfirm').classList.contains('open')){
+    window.__confirmCallback=null;
+    $('mConfirm').classList.remove('open');
+  }
+  // 위에 떠 있는 창부터 닫는다
+  else if($('mClientDelChoice').classList.contains('open'))closeClientDelChoice();
+  else if($('mQr').classList.contains('open'))closeQr();
+  else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
+  else if($('mBoxPick').classList.contains('open'))closeBoxPick();
+  else if($('mBoxView').classList.contains('open'))closeBoxView();
+  else if($('mPeTo').classList.contains('open'))closePeTo();
+  else if($('mPeAsk').classList.contains('open'))_peAnswer('');
+  else if($('mPeSet').classList.contains('open'))$('mPeSet').classList.remove('open');
+  else if($('mPeAgain').classList.contains('open'))$('mPeAgain').classList.remove('open');
+  else if($('mEvent').classList.contains('open'))askClose('mEvent');
+  else if($('mClient').classList.contains('open'))askClose('mClient');
+  else if($('mContact').classList.contains('open'))askClose('mContact');
+  else if($('mContract').classList.contains('open'))askClose('mContract');
+  else if($('mProperty').classList.contains('open'))askClose('mProperty');
+  // Esc는 적은 내용이 사라지지 않게 이 두 창을 닫지 않는다
+  else if($('mContactDone').classList.contains('open')){if(back&&!_logSaving&&okLeave('mContactDone'))closeContactDone();}
+  else if($('mKakao').classList.contains('open')){if(back)closeKakao();}
+  else if($('mEvDetail').classList.contains('open'))closeEventDetail();
+  else if($('mClientView').classList.contains('open'))closeClientSheet();
+  else if($('mProfile').classList.contains('open')){if(!back||okLeave('mProfile'))closeProfileModal();}
+  else if($('mRatio').classList.contains('open')){if(!back||okLeave('mRatio'))closeRatioModal();}
+  else if($('mAuth').classList.contains('open'))closeAuthModal();
+  else if($('mForgotPassword').classList.contains('open'))closeForgotPasswordModal();
+  else if($('mNewPassword').classList.contains('open'))closeNewPasswordModal();
+  else if($('mDeleteAccount').classList.contains('open')){if(!window._isDeletingAccount)closeDeleteAccountModal();}
+  else if($('mTeamNoticeEdit')?.classList.contains('open')){if(!back||okLeave('mTeamNoticeEdit'))closeTeamNoticeForm();}
+  else if(back&&document.querySelector('.modal.open')){const m=document.querySelector('.modal.open');if(okLeave(m.id))m.classList.remove('open');}
+  else if(back&&_pe.open){if(_pe.saving)toast('저장하는 중입니다. 잠시만 기다려주세요');else closePhotoEdit();}
+  else if(back&&$('sidebar').classList.contains('open'))closeMobileMenu();
+  else if(mpOpen)closeMP();
+  else if(qpDate)closeQuickPop();
+  else return false;
+  return true;
+}
+// FORMS에 없는 창: 연 뒤에 손댄 칸이 있으면 뒤로가기로 닫기 전에 물어본다
+const okLeave=id=>!$(id)._touched||confirm('저장하지 않고 닫을까요?');
+{
+  const touch=e=>{const m=e.target.closest?.('.modal');if(m&&(e.type!=='click'||e.target.closest('.pick-btn')))m._touched=true;};
+  ['input','change','click'].forEach(t=>document.addEventListener(t,touch,true));
+  const seen=new MutationObserver(l=>l.forEach(({target:m,oldValue})=>{if(m.classList.contains('open')&&!/\bopen\b/.test(oldValue||''))m._touched=false;}));
+  document.querySelectorAll('.modal').forEach(m=>seen.observe(m,{attributes:true,attributeFilter:['class'],attributeOldValue:true}));
+}
+
 document.addEventListener('keydown',e=>{
   // 랜딩 페이지 인증 폼에서 Enter 키 처리
   if(e.key==='Enter'){
@@ -9167,39 +9267,7 @@ document.addEventListener('keydown',e=>{
       return;
     }
   }
-  if(e.key==='Escape'){
-    if($('mConfirm').classList.contains('open')){
-      window.__confirmCallback=null;
-      $('mConfirm').classList.remove('open');
-    }
-    // 위에 떠 있는 창부터 닫는다
-    else if($('mClientDelChoice').classList.contains('open'))closeClientDelChoice();
-    else if($('mQr').classList.contains('open'))closeQr();
-    else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
-    else if($('mBoxPick').classList.contains('open'))closeBoxPick();
-    else if($('mBoxView').classList.contains('open'))closeBoxView();
-    else if($('mPeTo').classList.contains('open'))closePeTo();
-    else if($('mPeAsk').classList.contains('open'))_peAnswer('');
-    else if($('mPeSet').classList.contains('open'))$('mPeSet').classList.remove('open');
-    else if($('mPeAgain').classList.contains('open'))$('mPeAgain').classList.remove('open');
-    else if($('mEvent').classList.contains('open'))askClose('mEvent');
-    else if($('mClient').classList.contains('open'))askClose('mClient');
-    else if($('mContact').classList.contains('open'))askClose('mContact');
-    else if($('mContract').classList.contains('open'))askClose('mContract');
-    else if($('mProperty').classList.contains('open'))askClose('mProperty');
-    else if($('mContactDone').classList.contains('open')||$('mKakao').classList.contains('open')){}  // 적은 내용이 사라지지 않게 ✕로만 닫는다
-    else if($('mEvDetail').classList.contains('open'))closeEventDetail();
-    else if($('mClientView').classList.contains('open'))closeClientSheet();
-    else if($('mProfile').classList.contains('open'))closeProfileModal();
-    else if($('mRatio').classList.contains('open'))closeRatioModal();
-    else if($('mAuth').classList.contains('open'))closeAuthModal();
-    else if($('mForgotPassword').classList.contains('open'))closeForgotPasswordModal();
-    else if($('mNewPassword').classList.contains('open'))closeNewPasswordModal();
-    else if($('mDeleteAccount').classList.contains('open'))closeDeleteAccountModal();
-    else if($('mTeamNoticeEdit')?.classList.contains('open'))closeTeamNoticeForm();
-    else if(mpOpen)closeMP();
-    else if(qpDate)closeQuickPop();
-  }
+  if(e.key==='Escape')_closeTop();
 });
 
 // 비율 input 실시간 업데이트
@@ -9226,6 +9294,8 @@ let currentProfile = null;
 let currentOrganization = null;
 let _authInitialized = false;  // 프로필/조직 fetch 완료 여부
 let _authReady = null;         // 진행 중인 프로필/조직 fetch
+// 이미 로그인된 채로 열었는지 (새로고침 때는 "로그인되었습니다"를 띄우지 않는다)
+let _hadSession = Object.keys(localStorage).some(k=>/^sb-.+-auth-token$/.test(k));
 let _dataLoaded = false;       // Supabase 데이터 로드 완료 여부
 let _authCreateFailed = false; // 첫 로그인의 프로필·사무소 만들기가 실패함 (두 개 생기지 않게 자동으로는 다시 하지 않음)
 
@@ -9307,6 +9377,7 @@ async function checkExistingSession(){
       await handleSignedIn(session.user);
     } else {
       console.log('ℹ️ 로그인 안 됨 (로컬 모드)');
+      _hadSession = false;
       updateAuthUI(null);
       showSupabaseStatus('info', '로그인하면 내 자료를 볼 수 있어요');
     }
@@ -9388,7 +9459,8 @@ async function handleSignedIn(user){
     return;
   }
   _loadFail.delete('office');
-  if(!_dataLoaded)showSupabaseStatus('success', `${user.email} 로그인됨`);
+  if(!_dataLoaded&&!_hadSession&&!_loadRetrying)showSupabaseStatus('success','로그인되었습니다');
+  _navStart();
 
   // 데이터 로드는 한 번만 (프로필·조직이 준비된 뒤에만)
   if(!_dataLoaded && isUserLoggedIn()){
@@ -9401,7 +9473,7 @@ async function handleSignedIn(user){
   // 이메일 인증 완료 환영 메시지
   if(window._emailVerified){
     window._emailVerified = false;
-    history.replaceState(null,'',window.location.pathname);
+    history.replaceState(history.state,'',window.location.pathname);
     setTimeout(()=>toast('🎉 이메일 인증이 완료되었습니다! Brokid에 오신 것을 환영합니다.'),600);
   }
 }
@@ -9615,7 +9687,7 @@ async function loadDataFromSupabase(keys){
   _loadPending=need;
   if(!keys)_loadFail.clear();
   renderLoadNotice();
-  if(!keys)showSupabaseStatus('info','자료를 불러오는 중이에요');
+  if(!keys&&!clients.length&&!events.length){renderClients();drawCal();}  // 처음 쓰는 PC: 빈 목록 대신 "불러오는 중"
 
   // 하나가 실패해도 나머지는 불러온다
   const got={};
@@ -9659,7 +9731,7 @@ async function loadDataFromSupabase(keys){
     _planLoadRetry();
   }else{
     _loadTries=0;clearTimeout(_loadTimer);
-    showSupabaseStatus('success',`고객 ${clients.length}명 · 일정 ${events.length}개 · 계약 ${contracts.filter(ct=>ct._supabase).length}건을 불러왔어요`);
+    if(keys||_loadRetrying)showSupabaseStatus('success','자료를 모두 불러왔어요');  // 못 불러왔다가 다시 불러왔을 때만
   }
 }
 function _refreshAfterLoad(need){
@@ -9698,7 +9770,7 @@ function _withTimeout(query,ms=30000){
 }
 const _loadFailed=k=>_loadFail.has(k)||_loadFail.has('office');
 // 빈 목록 문구: 못 불러온 목록을 "없다"고 말하지 않는다
-const _emptyText=(k,text)=>[].concat(k).some(_loadFailed)?'불러오지 못했어요. 지워진 것은 아니에요. 위의 "다시 불러오기"를 눌러주세요.':text;
+const _emptyText=(k,text)=>[].concat(k).some(_loadFailed)?'불러오지 못했어요. 지워진 것은 아니에요. 위의 "다시 불러오기"를 눌러주세요.':[].concat(k).some(x=>_loadPending.has(x))?'불러오는 중이에요.':text;
 // 계약·일정·수수료가 다 있어야 계약을 만들거나 고칠 수 있다 (없으면 같은 계약이 또 생기거나 잔금 일정과의 연결이 끊김). 막아야 하면 이유를 돌려준다
 function contractBlock(){
   const keys=['contracts','events','payments'];
@@ -10865,6 +10937,8 @@ async function deleteClientFromSupabase(clientId){
 }
 
 function handleSignedOut(){
+  _navStop();
+  _hadSession = false;
   currentUser = null;
   currentProfile = null;
   currentOrganization = null;
@@ -11961,7 +12035,7 @@ async function checkPhotoBox(){
 }
 // 공유로 열렸는지 (sw.js가 /?box=장수 로 연다)
 const _pbShared=()=>new URLSearchParams(location.search).get('box');
-const _pbClearShared=()=>history.replaceState(null,'',location.pathname);
+const _pbClearShared=()=>history.replaceState(history.state,'',location.pathname);
 window.addEventListener('load',()=>setTimeout(()=>{if(_pbShared()&&!currentUser)toast('로그인하면 고른 사진을 이어서 보내요');},2500));
 
 // ── 폰에 설치 (설치해야 갤러리의 공유 목록에 브로키드가 나온다) ──
