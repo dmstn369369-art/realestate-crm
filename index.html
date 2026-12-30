@@ -9742,14 +9742,15 @@ function _refreshAfterLoad(need){
 // ─── 불러오기 실패: 안내 띠를 띄우고 못 불러온 것만 다시 불러온다 ───
 const LOAD_LABEL={office:'자료',clients:'고객 목록',events:'일정',logs:'연락 기록',contracts:'계약',payments:'수수료',properties:'매물',contacts:'전화번호부'};
 const LOAD_KEYS=Object.keys(LOAD_LABEL).filter(k=>k!=='office');  // office: 로그인 직후의 프로필·사무소 조회
+// 서버는 한 번에 1,000건까지만 준다. 목록은 반드시 _fetchAll로 끝까지 읽고, 순서 끝에 id를 붙인다 (.limit(10000)으로는 늘어나지 않음)
 const LOAD_QUERY={
-  clients:()=>supabaseClient.from('clients').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).limit(10000),
-  events:()=>supabaseClient.from('events').select('*').eq('user_id',currentUser.id).order('event_date',{ascending:true}).limit(10000),
+  clients:()=>_fetchAll(()=>supabaseClient.from('clients').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}).order('id')),
+  events:()=>_fetchAll(()=>supabaseClient.from('events').select('*').eq('user_id',currentUser.id).order('event_date',{ascending:true}).order('id')),
   logs:()=>_fetchAll(()=>supabaseClient.from('client_logs').select('*').eq('user_id',currentUser.id).order('id')),
-  contracts:()=>supabaseClient.from('contracts').select('*').eq('user_id',currentUser.id).order('balance_date',{ascending:false}).limit(10000),
-  payments:()=>supabaseClient.from('payments').select('*').eq('user_id',currentUser.id).limit(10000),
-  properties:()=>supabaseClient.from('properties').select('*').eq('organization_id',currentOrganization.id).order('created_at',{ascending:false}).limit(10000),
-  contacts:()=>_fetchAll(()=>supabaseClient.from('contacts').select('*').eq('user_id',currentUser.id).order('name',{ascending:true}))
+  contracts:()=>_fetchAll(()=>supabaseClient.from('contracts').select('*').eq('user_id',currentUser.id).order('balance_date',{ascending:false}).order('id')),
+  payments:()=>_fetchAll(()=>supabaseClient.from('payments').select('*').eq('user_id',currentUser.id).order('id')),
+  properties:()=>_fetchAll(()=>supabaseClient.from('properties').select('*').eq('organization_id',currentOrganization.id).order('created_at',{ascending:false}).order('id')),
+  contacts:()=>_fetchAll(()=>supabaseClient.from('contacts').select('*').eq('user_id',currentUser.id).order('name',{ascending:true}).order('id'))
 };
 const LOAD_RETRY_MS=[5000,15000,45000];  // 자동으로 다시 불러오는 간격. 그 뒤에는 버튼이나 인터넷이 다시 연결될 때
 const _loadFail=new Set();     // 불러오지 못한 것
@@ -9889,11 +9890,7 @@ async function syncPropertiesFromCloud(){
   );
   if(!canUseCloud)return;
   try{
-    const{data,error}=await supabaseClient.from('properties')
-      .select('*')
-      .eq('organization_id',currentOrganization.id)
-      .order('created_at',{ascending:false})
-      .limit(10000);
+    const{data,error}=await LOAD_QUERY.properties();
     if(error){console.warn('[syncProps] 조회 오류:',error.message);return;}
     if(!currentUser)return; // 조회 중 로그아웃하면 PC에 다시 남기지 않음
     properties=(data||[]).map(p=>({
@@ -10186,11 +10183,11 @@ async function loadTeamSchedule(){
   const dayList=$('teamDayEvList');
   if(dayList)dayList.innerHTML='<div class="empty">로딩 중...</div>';
   try{
-    const {data,error}=await supabaseClient.from('events')
+    const {data,error}=await _fetchAll(()=>supabaseClient.from('events')
       .select('id,user_id,event_date,event_type,event_time')
       .in('user_id',teamIds)
       .in('event_type',['inip','meeting','deposit','sign','balance'])
-      .order('event_date',{ascending:true}).limit(10000);
+      .order('event_date',{ascending:true}).order('id'));
     if(error)throw error;
     _teamScheduleEvents=(data||[]).map(e=>({
       ...e,
@@ -10547,8 +10544,8 @@ async function loadTeamMembers(){
   const memberIds=members.map(m=>m.id).filter(Boolean);
   let rawEvents=[];
   if(memberIds.length>0){
-    rawEvents=await safe(supabaseClient.from('events').select('user_id,event_date,event_type')
-      .in('user_id',memberIds).in('event_type',['inip','meeting','sign','balance']),'events');
+    rawEvents=await safe(_fetchAll(()=>supabaseClient.from('events').select('user_id,event_date,event_type')
+      .in('user_id',memberIds).in('event_type',['inip','meeting','sign','balance']).order('id')),'events');
   }
   console.log(`[loadTeamMembers] 프로필 ${members.length}명, 실적 이벤트 ${rawEvents.length}건`);
   _teamMemberMap={};members.forEach(m=>{_teamMemberMap[m.id]=m.name||'';});
@@ -11907,8 +11904,8 @@ async function loadStorageUsage(){
     typeof currentUser!=='undefined'&&currentUser!==null;
   if(!canUseCloud)return 0;
   try{
-    const{data,error}=await supabaseClient.from('property_photos')
-      .select('file_size,property_id').eq('user_id',currentUser.id);
+    const{data,error}=await _fetchAll(()=>supabaseClient.from('property_photos')
+      .select('file_size,property_id').eq('user_id',currentUser.id).order('id'));
     if(error)return 0;
     _storageUsedBytes=(data||[]).reduce((s,r)=>s+(r.file_size||0),0);
     const propSet=new Set((data||[]).map(r=>String(r.property_id)));
@@ -11955,10 +11952,14 @@ async function loadPropertyThumbs(){
   const ids=properties.filter(p=>p._supabase).map(p=>p.id);
   if(!ids.length)return;
   try{
-    const{data,error}=await supabaseClient.from('property_photos')
+    // 매물 번호를 한꺼번에 보내면 주소가 너무 길어지므로 100개씩 나눈다
+    const parts=[];
+    for(let i=0;i<ids.length;i+=100)parts.push(ids.slice(i,i+100));
+    const got=await Promise.all(parts.map(part=>_fetchAll(()=>supabaseClient.from('property_photos')
       .select('property_id,photo_url,display_order')
-      .in('property_id',ids).eq('display_order',0);
-    if(error||!data)return;
+      .in('property_id',part).eq('display_order',0).order('id'))));
+    const data=got.flatMap(r=>r.data||[]);
+    if(!data.length)return;
     data.forEach(r=>{_propThumbs[String(r.property_id)]=r.photo_url;});
     if(curPage==='properties'){
       data.forEach(r=>{
@@ -14092,9 +14093,9 @@ async function renderAdminDashboard(){
     const results=await Promise.all([
       supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}),
       supabaseClient.from('organizations').select('*'),
-      supabaseClient.from('clients').select('id,organization_id,created_at'),
-      supabaseClient.from('contracts').select('id,organization_id,created_at'),
-      supabaseClient.from('payments').select('id,organization_id,amount,payment_date'),
+      _fetchAll(()=>supabaseClient.from('clients').select('id,organization_id,created_at').order('id')),
+      _fetchAll(()=>supabaseClient.from('contracts').select('id,organization_id,created_at').order('id')),
+      _fetchAll(()=>supabaseClient.from('payments').select('id,organization_id,amount,payment_date').order('id')),
       supabaseClient.from('inquiries').select('*').order('created_at',{ascending:false})
     ]);
     const names=['profiles','organizations','clients','contracts','payments','inquiries'];
