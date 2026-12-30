@@ -149,7 +149,13 @@ const canUseCloud = (
 |------|------|
 | `user_id = auth.uid()` | 본인 일정 조회 (기본) |
 | `am_i_owner()` + `profiles.organization_id = my_org_id()` | 팀장이 같은 사무소 팀원 일정 조회 (2026-11 추가) |
-| `is_admin()` | 관리자 — 전 사무소 일정 열람 가능 |
+
+### 운영자(관리자) 권한 (2026-12-30, `supabase/operator_access.sql`)
+
+- 관리자 계정도 **다른 회원의 고객·일정·계약·수수료·매물 내용은 볼 수 없다**. 이 표들에 `is_admin()` 조회 규칙을 다시 넣지 말 것
+- 관리자가 보는 것: 회원 정보(`profiles`), 사무소, 문의, 공지, 회원별 고객·계약 **건수**(`admin_member_counts()`, 관리자가 아니면 거절)
+- 건수를 못 불러오면 0이 아니라 `-`로 보여준다
+- Supabase 관리 화면의 소유자는 여전히 자료를 볼 수 있다. "운영자도 볼 수 없다"고 단정해서 안내하지 말 것
 
 ### organizations 조회 권한(RLS)
 

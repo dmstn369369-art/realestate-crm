@@ -2789,11 +2789,10 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           </div>
 
           <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:10px;margin-top:20px">전체 통계</div>
-          <div class="set-grid" style="grid-template-columns:repeat(5,1fr);margin-bottom:0">
+          <div class="set-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
             <div class="stat s-gold"><div class="stat-label">총 사무소</div><div class="stat-val" id="adm-total-orgs">-</div><div class="stat-sub">개</div></div>
             <div class="stat s-blue"><div class="stat-label">총 고객</div><div class="stat-val" id="adm-total-clients">-</div><div class="stat-sub">명</div></div>
             <div class="stat s-green"><div class="stat-label">총 계약</div><div class="stat-val" id="adm-total-contracts">-</div><div class="stat-sub">건</div></div>
-            <div class="stat s-orange"><div class="stat-label">이번달 거래액</div><div class="stat-val" id="adm-month-fee" style="font-size:16.5px">-</div></div>
             <div class="stat"><div class="stat-label">총 문의</div><div class="stat-val" id="adm-total-inq">-</div><div class="stat-sub">건</div></div>
           </div>
 
@@ -2827,7 +2826,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           </div>
           <div class="tbl-wrap">
             <table class="admin-tbl">
-              <thead><tr><th>이메일</th><th>이름</th><th>사무소</th><th>가입일</th><th>최근활동</th><th>고객</th><th>계약</th><th>거래액</th><th>상태</th></tr></thead>
+              <thead><tr><th>이메일</th><th>이름</th><th>사무소</th><th>가입일</th><th>최근활동</th><th>고객</th><th>계약</th><th>상태</th></tr></thead>
               <tbody id="adminUsersTable"></tbody>
             </table>
           </div>
@@ -2839,7 +2838,6 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
             <div class="chart-wrap"><div class="chart-title">일별 신규 가입 (최근 30일)</div><canvas id="chartSignups" height="200" class="chart-canvas"></canvas></div>
             <div class="chart-wrap"><div class="chart-title">💬 카테고리별 문의</div><canvas id="chartInquiries" height="200" class="chart-canvas"></canvas></div>
             <div class="chart-wrap"><div class="chart-title">사무소별 고객 수 TOP10</div><canvas id="chartOrgClients" height="200" class="chart-canvas"></canvas></div>
-            <div class="chart-wrap"><div class="chart-title">월별 수수료 (최근 6개월, 만원)</div><canvas id="chartMonthlyFee" height="200" class="chart-canvas"></canvas></div>
           </div>
         </div>
       </div>
@@ -14069,7 +14067,9 @@ async function submitAdminReply(){
 // ═══════════════════════════════════════════════════════
 
 let adminTab='dashboard';
-let allProfiles=[],allOrgs=[],allClients=[],allContracts=[],allPayments=[],allInquiries=[];
+let allProfiles=[],allOrgs=[],allInquiries=[];
+// 회원별 고객·계약 건수 {회원 id:{clients,contracts}}. 못 불러오면 null (0으로 보여주지 않는다)
+let adminCounts=null;
 let adminCharts={};
 const thirtyDaysAgo=()=>new Date(Date.now()-30*24*3600*1000).toISOString();
 
@@ -14093,17 +14093,16 @@ async function renderAdminDashboard(){
     const results=await Promise.all([
       supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}),
       supabaseClient.from('organizations').select('*'),
-      _fetchAll(()=>supabaseClient.from('clients').select('id,organization_id,created_at').order('id')),
-      _fetchAll(()=>supabaseClient.from('contracts').select('id,organization_id,created_at').order('id')),
-      _fetchAll(()=>supabaseClient.from('payments').select('id,organization_id,amount,payment_date').order('id')),
+      supabaseClient.rpc('admin_member_counts'),
       supabaseClient.from('inquiries').select('*').order('created_at',{ascending:false})
     ]);
-    const names=['profiles','organizations','clients','contracts','payments','inquiries'];
+    const names=['profiles','organizations','admin_member_counts','inquiries'];
     results.forEach(({data,error},i)=>{
       if(error) console.error(`[Admin] ${names[i]} 조회 실패:`,{code:error.code,message:error.message,details:error.details,hint:error.hint});
     });
-    const[{data:profiles},{data:orgs},{data:cls},{data:cts},{data:pays},{data:inqs}]=results;
-    allProfiles=profiles||[];allOrgs=orgs||[];allClients=cls||[];allContracts=cts||[];allPayments=pays||[];allInquiries=inqs||[];
+    const[{data:profiles},{data:orgs},{data:cnts},{data:inqs}]=results;
+    allProfiles=profiles||[];allOrgs=orgs||[];allInquiries=inqs||[];
+    adminCounts=cnts?Object.fromEntries(cnts.map(c=>[c.user_id,c])):null;
     _adminStatus(null);
     setAdminTab(adminTab,$('adminTab_'+adminTab));
   }catch(err){
@@ -14123,21 +14122,22 @@ function setAdminTab(tab,el){
   else if(tab==='stats')renderAdminStats();
 }
 
+// 회원 자료는 관리자도 읽지 못하므로 서버가 세어 준 건수만 쓴다
+function _adminCount(userId,key){return adminCounts?Number(adminCounts[userId]?.[key]||0):'-';}
+function _adminCountSum(key){return adminCounts?Object.values(adminCounts).reduce((s,c)=>s+Number(c[key]||0),0):'-';}
+
 function renderAdminSummary(){
   const today=new Date().toISOString().slice(0,10);
-  const thisMonth=new Date().toISOString().slice(0,7);
   const todaySignups=allProfiles.filter(p=>(p.created_at||'').slice(0,10)===today).length;
   const totalUsers=allProfiles.length;
   const pendingInq=allInquiries.filter(i=>i.status==='pending').length;
-  const monthFee=allPayments.filter(p=>(p.payment_date||'').startsWith(thisMonth)).reduce((s,p)=>s+(Number(p.amount)||0),0);
   if($('adm-today-signups'))$('adm-today-signups').textContent=todaySignups;
   if($('adm-total-users'))$('adm-total-users').textContent=totalUsers;
   if($('adm-pending-inq')){$('adm-pending-inq').textContent=pendingInq;$('adm-pending-inq').className='admin-stat-val'+(pendingInq>0?' red':'');}
   const pc=$('adm-pending-card');if(pc){pc.className='admin-stat'+(pendingInq>0?' red':'');}
   if($('adm-total-orgs'))$('adm-total-orgs').textContent=allOrgs.length;
-  if($('adm-total-clients'))$('adm-total-clients').textContent=allClients.length;
-  if($('adm-total-contracts'))$('adm-total-contracts').textContent=allContracts.length;
-  if($('adm-month-fee'))$('adm-month-fee').textContent=wonText(monthFee);
+  if($('adm-total-clients'))$('adm-total-clients').textContent=_adminCountSum('clients');
+  if($('adm-total-contracts'))$('adm-total-contracts').textContent=_adminCountSum('contracts');
   if($('adm-total-inq'))$('adm-total-inq').textContent=allInquiries.length;
 }
 
@@ -14152,12 +14152,10 @@ function renderUserManagement(){
   if(flt==='active')list=list.filter(p=>(p.updated_at||p.created_at||'')>=ago30);
   else if(flt==='inactive')list=list.filter(p=>(p.updated_at||p.created_at||'')<ago30);
   list.sort((a,b)=>((b[srt]||'')).localeCompare((a[srt]||'')));
-  if(!list.length){wrap.innerHTML='<tr><td colspan="9" class="empty">사용자가 없습니다</td></tr>';return;}
+  if(!list.length){wrap.innerHTML='<tr><td colspan="8" class="empty">사용자가 없습니다</td></tr>';return;}
   wrap.innerHTML=list.map(p=>{
     const org=allOrgs.find(o=>o.id===p.organization_id);
-    const cc=allClients.filter(c=>c.organization_id===p.organization_id).length;
-    const ctc=allContracts.filter(c=>c.organization_id===p.organization_id).length;
-    const fee=allPayments.filter(py=>py.organization_id===p.organization_id).reduce((s,py)=>s+(Number(py.amount)||0),0);
+    const cc=_adminCount(p.id,'clients'),ctc=_adminCount(p.id,'contracts');
     const dt=p.created_at?new Date(p.created_at).toLocaleDateString('ko-KR'):'-';
     const upd=p.updated_at?new Date(p.updated_at).toLocaleDateString('ko-KR'):'-';
     const active=(p.updated_at||p.created_at||'')>=ago30;
@@ -14166,7 +14164,6 @@ function renderUserManagement(){
       <td style="color:var(--text);font-weight:500">${escHtml(p.name||'-')}</td>
       <td>${escHtml(org?.name||'-')}</td><td>${dt}</td><td>${upd}</td>
       <td style="text-align:center">${cc}</td><td style="text-align:center">${ctc}</td>
-      <td style="color:var(--gold)">${fee?wonText(Math.round(fee/10000)*10000):'-'}</td>
       <td><span class="inq-status ${active?'completed':'pending'}">${active?'활성':'비활성'}</span></td>
     </tr>`;
   }).join('');
@@ -14175,16 +14172,13 @@ function renderUserManagement(){
 function openAdminUserDetail(profileId){
   const p=allProfiles.find(x=>x.id===profileId);if(!p)return;
   const org=allOrgs.find(o=>o.id===p.organization_id);
-  const uc=allClients.filter(c=>c.organization_id===p.organization_id).length;
-  const utc=allContracts.filter(c=>c.organization_id===p.organization_id).length;
-  const fee=allPayments.filter(py=>py.organization_id===p.organization_id).reduce((s,py)=>s+(Number(py.amount)||0),0);
+  const uc=_adminCount(p.id,'clients'),utc=_adminCount(p.id,'contracts');
   const el=$('adminUserDetailContent');if(!el)return;
   el.innerHTML=`
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
       <div class="stat s-gold"><div class="stat-label">이름</div><div style="font-size:16.5px;font-weight:700;color:var(--text)">${escHtml(p.name||'-')}</div></div>
       <div class="stat s-blue"><div class="stat-label">이메일</div><div style="font-size:13px;color:var(--text);word-break:break-all">${escHtml(p.email||'-')}</div></div>
-      <div class="stat s-green"><div class="stat-label">사무소</div><div style="font-size:15px;font-weight:600;color:var(--text)">${escHtml(org?.name||'-')}</div></div>
-      <div class="stat s-orange"><div class="stat-label">총 수수료</div><div style="font-size:16.5px;font-weight:700;color:var(--gold)">${fee?wonText(fee):'-'}</div></div>
+      <div class="stat s-green" style="grid-column:1/-1"><div class="stat-label">사무소</div><div style="font-size:15px;font-weight:600;color:var(--text)">${escHtml(org?.name||'-')}</div></div>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
       <div style="background:var(--bg3);border-radius:8px;padding:12px;text-align:center"><div style="font-size:13px;color:var(--text3);margin-bottom:4px">고객 수</div><div style="font-size:24px;font-weight:700;color:var(--text)">${uc}</div></div>
@@ -14196,7 +14190,7 @@ function openAdminUserDetail(profileId){
 
 // ─── 통계 / 차트 ───
 function renderAdminStats(){
-  setTimeout(()=>{drawSignupChart();drawInquiryChart();drawOrgClientChart();drawMonthlyFeeChart();},50);
+  setTimeout(()=>{drawSignupChart();drawInquiryChart();drawOrgClientChart();},50);
 }
 
 function destroyChart(key){if(adminCharts[key]){try{adminCharts[key].destroy();}catch(e){}delete adminCharts[key];}}
@@ -14225,18 +14219,10 @@ function drawInquiryChart(){
 function drawOrgClientChart(){
   const canvas=$('chartOrgClients');if(!canvas||typeof Chart==='undefined')return;
   destroyChart('orgClients');
-  const data=allOrgs.map(o=>({name:(o.name||'(미지정)').slice(0,12),count:allClients.filter(c=>c.organization_id===o.id).length})).sort((a,b)=>b.count-a.count).slice(0,10);
+  if(!adminCounts)return;
+  const data=allOrgs.map(o=>({name:(o.name||'(미지정)').slice(0,12),count:allProfiles.filter(p=>p.organization_id===o.id).reduce((n,p)=>n+_adminCount(p.id,'clients'),0)})).sort((a,b)=>b.count-a.count).slice(0,10);
   if(!data.length)return;
   adminCharts.orgClients=new Chart(canvas,{type:'bar',data:{labels:data.map(o=>o.name),datasets:[{label:'고객 수',data:data.map(o=>o.count),backgroundColor:'rgba(63,91,217,.7)',borderColor:'#3f5bd9',borderWidth:1,borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#4a5468',stepSize:1},grid:{color:'rgba(63,91,217,.05)'},beginAtZero:true},y:{ticks:{color:'#4a5468'}}}}});
-}
-
-function drawMonthlyFeeChart(){
-  const canvas=$('chartMonthlyFee');if(!canvas||typeof Chart==='undefined')return;
-  destroyChart('monthlyFee');
-  const months=[];
-  for(let i=5;i>=0;i--){const d=new Date();d.setMonth(d.getMonth()-i);months.push(d.toISOString().slice(0,7));}
-  const fees=months.map(m=>allPayments.filter(p=>(p.payment_date||'').startsWith(m)).reduce((s,p)=>s+(Number(p.amount)||0),0));
-  adminCharts.monthlyFee=new Chart(canvas,{type:'line',data:{labels:months.map(m=>m.replace('-','년 ')+'월'),datasets:[{label:'수수료(만원)',data:fees.map(v=>Math.round(v/10000)),borderColor:'#23a559',backgroundColor:'rgba(35,165,89,.15)',tension:.3,fill:true,pointRadius:3}]},options:{..._chartDefaults(),plugins:{legend:{display:false}}}});
 }
 
 // ═══════════════════════════════════════════════════════
