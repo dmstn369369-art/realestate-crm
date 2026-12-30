@@ -601,34 +601,43 @@ html{overflow-x:hidden}
 .admin-tab.on{background:var(--gold);color:#fff;font-weight:700}
 .admin-section{display:none}
 .admin-section.on{display:block}
-.admin-today-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.admin-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:10px 14px;position:relative;overflow:hidden}
-.admin-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--gold)}
-.admin-stat.red::before{background:var(--red)}.admin-stat.blue::before{background:var(--blue)}.admin-stat.green::before{background:var(--green)}
-.admin-stat-icon{font-size:16px;margin-bottom:3px}
-.admin-stat-label{font-size:12.5px;color:var(--text3);font-weight:600;letter-spacing:.3px;margin-bottom:2px}
-.admin-stat-val{font-family:var(--font);font-size:20px;font-weight:700;color:var(--text)}
-.admin-stat-val.red{color:var(--red)}.admin-stat-val.blue{color:var(--blue)}.admin-stat-val.green{color:var(--green)}
-.admin-quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-.admin-quick-btn{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius2);padding:12px 16px;text-align:center;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:5px}
-.admin-quick-btn:hover{border-color:var(--gold);background:var(--bg3);transform:translateY(-1px)}
-.admin-quick-btn .aqb-icon{font-size:20px}.admin-quick-btn .aqb-label{font-size:14px;font-weight:600;color:var(--text)}.admin-quick-btn .aqb-desc{font-size:12.5px;color:var(--text3)}
+.adm-box{background:var(--bg2);border:1px solid #e6eaf3;border-radius:var(--radius2);box-shadow:var(--lift1);padding:16px 18px;margin-bottom:14px}
+.adm-h{font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px}
+.adm-h small{font-size:13.5px;font-weight:500;color:var(--text3);margin-left:6px}
+.adm-row{display:flex;align-items:center;gap:12px;width:100%;padding:11px 4px;border:0;border-top:1px solid var(--border);background:none;font:inherit;font-size:15px;color:var(--text2);text-align:left;cursor:pointer}
+.adm-row:first-of-type{border-top:0}
+.adm-row:hover{background:var(--bg3)}
+.adm-row b{color:var(--text);flex:0 0 150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-row .why{flex:1;min-width:0}
+.adm-row .act{flex-shrink:0;color:var(--gold2);font-weight:700}
+.adm-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.adm-states{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.adm-state{border:1px solid var(--border);border-radius:var(--radius);background:var(--bg3);padding:10px 12px;font:inherit;text-align:left;cursor:pointer;color:var(--text2);font-size:14px}
+.adm-state:hover{border-color:var(--gold)}
+.adm-state strong{display:block;font-size:21px;color:var(--text)}
+.adm-none{font-size:14.5px;color:var(--text3);padding:4px 0}
+.adm-chip{display:inline-block;padding:2px 8px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--bg4);color:var(--text2)}
+.adm-chip.new{background:var(--blue-dim);color:var(--blue)}.adm-chip.good{background:var(--green-dim);color:var(--green)}.adm-chip.cool{background:var(--orange-dim);color:var(--orange)}
+.adm-split{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.adm-split .tbl-wrap{overflow-x:auto}
+.adm-split .admin-tbl :is(th,td){padding-left:10px;padding-right:8px}
+.adm-split .admin-tbl td:nth-child(-n+2){max-width:130px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){.adm-split{grid-template-columns:minmax(0,1fr) 300px}}
+.adm-kv{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--border);font-size:14.5px;color:var(--text3)}
+.adm-kv span:last-child{color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
+.adm-sub{font-size:13.5px;font-weight:700;color:var(--text3);margin:16px 0 4px}
 .admin-tbl{width:100%;border-collapse:collapse}
 .admin-tbl th{padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--text3);text-align:left;background:var(--bg);border-bottom:1px solid var(--border);letter-spacing:.3px;white-space:nowrap}
 .admin-tbl td{padding:10px 12px;font-size:14px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:middle;white-space:nowrap}
 .admin-tbl tr:hover td{background:rgba(63,91,217,.03);cursor:pointer}
 .admin-tbl tr:last-child td{border-bottom:none}
-.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:16px;margin-bottom:16px}
-.chart-title{font-size:14px;font-weight:700;color:var(--text2);letter-spacing:.3px;margin-bottom:12px}
-.chart-canvas{width:100%!important}
+.admin-tbl tr.sel td{background:var(--gold-dim)}
 @media(max-width:768px){
   #p-clients .filters .sbar{flex:1 0 100%}
-  .admin-today-grid{grid-template-columns:1fr 1fr!important}
-  .admin-quick-grid{grid-template-columns:1fr!important}
-  #adminSec_stats>div{grid-template-columns:1fr!important}
-}
-@media(max-width:480px){
-  .admin-today-grid{grid-template-columns:1fr!important}
+  .adm-two,.adm-split{grid-template-columns:minmax(0,1fr)}
+  .adm-states{grid-template-columns:1fr 1fr}
+  .adm-row{flex-wrap:wrap;gap:2px 12px}
+  .adm-row b{flex:1 0 100%}
 }
 /* ── PROPERTIES (매물관리) ── */
 .prop-badge{display:inline-flex;padding:2px 7px;border-radius:10px;font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1.6}
@@ -795,7 +804,7 @@ button,input,select,textarea{font-family:var(--font);letter-spacing:inherit}
 .tab.on,.admin-tab.on{background:var(--text)}
 .badge,.stage-chip,.prop-badge,.cr-fee-item,.pay-side-tag,.ncat,.inq-status,.cc-status{border-radius:6px;border-color:transparent}
 thead th{background:var(--bg3);color:var(--text3);letter-spacing:0}
-.stat::before,.admin-stat::before{display:none}
+.stat::before{display:none}
 .stat-label{letter-spacing:0}
 .pay-side-tag{width:auto;white-space:nowrap}
 .stat{border-top-color:var(--border)!important}
@@ -1430,7 +1439,6 @@ button.fc-row:hover{background:var(--bg3)}
   .compact :is(#contactTable,#p-contacts thead) :is(td,th):is(:nth-child(1),:nth-child(3),:nth-child(5)){white-space:nowrap}
   .compact .modal-body{overflow-wrap:break-word}
   .compact .modal-title{min-width:0;overflow-wrap:anywhere}
-  .compact #adminSec_users .tbl-wrap{overflow-x:auto}
 
   /* 달력이 창 높이에 맞춰 늘고 줄어 한 달이 한 화면에 보임 */
   .compact #p-schedule.on{height:100%}
@@ -1940,7 +1948,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h12a1 1 0 011 1v8a1 1 0 01-1 1H5l-3 2V3a1 1 0 011-1z"/></svg>문의하기
     </div>
     <div class="ni" id="navAdmin" style="display:none" onclick="go('admin',this)">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="12" height="8" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/><circle cx="8" cy="11" r="1" fill="currentColor" stroke="none"/></svg>관리자
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="7" width="12" height="8" rx="1"/><path d="M5 7V5a3 3 0 016 0v2"/><circle cx="8" cy="11" r="1" fill="currentColor" stroke="none"/></svg>관리자<span class="ni-badge" id="adminBadge"></span>
     </div>
     <input type="file" id="importInput" accept=".json" style="display:none" onchange="importData(event)">
   </nav>
@@ -2754,90 +2762,33 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <!-- ══ ADMIN (관리자 대시보드) ══ -->
     <div class="page" id="p-admin">
       <div id="adminWrap" style="max-width:1200px;margin:0 auto">
-        <div style="margin-bottom:16px">
-          <div style="font-size:14px;color:var(--text3);margin-top:2px">서비스 운영 현황</div>
-        </div>
         <div id="adminStatusBar" style="display:none;padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:12px"></div>
         <div class="admin-tabs">
-          <div class="admin-tab on" id="adminTab_dashboard" onclick="setAdminTab('dashboard',this)">대시보드</div>
-          <div class="admin-tab" id="adminTab_users" onclick="setAdminTab('users',this)">사용자 관리</div>
-          <div class="admin-tab" id="adminTab_stats" onclick="setAdminTab('stats',this)">통계</div>
+          <div class="admin-tab on" id="adminTab_today" onclick="setAdminTab('today')">오늘</div>
+          <div class="admin-tab" id="adminTab_users" onclick="setAdminTab('users')">회원</div>
         </div>
-
-        <!-- 대시보드 -->
-        <div class="admin-section on" id="adminSec_dashboard">
-          <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:10px">오늘 현황</div>
-          <div class="admin-today-grid">
-            <div class="admin-stat">
-              <div class="admin-stat-icon">📅</div>
-              <div class="admin-stat-label">오늘 신규 가입</div>
-              <div class="admin-stat-val" id="adm-today-signups">-</div>
-              <div class="stat-sub">명</div>
-            </div>
-            <div class="admin-stat blue">
-              <div class="admin-stat-icon">👥</div>
-              <div class="admin-stat-label">총 사용자</div>
-              <div class="admin-stat-val blue" id="adm-total-users">-</div>
-              <div class="stat-sub">명</div>
-            </div>
-            <div class="admin-stat" id="adm-pending-card">
-              <div class="admin-stat-icon">⚠️</div>
-              <div class="admin-stat-label">미답변 문의</div>
-              <div class="admin-stat-val" id="adm-pending-inq">-</div>
-              <div class="stat-sub">건</div>
-            </div>
-          </div>
-
-          <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:10px;margin-top:20px">전체 통계</div>
-          <div class="set-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
-            <div class="stat s-gold"><div class="stat-label">총 사무소</div><div class="stat-val" id="adm-total-orgs">-</div><div class="stat-sub">개</div></div>
-            <div class="stat s-blue"><div class="stat-label">총 고객</div><div class="stat-val" id="adm-total-clients">-</div><div class="stat-sub">명</div></div>
-            <div class="stat s-green"><div class="stat-label">총 계약</div><div class="stat-val" id="adm-total-contracts">-</div><div class="stat-sub">건</div></div>
-            <div class="stat"><div class="stat-label">총 문의</div><div class="stat-val" id="adm-total-inq">-</div><div class="stat-sub">건</div></div>
-          </div>
-
-          <div style="font-size:13px;font-weight:700;color:var(--text3);letter-spacing:.5px;margin-bottom:10px;margin-top:20px">빠른 액션</div>
-          <div class="admin-quick-grid">
-            <div class="admin-quick-btn" onclick="go('notices',$('navNotices'));setTimeout(()=>isAdmin()&&openNoticeEdit(null),400)">
-              <div class="aqb-icon">📢</div><div class="aqb-label">새 공지 작성</div><div class="aqb-desc">공지사항 페이지로 이동</div>
-            </div>
-            <div class="admin-quick-btn" onclick="go('inquiries',$('navInquiries'))">
-              <div class="aqb-icon">💬</div><div class="aqb-label">문의 답변하기</div><div class="aqb-desc">미답변 문의 처리</div>
-            </div>
-            <div class="admin-quick-btn" onclick="setAdminTab('users',$('adminTab_users'))">
-              <div class="aqb-icon">👤</div><div class="aqb-label">사용자 관리</div><div class="aqb-desc">가입자 현황 확인</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 사용자 관리 -->
+        <div class="admin-section on" id="adminSec_today"></div>
         <div class="admin-section" id="adminSec_users">
           <div class="filters" style="margin-bottom:14px">
             <div class="sbar" style="flex:1">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="4"/><path d="M9 9l2.5 2.5"/></svg>
-              <input type="text" id="adminUserSearch" placeholder="이메일, 이름 검색..." oninput="renderUserManagement()" style="font-size:14px">
+              <input type="text" id="adminUserSearch" placeholder="이름, 이메일, 사무소 검색" oninput="renderUserManagement()" style="font-size:14px">
             </div>
             <select class="btn" id="adminUserFilter" onchange="renderUserManagement()" style="font-size:13px">
-              <option value="">전체</option><option value="active">활성 (30일 이내)</option><option value="inactive">비활성</option>
+              <option value="">상태 전체</option><option value="new">새로 시작</option><option value="good">잘 씀</option><option value="cool">식어감</option><option value="left">떠남</option>
             </select>
             <select class="btn" id="adminUserSort" onchange="renderUserManagement()" style="font-size:13px">
-              <option value="created_at">가입일순</option><option value="updated_at">최근활동순</option>
+              <option value="last_used">마지막으로 쓴 날 순</option><option value="joined">가입일 순</option>
             </select>
           </div>
-          <div class="tbl-wrap">
-            <table class="admin-tbl">
-              <thead><tr><th>이메일</th><th>이름</th><th>사무소</th><th>가입일</th><th>최근활동</th><th>고객</th><th>계약</th><th>상태</th></tr></thead>
-              <tbody id="adminUsersTable"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- 통계 -->
-        <div class="admin-section" id="adminSec_stats">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-            <div class="chart-wrap"><div class="chart-title">일별 신규 가입 (최근 30일)</div><canvas id="chartSignups" height="200" class="chart-canvas"></canvas></div>
-            <div class="chart-wrap"><div class="chart-title">💬 카테고리별 문의</div><canvas id="chartInquiries" height="200" class="chart-canvas"></canvas></div>
-            <div class="chart-wrap"><div class="chart-title">사무소별 고객 수 TOP10</div><canvas id="chartOrgClients" height="200" class="chart-canvas"></canvas></div>
+          <div class="adm-split">
+            <div class="tbl-wrap">
+              <table class="admin-tbl">
+                <thead><tr><th>이름</th><th>사무소</th><th>상태</th><th>마지막 사용</th><th>고객</th><th>일정</th><th>계약</th><th>매물</th></tr></thead>
+                <tbody id="adminUsersTable"></tbody>
+              </table>
+            </div>
+            <div class="adm-box" id="adminUserDetail"></div>
           </div>
         </div>
       </div>
@@ -2960,20 +2911,6 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     </div>
     <div class="modal-foot" style="justify-content:flex-end">
       <button class="btn" onclick="$('mInquiryDetail').classList.remove('open')">닫기</button>
-    </div>
-  </div>
-</div>
-
-<!-- ══ 관리자 사용자 상세 모달 ══ -->
-<div class="modal" id="mAdminUser">
-  <div class="modal-box" style="max-width:480px">
-    <div class="modal-head">
-      <div class="modal-title">사용자 상세</div>
-      <button class="modal-close" onclick="$('mAdminUser').classList.remove('open')">✕</button>
-    </div>
-    <div class="modal-body" id="adminUserDetailContent"></div>
-    <div class="modal-foot" style="justify-content:flex-end">
-      <button class="btn" onclick="$('mAdminUser').classList.remove('open')">닫기</button>
     </div>
   </div>
 </div>
@@ -13786,13 +13723,15 @@ async function checkIsAdmin(){
   }catch(err){ console.error('admin 체크 예외:',err); _isAdminCache=false; return false; }
 }
 
-function resetAdminCache(){ _isAdminCache=null; }
+function resetAdminCache(){ _isAdminCache=null; resetAdminData(); }
 function isAdmin(){ return _isAdminCache===true; }
 
 async function updateAdminMenu(){
   await checkIsAdmin();
   const nav=$('navAdmin');
   if(nav) nav.style.display = isAdmin() ? '' : 'none';
+  // 관리자만 메뉴 옆 빨간 숫자(오늘 챙길 회원)를 위해 한 번 불러온다
+  if(isAdmin()&&!_admLoaded&&curPage!=='admin') loadAdminData().catch(err=>console.error('[Admin] 숫자 표시 실패:',err));
 }
 
 // ─── XSS 방지 헬퍼 ───
@@ -14058,171 +13997,193 @@ async function submitAdminReply(){
     toast('답변이 등록되었습니다');
     $('mInquiryDetail').classList.remove('open');
     renderInquiries();
+    if(curPage==='admin')renderAdminDashboard();else loadAdminData().catch(()=>{});
   }catch(err){toast('저장 실패: '+errText(err));}
   finally{btn.disabled=false;btn.textContent='답변 저장';}
 }
 
 // ═══════════════════════════════════════════════════════
-// ADMIN DASHBOARD
+// ADMIN (오늘 / 회원)
+// 서버가 세어 준 건수와 날짜만 쓴다. 회원의 손님 이름·전화번호·메모·일정 내용·금액은 받지 않는다
 // ═══════════════════════════════════════════════════════
 
-let adminTab='dashboard';
+let adminTab='today',admSelId=null;
 let allProfiles=[],allOrgs=[],allInquiries=[];
-// 회원별 고객·계약 건수 {회원 id:{clients,contracts}}. 못 불러오면 null (0으로 보여주지 않는다)
-let adminCounts=null;
-let adminCharts={};
-const thirtyDaysAgo=()=>new Date(Date.now()-30*24*3600*1000).toISOString();
+// 회원별 사용 현황 {회원 id:{...}} 과 서버 상태. 못 불러오면 null (0으로 보여주지 않는다)
+let adminUse=null,adminSvc=null;
+let _admSeq=0,_admLoaded=false;
+// 회원을 나누는 기준 (추측으로 정한 시작값. 회원이 늘면 고친다)
+const ADM={starter:3,startDays:3,coolDays:7,leftDays:30,leftShowDays:45,minSave:4,settleDays:14,paySave:6,payClients:10,storageMax:1024**3,dbMax:500*1024**2};
+const ADM_STATE={new:'새로 시작',good:'잘 씀',cool:'식어감',left:'떠남'};
 
-function _adminStatus(type, msg){
+function _adminStatus(type,msg){
   const bar=$('adminStatusBar');if(!bar)return;
   if(!type){bar.style.display='none';return;}
   const styles={loading:'background:var(--bg3);color:var(--text2)',error:'background:rgba(179,38,30,.12);color:var(--red);border:1px solid rgba(179,38,30,.3)'};
   bar.style.cssText=`display:block;padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:12px;${styles[type]||''}`;
-  bar.innerHTML=type==='error'?`${msg} <button class="btn btn-sm" onclick="renderAdminDashboard()" style="margin-left:8px;font-size:13px;min-height:24px">다시 시도</button>`:msg;
+  bar.innerHTML=type==='error'?`${escHtml(msg)} <button class="btn btn-sm" onclick="renderAdminDashboard()" style="margin-left:8px;font-size:13px;min-height:24px">다시 시도</button>`:escHtml(msg);
+}
+
+function resetAdminData(){
+  _admSeq++;_admLoaded=false;allProfiles=[];allOrgs=[];allInquiries=[];adminUse=null;adminSvc=null;admSelId=null;adminTab='today';
+  if($('adminBadge'))$('adminBadge').textContent='';
+  ['adminSec_today','adminUsersTable','adminUserDetail'].forEach(id=>{if($(id))$(id).innerHTML='';});
+}
+
+async function loadAdminData(){
+  const seq=++_admSeq;
+  const res=await Promise.all([
+    _fetchAll(()=>supabaseClient.from('profiles').select('id,name,email,phone,organization_id').order('id')),
+    _fetchAll(()=>supabaseClient.from('organizations').select('id,name').order('id')),
+    _fetchAll(()=>supabaseClient.rpc('admin_member_usage').order('user_id')),
+    _fetchAll(()=>supabaseClient.from('inquiries').select('*').order('created_at',{ascending:false}).order('id')),
+    supabaseClient.rpc('admin_service_status')
+  ]);
+  if(seq!==_admSeq)return false;
+  const bad=res.find(r=>r.error||!r.data);
+  if(bad)throw bad.error||new Error('자료가 비어 있습니다');
+  allProfiles=res[0].data;allOrgs=res[1].data;allInquiries=res[3].data;adminSvc=res[4].data;
+  adminUse=Object.fromEntries(res[2].data.map(u=>[u.user_id,u]));
+  _admLoaded=true;updateAdminBadge();
+  return true;
 }
 
 async function renderAdminDashboard(){
   if(!currentUser){toast('로그인이 필요합니다');return;}
   if(!isAdmin()){
-    const w=$('adminWrap');
-    if(w)w.innerHTML='<div class="empty" style="padding:48px;font-size:15.5px">관리자 권한이 필요합니다.</div>';
+    resetAdminData();_adminStatus('error','관리자 권한이 필요합니다.');
     return;
   }
-  _adminStatus('loading','⏳ 데이터 로딩 중...');
+  if(!_admLoaded)_adminStatus('loading','불러오는 중...');
   try{
-    const results=await Promise.all([
-      supabaseClient.from('profiles').select('*').order('created_at',{ascending:false}),
-      supabaseClient.from('organizations').select('*'),
-      supabaseClient.rpc('admin_member_counts'),
-      supabaseClient.from('inquiries').select('*').order('created_at',{ascending:false})
-    ]);
-    const names=['profiles','organizations','admin_member_counts','inquiries'];
-    results.forEach(({data,error},i)=>{
-      if(error) console.error(`[Admin] ${names[i]} 조회 실패:`,{code:error.code,message:error.message,details:error.details,hint:error.hint});
-    });
-    const[{data:profiles},{data:orgs},{data:cnts},{data:inqs}]=results;
-    allProfiles=profiles||[];allOrgs=orgs||[];allInquiries=inqs||[];
-    adminCounts=cnts?Object.fromEntries(cnts.map(c=>[c.user_id,c])):null;
+    if(!await loadAdminData())return;
     _adminStatus(null);
-    setAdminTab(adminTab,$('adminTab_'+adminTab));
+    setAdminTab(adminTab);
   }catch(err){
-    console.error('[Admin] 대시보드 로드 실패:',err);
-    _adminStatus('error','데이터를 불러올 수 없습니다: '+err.message);
+    console.error('[Admin] 불러오기 실패:',err);
+    _adminStatus('error',(_admLoaded?'새로 불러오지 못했어요. 아래는 이전에 불러온 내용이에요. ':'자료를 불러오지 못했어요. ')+errText(err));
   }
 }
 
-function setAdminTab(tab,el){
+function setAdminTab(tab){
   adminTab=tab;
-  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('on'));
-  if(el)el.classList.add('on');
-  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('on'));
-  const sec=$('adminSec_'+tab);if(sec)sec.classList.add('on');
-  if(tab==='dashboard')renderAdminSummary();
-  else if(tab==='users')renderUserManagement();
-  else if(tab==='stats')renderAdminStats();
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.toggle('on',t.id==='adminTab_'+tab));
+  document.querySelectorAll('.admin-section').forEach(x=>x.classList.toggle('on',x.id==='adminSec_'+tab));
+  if(!_admLoaded)return;
+  if(tab==='today')renderAdminToday();else renderUserManagement();
 }
 
-// 회원 자료는 관리자도 읽지 못하므로 서버가 세어 준 건수만 쓴다
-function _adminCount(userId,key){return adminCounts?Number(adminCounts[userId]?.[key]||0):'-';}
-function _adminCountSum(key){return adminCounts?Object.values(adminCounts).reduce((s,c)=>s+Number(c[key]||0),0):'-';}
-
-function renderAdminSummary(){
-  const today=new Date().toISOString().slice(0,10);
-  const todaySignups=allProfiles.filter(p=>(p.created_at||'').slice(0,10)===today).length;
-  const totalUsers=allProfiles.length;
-  const pendingInq=allInquiries.filter(i=>i.status==='pending').length;
-  if($('adm-today-signups'))$('adm-today-signups').textContent=todaySignups;
-  if($('adm-total-users'))$('adm-total-users').textContent=totalUsers;
-  if($('adm-pending-inq')){$('adm-pending-inq').textContent=pendingInq;$('adm-pending-inq').className='admin-stat-val'+(pendingInq>0?' red':'');}
-  const pc=$('adm-pending-card');if(pc){pc.className='admin-stat'+(pendingInq>0?' red':'');}
-  if($('adm-total-orgs'))$('adm-total-orgs').textContent=allOrgs.length;
-  if($('adm-total-clients'))$('adm-total-clients').textContent=_adminCountSum('clients');
-  if($('adm-total-contracts'))$('adm-total-contracts').textContent=_adminCountSum('contracts');
-  if($('adm-total-inq'))$('adm-total-inq').textContent=allInquiries.length;
+// ─── 회원 상태 ───
+function _admDays(ds){return ds?Math.round((Date.parse(todayStr())-Date.parse(ds))/864e5):null;}
+function _admLocalDate(ts){const n=new Date(ts);return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;}
+function _admAgo(ds){const n=_admDays(ds);return n===null?'-':n<=0?'오늘':n===1?'어제':n+'일 전';}
+// 위에서부터 보고 처음 맞는 상태 하나만 (떠남 → 새로 시작 → 식어감 → 잘 씀)
+function admState(u){
+  if(_admDays(u.last_used)>ADM.leftDays)return 'left';
+  if(u.clients<ADM.starter&&u.events<ADM.starter)return 'new';
+  if(_admDays(u.last_used)>ADM.coolDays||(_admDays(u.joined)>=ADM.settleDays&&u.save_days_14<ADM.minSave))return 'cool';
+  return 'good';
 }
-
-function renderUserManagement(){
-  const wrap=$('adminUsersTable');if(!wrap)return;
-  let list=[...allProfiles];
-  const q=($('adminUserSearch')?.value||'').toLowerCase();
-  const flt=$('adminUserFilter')?.value||'';
-  const srt=$('adminUserSort')?.value||'created_at';
-  const ago30=thirtyDaysAgo();
-  if(q)list=list.filter(p=>(p.name||'').toLowerCase().includes(q)||(p.email||'').toLowerCase().includes(q));
-  if(flt==='active')list=list.filter(p=>(p.updated_at||p.created_at||'')>=ago30);
-  else if(flt==='inactive')list=list.filter(p=>(p.updated_at||p.created_at||'')<ago30);
-  list.sort((a,b)=>((b[srt]||'')).localeCompare((a[srt]||'')));
-  if(!list.length){wrap.innerHTML='<tr><td colspan="8" class="empty">사용자가 없습니다</td></tr>';return;}
-  wrap.innerHTML=list.map(p=>{
-    const org=allOrgs.find(o=>o.id===p.organization_id);
-    const cc=_adminCount(p.id,'clients'),ctc=_adminCount(p.id,'contracts');
-    const dt=p.created_at?new Date(p.created_at).toLocaleDateString('ko-KR'):'-';
-    const upd=p.updated_at?new Date(p.updated_at).toLocaleDateString('ko-KR'):'-';
-    const active=(p.updated_at||p.created_at||'')>=ago30;
-    return `<tr onclick="openAdminUserDetail('${p.id}')">
-      <td style="color:var(--text);max-width:160px;overflow:hidden;text-overflow:ellipsis">${escHtml(p.email||'')}</td>
-      <td style="color:var(--text);font-weight:500">${escHtml(p.name||'-')}</td>
-      <td>${escHtml(org?.name||'-')}</td><td>${dt}</td><td>${upd}</td>
-      <td style="text-align:center">${cc}</td><td style="text-align:center">${ctc}</td>
-      <td><span class="inq-status ${active?'completed':'pending'}">${active?'활성':'비활성'}</span></td>
-    </tr>`;
-  }).join('');
+function admStateWhy(u){
+  const s=admState(u),idle=_admDays(u.last_used);
+  if(s==='left')return `${idle}일째 안 씀`;
+  if(s==='new')return `가입 ${_admDays(u.joined)}일째, 고객 ${u.clients}명, 일정 ${u.events}건`;
+  if(s==='cool')return idle>ADM.coolDays?`${idle}일째 안 씀`:`최근 14일 중 ${u.save_days_14}일만 저장함`;
+  return `최근 14일 중 ${u.save_days_14}일 저장함`;
 }
+function admMembers(){return allProfiles.map(p=>({p,u:adminUse[p.id]})).filter(m=>m.u&&!m.u.is_operator);}
+function admPayers(){return admMembers().filter(({u})=>admState(u)==='good'&&_admDays(u.joined)>ADM.settleDays&&u.save_days_14>=ADM.paySave&&u.clients>=ADM.payClients);}
+// 답변이 없고 완료로 바꾸지도 않은 문의, 오래된 것부터
+function admWaiting(){return allInquiries.filter(i=>!i.admin_reply&&i.status!=='completed'&&!adminUse[i.user_id]?.is_operator).sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));}
+function admCare(){
+  const wait=admWaiting(),out=[];
+  for(const {p,u} of admMembers()){
+    const q=wait.find(i=>i.user_id===p.id),s=admState(u),why=[],r={id:p.id,name:p.name||p.email||'이름 없음'};
+    if(q){const d=_admDays(_admLocalDate(q.created_at));why.push(d>0?`문의가 ${d}일째 답을 기다림`:'오늘 문의를 남김');r.rank=0;r.act='답변하기';r.inq=q.id;r.n=d;}
+    const idle=_admDays(u.last_used);
+    if(s==='new'&&_admDays(u.joined)>=ADM.startDays){why.push(admStateWhy(u)+(idle>ADM.coolDays?`, ${idle}일째 안 씀`:''));r.rank??=1;r.act??='시작 도와주기';r.n??=_admDays(u.joined);}
+    else if(s==='cool'){why.push(admStateWhy(u));r.rank??=2;r.act??='불편한 점 묻기';r.n??=idle;}
+    else if(s==='left'&&idle<=ADM.leftShowDays){why.push(admStateWhy(u));r.rank??=3;r.act??='이유 한 번 묻기';r.n??=idle;}
+    if(why.length)out.push({...r,why:why.join(', ')});
+  }
+  return out.sort((a,b)=>a.rank-b.rank||b.n-a.n);
+}
+function admStorage(){return Math.max(Number(adminSvc.storage_bytes)/ADM.storageMax,Number(adminSvc.db_bytes)/ADM.dbMax)*100;}
+function updateAdminBadge(){const el=$('adminBadge');if(el)el.textContent=(isAdmin()&&_admLoaded&&admCare().length+(admStorage()>=80?1:0))||'';}
 
-function openAdminUserDetail(profileId){
-  const p=allProfiles.find(x=>x.id===profileId);if(!p)return;
-  const org=allOrgs.find(o=>o.id===p.organization_id);
-  const uc=_adminCount(p.id,'clients'),utc=_adminCount(p.id,'contracts');
-  const el=$('adminUserDetailContent');if(!el)return;
-  el.innerHTML=`
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
-      <div class="stat s-gold"><div class="stat-label">이름</div><div style="font-size:16.5px;font-weight:700;color:var(--text)">${escHtml(p.name||'-')}</div></div>
-      <div class="stat s-blue"><div class="stat-label">이메일</div><div style="font-size:13px;color:var(--text);word-break:break-all">${escHtml(p.email||'-')}</div></div>
-      <div class="stat s-green" style="grid-column:1/-1"><div class="stat-label">사무소</div><div style="font-size:15px;font-weight:600;color:var(--text)">${escHtml(org?.name||'-')}</div></div>
+// ─── 오늘 ───
+function renderAdminToday(){
+  const care=admCare(),wait=admWaiting(),mem=admMembers(),pay=admPayers(),st=admStorage(),full=st>=80;
+  const n={new:0,good:0,cool:0,left:0};mem.forEach(({u})=>n[admState(u)]++);
+  const joined=mem.filter(({u})=>_admDays(u.joined)<7).length;
+  const oldest=wait.length?_admDays(_admLocalDate(wait[0].created_at)):0;
+  const left=adminSvc.left||[];
+  $('adminSec_today').innerHTML=`
+    <div class="adm-box"><div class="adm-h">오늘 챙길 회원<small>${care.length}명</small></div>
+      ${care.map(c=>`<button type="button" class="adm-row" onclick="${c.inq?`openAdminInquiry('${c.inq}')`:`openAdminUser('${c.id}')`}"><b>${escHtml(c.name)}</b><span class="why">${escHtml(c.why)}</span><span class="act">${c.act} ›</span></button>`).join('')||'<div class="adm-none">오늘은 먼저 연락할 회원이 없어요.</div>'}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
-      <div style="background:var(--bg3);border-radius:8px;padding:12px;text-align:center"><div style="font-size:13px;color:var(--text3);margin-bottom:4px">고객 수</div><div style="font-size:24px;font-weight:700;color:var(--text)">${uc}</div></div>
-      <div style="background:var(--bg3);border-radius:8px;padding:12px;text-align:center"><div style="font-size:13px;color:var(--text3);margin-bottom:4px">계약 수</div><div style="font-size:24px;font-weight:700;color:var(--text)">${utc}</div></div>
-      <div style="background:var(--bg3);border-radius:8px;padding:12px;text-align:center"><div style="font-size:13px;color:var(--text3);margin-bottom:4px">가입일</div><div style="font-size:14px;font-weight:600;color:var(--text)">${p.created_at?new Date(p.created_at).toLocaleDateString('ko-KR'):'-'}</div></div>
+    <div class="adm-box"><div class="adm-h">회원 상태<small>전체 ${mem.length}명 (운영자 빼고)</small></div>
+      <div class="adm-states">${Object.keys(ADM_STATE).map(k=>`<button type="button" class="adm-state" onclick="openAdminState('${k}')">${ADM_STATE[k]}<strong>${n[k]}명</strong></button>`).join('')}</div>
+      <div class="adm-none" style="margin-top:10px">최근 7일 가입 ${joined}명</div>
+    </div>
+    <div class="adm-two">
+      <div class="adm-box"><div class="adm-h">답을 기다리는 문의<small>${wait.length}건</small></div>
+        ${wait.length?`<div class="adm-none">가장 오래된 문의는 ${oldest>0?oldest+'일째 기다리고 있어요':'오늘 들어왔어요'}.</div>${wait.slice(0,5).map(i=>`<button type="button" class="adm-row" onclick="openAdminInquiry('${i.id}')"><span class="why">${escHtml(i.title)}</span><span class="act">답변하기 ›</span></button>`).join('')}`:'<div class="adm-none">모두 답했어요.</div>'}
+      </div>
+      <div class="adm-box"><div class="adm-h">돈을 낼 가능성이 높은 회원<small>${pay.length}명</small></div>
+        ${pay.map(({p,u})=>`<button type="button" class="adm-row" onclick="openAdminUser('${p.id}')"><b>${escHtml(p.name||p.email||'이름 없음')}</b><span class="why">최근 14일 중 ${u.save_days_14}일 저장, 고객 ${u.clients}명</span></button>`).join('')||'<div class="adm-none">아직 없어요. 14일 넘게 꾸준히 쓰는 회원이 생기면 여기에 나와요.</div>'}
+      </div>
+      <div class="adm-box"><div class="adm-h">서비스 상태</div>
+        <div class="adm-none"${full?' style="color:var(--red);font-weight:700"':''}>${full?'저장 공간이 거의 찼어요. 서버 요금제를 바꿀 때예요':'저장 공간 넉넉함'} (${st<1?'1% 미만':Math.round(st)+'%'} 사용)</div>
+      </div>
+      <div class="adm-box"><div class="adm-h">최근 탈퇴 이유<small>누구인지는 저장하지 않아요</small></div>
+        ${left.slice(0,5).map(x=>`<div class="adm-kv"><span>${escHtml((x.month||'').replace('-','년 ').replace(/ 0/,' '))}월</span><span>${escHtml(x.reason||'이유를 안 남김')}</span></div>`).join('')||'<div class="adm-none">탈퇴한 회원이 없어요.</div>'}
+      </div>
     </div>`;
-  $('mAdminUser').classList.add('open');
+}
+function openAdminInquiry(id){inquiries=allInquiries;openInquiryDetail(id);}
+function openAdminState(k){$('adminUserSearch').value='';$('adminUserFilter').value=k;admSelId=null;setAdminTab('users');}
+function openAdminUser(id){$('adminUserSearch').value='';$('adminUserFilter').value='';admSelId=id;setAdminTab('users');}
+
+// ─── 회원 ───
+function renderUserManagement(){
+  const wrap=$('adminUsersTable');if(!wrap||!_admLoaded)return;
+  const q=$('adminUserSearch').value.trim().toLowerCase(),flt=$('adminUserFilter').value,srt=$('adminUserSort').value;
+  const org=p=>allOrgs.find(o=>o.id===p.organization_id)?.name||'';
+  let list=admMembers();
+  if(q)list=list.filter(({p})=>[p.name,p.email,org(p)].some(v=>(v||'').toLowerCase().includes(q)));
+  if(flt)list=list.filter(({u})=>admState(u)===flt);
+  list.sort((a,b)=>(b.u[srt]||'').localeCompare(a.u[srt]||''));
+  if(!list.some(m=>m.p.id===admSelId))admSelId=list[0]?.p.id||null;
+  wrap.innerHTML=list.map(({p,u})=>{const s=admState(u);return `<tr class="${p.id===admSelId?'sel':''}" onclick="admSelId='${p.id}';renderUserManagement()">
+      <td style="color:var(--text);font-weight:600">${escHtml(p.name||p.email||'이름 없음')}</td><td>${escHtml(org(p)||'-')}</td>
+      <td><span class="adm-chip ${s}">${ADM_STATE[s]}</span></td><td>${_admAgo(u.last_used)}</td>
+      <td>${u.clients}</td><td>${u.events}</td><td>${u.contracts}</td><td>${u.properties}</td></tr>`;}).join('')||'<tr><td colspan="8" class="empty">맞는 회원이 없습니다</td></tr>';
+  renderAdminUserDetail();
 }
 
-// ─── 통계 / 차트 ───
-function renderAdminStats(){
-  setTimeout(()=>{drawSignupChart();drawInquiryChart();drawOrgClientChart();},50);
+function renderAdminUserDetail(){
+  const el=$('adminUserDetail'),m=admMembers().find(x=>x.p.id===admSelId);
+  if(!m){el.innerHTML='<div class="adm-none">회원을 누르면 자세한 내용이 나와요.</div>';return;}
+  const{p,u}=m,s=admState(u),kv=(k,v)=>`<div class="adm-kv"><span>${k}</span><span>${v}</span></div>`;
+  const copy=(v,w)=>v?`${escHtml(v)} <button type="button" class="btn btn-sm" onclick="copyAdminContact('${w}')">복사</button>`:'-';
+  const day=d=>d?escHtml(d.replaceAll('-','.')):'아직';
+  const mb=Number(u.photo_bytes)/1048576,inqs=allInquiries.filter(i=>i.user_id===p.id);
+  el.innerHTML=`<div class="adm-h">${escHtml(p.name||'이름 없음')} <span class="adm-chip ${s}">${ADM_STATE[s]}</span></div>
+    <div class="adm-none" style="margin-bottom:8px">${admStateWhy(u)}</div>
+    ${kv('전화번호',copy(p.phone,'phone'))}${kv('이메일',copy(p.email,'email'))}${kv('사무소',escHtml(allOrgs.find(o=>o.id===p.organization_id)?.name||'-'))}
+    <div class="adm-sub">시작한 과정</div>
+    ${kv('가입',day(u.joined))}${kv('첫 고객',day(u.first_client))}${kv('첫 일정',day(u.first_event))}${kv('첫 매물',day(u.first_property))}
+    <div class="adm-sub">사용 현황</div>
+    ${kv('마지막으로 쓴 날',`${day(u.last_used)} (${_admAgo(u.last_used)})`)}${kv('최근 14일 중 저장한 날',u.save_days_14+'일')}
+    ${kv('고객 / 일정',`${u.clients}명 / ${u.events}건`)}${kv('계약 / 매물',`${u.contracts}건 / ${u.properties}건`)}
+    ${kv('카톡 정리',u.ai_count+'회')}${kv('사진 용량',mb>0&&mb<1?'1MB 미만':Math.round(mb)+'MB')}
+    <div class="adm-sub">남긴 문의</div>
+    ${inqs.map(i=>`<button type="button" class="adm-row" style="font-size:14.5px" onclick="openAdminInquiry('${i.id}')"><span class="why">${escHtml(i.title)}</span><span class="act">${i.admin_reply?'답변함':INQ_STATUS_LABEL[i.status]||''}</span></button>`).join('')||'<div class="adm-none">없음</div>'}`;
 }
-
-function destroyChart(key){if(adminCharts[key]){try{adminCharts[key].destroy();}catch(e){}delete adminCharts[key];}}
-
-function _chartDefaults(){
-  return {responsive:true,animation:{duration:600},plugins:{legend:{labels:{color:'#4a5468',font:{size:12}}}},scales:{x:{ticks:{color:'#4a5468',maxTicksLimit:10}},y:{ticks:{color:'#4a5468'},beginAtZero:true,grid:{color:'rgba(63,91,217,.05)'}}}};
-}
-
-function drawSignupChart(){
-  const canvas=$('chartSignups');if(!canvas||typeof Chart==='undefined')return;
-  destroyChart('signups');
-  const days=30,labels=[],counts=[];
-  for(let i=days-1;i>=0;i--){const d=new Date(Date.now()-i*24*3600*1000);const ds=d.toISOString().slice(0,10);labels.push(ds.slice(5));counts.push(allProfiles.filter(p=>(p.created_at||'').slice(0,10)===ds).length);}
-  adminCharts.signups=new Chart(canvas,{type:'line',data:{labels,datasets:[{label:'신규 가입',data:counts,borderColor:'#3f5bd9',backgroundColor:'rgba(63,91,217,.15)',tension:.3,fill:true,pointRadius:3}]},options:{..._chartDefaults(),plugins:{legend:{display:false}}}});
-}
-
-function drawInquiryChart(){
-  const canvas=$('chartInquiries');if(!canvas||typeof Chart==='undefined')return;
-  destroyChart('inquiries');
-  const cats={bug:0,feature:0,modify:0,other:0};
-  allInquiries.forEach(i=>{if(cats[i.category]!==undefined)cats[i.category]++;});
-  if(!allInquiries.length){canvas.parentElement.innerHTML='<div class="chart-title">💬 카테고리별 문의</div><div class="empty" style="padding:40px">문의 없음</div>';return;}
-  adminCharts.inquiries=new Chart(canvas,{type:'doughnut',data:{labels:['🐛 버그','💡 기능요청','✏️ 수정요청','💬 기타'],datasets:[{data:Object.values(cats),backgroundColor:['#d9463d','#3f5bd9','#ea6a1f','#4a5468'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,plugins:{legend:{labels:{color:'#4a5468',font:{size:12}}}}}});
-}
-
-function drawOrgClientChart(){
-  const canvas=$('chartOrgClients');if(!canvas||typeof Chart==='undefined')return;
-  destroyChart('orgClients');
-  if(!adminCounts)return;
-  const data=allOrgs.map(o=>({name:(o.name||'(미지정)').slice(0,12),count:allProfiles.filter(p=>p.organization_id===o.id).reduce((n,p)=>n+_adminCount(p.id,'clients'),0)})).sort((a,b)=>b.count-a.count).slice(0,10);
-  if(!data.length)return;
-  adminCharts.orgClients=new Chart(canvas,{type:'bar',data:{labels:data.map(o=>o.name),datasets:[{label:'고객 수',data:data.map(o=>o.count),backgroundColor:'rgba(63,91,217,.7)',borderColor:'#3f5bd9',borderWidth:1,borderRadius:4}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#4a5468',stepSize:1},grid:{color:'rgba(63,91,217,.05)'},beginAtZero:true},y:{ticks:{color:'#4a5468'}}}}});
+async function copyAdminContact(k){
+  const v=allProfiles.find(p=>p.id===admSelId)?.[k];if(!v)return;
+  try{await navigator.clipboard.writeText(v);toast('복사했어요');}catch(e){toast('복사하지 못했어요. 직접 선택해서 복사해 주세요');}
 }
 
 // ═══════════════════════════════════════════════════════
