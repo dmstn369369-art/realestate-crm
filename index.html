@@ -285,6 +285,18 @@ input[type="time"]::-webkit-datetime-edit-text{color:var(--text2);padding:0 2px}
 /* 확인 모달은 다른 모달 위에 떠야 함 */
 #mConfirm{z-index:1000}
 #mClientDelChoice{z-index:900}
+#pendingDel{position:fixed;inset:0;z-index:800;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#pendingDel[hidden],.pd-box [hidden],#deleteAccTextRow[hidden]{display:none}
+.pd-box{width:100%;max-width:420px;background:var(--bg2);border-radius:var(--radius2);box-shadow:0 16px 28px -14px rgba(40,60,110,.36);padding:28px 24px;display:flex;flex-direction:column;gap:12px}
+.pd-title{font-size:20px;font-weight:700;color:var(--text)}
+.pd-text{font-size:15px;line-height:1.6;color:var(--text2)}
+.pd-box>.pd-text:last-child{font-size:13.5px;color:var(--text3)}
+.pd-box .btn{width:100%;justify-content:center;min-height:44px;font-size:15px}
+.del-opts{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.del-opts label{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;font-size:14px;line-height:1.55;color:var(--text2);font-weight:400;margin:0}
+.del-opts label:has(input:checked){border-color:var(--gold);background:var(--gold-dim)}
+.del-opts input{width:auto;margin:4px 0 0;flex-shrink:0}
+.del-opts b{display:block;color:var(--text);font-size:15px}
 .modal.open{opacity:1;pointer-events:all}
 .modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:460px;max-width:calc(100vw - 32px);max-height:90vh;overflow-y:auto;position:relative}
 .modal-head{padding:16px 20px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:16px 16px 0 0}
@@ -2731,7 +2743,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           </div>
           <div style="padding:0 16px 16px">
             <div style="font-size:13px;color:var(--text3);margin-bottom:10px">계정과 모든 데이터가 즉시 삭제되며 복구할 수 없습니다.</div>
-            <button class="btn" onclick="openDeleteAccountModal()" id="deleteAccountBtn" style="display:none;border-color:var(--red);color:var(--red);font-size:13px;padding:6px 14px">계정 삭제</button>
+            <button class="btn" onclick="openDeleteAccountModal()" id="deleteAccountBtn" style="display:none;border-color:var(--red);color:var(--red);font-size:13px;padding:6px 14px">회원 탈퇴</button>
           </div>
         </div>
       </div>
@@ -2775,7 +2787,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
               <input type="text" id="adminUserSearch" placeholder="이름, 이메일, 사무소 검색" oninput="renderUserManagement()" style="font-size:14px">
             </div>
             <select class="btn" id="adminUserFilter" onchange="renderUserManagement()" style="font-size:13px">
-              <option value="">상태 전체</option><option value="new">새로 시작</option><option value="good">잘 씀</option><option value="cool">식어감</option><option value="left">떠남</option>
+              <option value="">상태 전체</option><option value="new">새로 시작</option><option value="good">잘 씀</option><option value="cool">식어감</option><option value="left">오래 안 씀</option>
             </select>
             <select class="btn" id="adminUserSort" onchange="renderUserManagement()" style="font-size:13px">
               <option value="last_used">마지막으로 쓴 날 순</option><option value="joined">가입일 순</option>
@@ -3025,17 +3037,30 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
   </div>
 </div>
 
+<!-- 탈퇴 대기 중 로그인: 되살리기 화면 (자료는 불러오지 않는다) -->
+<div id="pendingDel" role="dialog" aria-modal="true" aria-labelledby="pendingDelTitle" hidden>
+  <div class="pd-box">
+    <div class="pd-title" id="pendingDelTitle"></div>
+    <div class="pd-text" id="pendingDelText"></div>
+    <button class="btn btn-gold" id="pendingDelRestore" onclick="restoreAccount()">되살리고 계속 쓰기</button>
+    <button class="btn" id="pendingDelOut" onclick="handleLogout()">로그아웃</button>
+    <div class="pd-text" id="pendingDelNow">기다리지 않고 바로 지우려면, 되살린 뒤 탈퇴에서 "지금 바로 삭제"를 고르세요.</div>
+  </div>
+</div>
+
 <!-- DELETE ACCOUNT MODAL -->
 <div class="modal" id="mDeleteAccount">
   <div class="modal-box" style="max-width:420px">
     <div class="modal-head">
-      <div class="modal-title" style="color:var(--red)">계정 삭제</div>
+      <div class="modal-title" style="color:var(--red)">회원 탈퇴</div>
       <button type="button" class="modal-close" onclick="closeDeleteAccountModal()">✕</button>
     </div>
     <div class="modal-body">
-      <div style="background:var(--red-dim);border:1px solid rgba(179,38,30,0.3);border-radius:8px;padding:12px;margin-bottom:16px;font-size:14px;color:var(--red)">
-        ⚠️ 계정과 모든 데이터(고객, 계약, 수수료, 일정)가 즉시 삭제되며 복구할 수 없습니다.
+      <div class="del-opts" role="radiogroup" aria-label="탈퇴 방법">
+        <label><input type="radio" name="delMode" value="grace" checked onchange="checkDeleteBtnState()"><span><b>30일 뒤 삭제</b>30일 동안 자료를 보관해요. 그 안에 다시 로그인하면 되살릴 수 있고, 30일이 지나면 자동으로 모두 지워요. 보내 둔 매물 링크는 바로 닫혀요.</span></label>
+        <label><input type="radio" name="delMode" value="now" onchange="checkDeleteBtnState()"><span><b>지금 바로 삭제</b>계정과 고객, 일정, 계약, 수수료, 매물을 바로 지워요. 되살릴 수 없어요.</span></label>
       </div>
+      <div style="font-size:13px;color:var(--text3);margin-bottom:14px">두 방법 모두, 복구용 백업에는 삭제한 뒤에도 30일쯤 더 남았다가 지워져요.</div>
       <div class="info-box" id="deleteAccInfo" style="display:none"></div>
       <!-- 탈퇴 사유 드롭다운 -->
       <div class="fg" style="margin-bottom:14px">
@@ -3053,9 +3078,9 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       </div>
       <div style="margin-bottom:14px;display:flex;align-items:flex-start;gap:8px">
         <input type="checkbox" id="deleteAccCheck" onchange="checkDeleteBtnState()" style="width:auto;margin:2px 0 0">
-        <label for="deleteAccCheck" style="cursor:pointer;font-size:14px;color:var(--text2)">위 내용을 이해했으며, 계정 삭제에 동의합니다</label>
+        <label for="deleteAccCheck" style="cursor:pointer;font-size:14px;color:var(--text2)">위 내용을 이해했고, 탈퇴에 동의합니다</label>
       </div>
-      <div class="fg">
+      <div class="fg" id="deleteAccTextRow" hidden>
         <label style="font-size:13px">확인을 위해 <strong style="color:var(--red)">삭제</strong> 를 입력하세요</label>
         <input type="text" id="deleteAccConfirmText" placeholder="삭제" oninput="checkDeleteBtnState()">
       </div>
@@ -3067,7 +3092,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <div class="modal-foot">
       <button class="btn" onclick="closeDeleteAccountModal()">취소</button>
       <div class="modal-foot-right">
-        <button class="btn" id="deleteAccSubmitBtn" onclick="deleteAccount()" disabled style="border-color:var(--red);color:var(--red);opacity:0.5">계정 삭제</button>
+        <button class="btn" id="deleteAccSubmitBtn" onclick="deleteAccount()" disabled style="border-color:var(--red);color:var(--red);opacity:0.5">탈퇴하기</button>
       </div>
     </div>
   </div>
@@ -9373,8 +9398,9 @@ async function handleSignedIn(user){
       console.error('프로필/조직 처리 실패:', err);
     } })();
   }
-  await _authReady;
+  const [,pendingDel]=await Promise.all([_authReady,checkPendingDel(user)]);
   if(currentUser?.id !== user.id) return;  // 기다리는 동안 로그아웃됨
+  if(pendingDel){showPendingDel(pendingDel);return;}  // 되살리기 전에는 자료를 불러오지 않는다
 
   // UI 갱신은 항상 실행 (중복 호출이어도 문제 없음)
   updateAuthUI(user);
@@ -10873,6 +10899,7 @@ function handleSignedOut(){
   _loadSeq++;_loadFail.clear();_loadPending=new Set();_loadTries=0;clearTimeout(_loadTimer);
   renderLoadNotice();
   resetAdminCache();
+  $('pendingDel').hidden=true;
   console.log('👋 로그아웃됨');
   
   // 클라우드 데이터를 로컬에서 제거 (개인정보 보호)
@@ -11171,18 +11198,22 @@ function openDeleteAccountModal(){
   const info=$('deleteAccInfo');
   if(info)info.style.display='none';
   const btn=$('deleteAccSubmitBtn');
-  if(btn){btn.disabled=true;btn.style.opacity='0.5';btn.textContent='계정 삭제';}
+  if(btn){btn.disabled=true;btn.style.opacity='0.5';btn.textContent='탈퇴하기';}
+  document.querySelector('[name=delMode][value=grace]').checked=true;checkDeleteBtnState();
   $('mDeleteAccount').classList.add('open');
 }
 function closeDeleteAccountModal(){
   $('mDeleteAccount').classList.remove('open');
 }
 
+function _delNow(){return document.querySelector('[name=delMode]:checked')?.value==='now';}
 function checkDeleteBtnState(){
   const checked=$('deleteAccCheck')?.checked;
   const text=($('deleteAccConfirmText')?.value||'').trim();
   const btn=$('deleteAccSubmitBtn');
-  const ok=checked&&text==='삭제';
+  const now=_delNow();
+  $('deleteAccTextRow').hidden=!now;
+  const ok=checked&&(!now||text==='삭제');
   if(btn){btn.disabled=!ok;btn.style.opacity=ok?'1':'0.5';}
 }
 
@@ -11194,6 +11225,62 @@ function showDeleteAccInfo(type,msg){
   const s={success:['var(--green-dim)','rgba(35,165,89,0.3)','var(--green)'],error:['var(--red-dim)','rgba(179,38,30,0.3)','var(--red)']};
   const [bg,border,color]=s[type]||['var(--blue-dim)','rgba(63,91,217,0.3)','var(--blue)'];
   info.style.background=bg;info.style.borderColor=border;info.style.color=color;
+}
+
+// 모든 기기에서 로그아웃하고 이 PC에 남은 자료를 지운 뒤 첫 화면으로
+async function _finishDelete(msg){
+  try{await supabaseClient.auth.signOut();}catch(e){console.warn('로그아웃 실패:',e);}  // 실패 무시
+  _authInitialized=false;
+  _dataLoaded=false;
+  localStorage.clear();
+  closeDeleteAccountModal();
+  alert(msg);
+  location.reload();
+}
+
+// ─── 탈퇴 대기(30일 보관) ───
+function _delDay(ts){const d=new Date(ts);return `${d.getMonth()+1}월 ${d.getDate()}일`;}
+// 대기 중이면 {delete_after,purging_at}, 아니면 null. 못 읽으면 예외
+async function _fetchPendingDel(uid){
+  const{data,error}=await _withTimeout(supabaseClient.from('account_deletions').select('delete_after,purging_at').eq('user_id',uid).maybeSingle(),8000);
+  if(error)throw error;
+  return data||null;
+}
+// 로그인할 때마다 확인한다. 한 번 실패로 로그인을 막지는 않고, 뒤에서 다시 확인해 대기 중이면 그때 막는다
+async function checkPendingDel(user){
+  try{return await _fetchPendingDel(user.id);}
+  catch(err){
+    console.error('탈퇴 대기 확인 실패:',err);
+    const again=n=>setTimeout(async()=>{
+      if(currentUser?.id!==user.id)return;
+      try{const d=await _fetchPendingDel(user.id);if(d&&currentUser?.id===user.id)showPendingDel(d);}
+      catch(e){if(n<6)again(n+1);}
+    },5000*n);
+    again(1);
+    return null;
+  }
+}
+function showPendingDel(d){
+  const busy=!!d.purging_at;
+  $('pendingDelTitle').textContent=busy?'삭제하고 있는 계정이에요':'탈퇴를 신청한 계정이에요';
+  $('pendingDelText').textContent=busy?'보관 기간이 끝나 자료를 지우고 있어서 되살릴 수 없어요.'
+    :`${_delDay(d.delete_after)}이 지나면 고객, 일정, 계약, 매물이 모두 지워져요. 지금 되살리면 탈퇴 전 그대로 쓸 수 있어요.`;
+  $('pendingDelRestore').hidden=$('pendingDelNow').hidden=busy;
+  $('pendingDel').hidden=false;
+  (busy?$('pendingDelOut'):$('pendingDelRestore')).focus();
+}
+async function restoreAccount(){
+  const btn=$('pendingDelRestore'),user=currentUser;if(btn.disabled||!user)return;
+  btn.disabled=true;btn.textContent='되살리는 중...';
+  try{
+    const{data,error}=await supabaseClient.rpc('cancel_account_deletion');
+    if(error)throw error;
+    if(data!==true){showPendingDel({purging_at:true});return;}
+    $('pendingDel').hidden=true;
+    await handleSignedIn(user);
+    toast('계정을 되살렸어요. 다시 오신 것을 환영해요');
+  }catch(err){toast('되살리지 못했어요. '+errText(err));}
+  finally{btn.disabled=false;btn.textContent='되살리고 계속 쓰기';}
 }
 
 async function deleteAccount(){
@@ -11210,7 +11297,7 @@ async function deleteAccount(){
 
   window._isDeletingAccount=true;  // auth 이벤트 차단 (SIGNED_IN 토스트 방지)
   const btn=$('deleteAccSubmitBtn');
-  btn.disabled=true;btn.textContent='삭제 중...';
+  btn.disabled=true;btn.textContent='처리 중...';
 
   try{
     const uid=currentUser.id;
@@ -11218,6 +11305,17 @@ async function deleteAccount(){
     // 본인 확인 (비밀번호 검증)
     const{error:pwErr}=await supabaseClient.auth.signInWithPassword({email:currentUser.email,password});
     if(pwErr)throw new Error('비밀번호가 올바르지 않습니다');
+
+    if(!_delNow()){
+      const{data:until,error}=await supabaseClient.rpc('request_account_deletion',{p_reason:$('deletionReason')?.value||null});
+      if(error){
+        if(error.message==='team members remain')throw new Error('팀원이 남아 있습니다. 팀 관리에서 팀원을 먼저 내보낸 뒤 탈퇴해주세요');
+        if(error.message==='leave team first')throw new Error('설정에서 "팀 나가기"를 먼저 해주세요. 팀에 속한 채로는 자료를 보관할 수 없어요');
+        throw new Error(errText(error));
+      }
+      await _finishDelete(`탈퇴를 신청했어요. ${_delDay(until)}까지 다시 로그인하면 되살릴 수 있어요.`);
+      return;
+    }
 
     // 사진함 파일은 탈퇴한 뒤에는 지울 권한이 없으므로 먼저 비우게 한다
     const{data:boxRows,error:boxErr}=await _pbFrom().select('id').limit(1);
@@ -11251,24 +11349,13 @@ async function deleteAccount(){
       }
     }catch(e){console.warn('사진 파일 삭제 실패:',e);}
 
-    // 로그아웃 (실패 무시)
-    try{
-      await supabaseClient.auth.signOut();
-    }catch(e){console.warn('로그아웃 실패:',e);}
-
-    // 인증 플래그 리셋 (PROJECT.md 표준)
-    _authInitialized=false;
-    _dataLoaded=false;
-    localStorage.clear();
-    closeDeleteAccountModal();
-    alert('계정이 삭제되었습니다. 이용해주셔서 감사합니다.');
-    location.reload();
+    await _finishDelete('계정이 삭제되었습니다. 이용해주셔서 감사합니다.');
 
   }catch(err){
     console.error('회원탈퇴 에러:',err);
     window._isDeletingAccount=false;
     showDeleteAccInfo('error','탈퇴 실패: '+err.message);
-    btn.disabled=false;btn.textContent='계정 삭제';
+    btn.disabled=false;btn.textContent='탈퇴하기';
     checkDeleteBtnState();
   }
 }
@@ -14010,11 +14097,11 @@ async function submitAdminReply(){
 let adminTab='today',admSelId=null;
 let allProfiles=[],allOrgs=[],allInquiries=[];
 // 회원별 사용 현황 {회원 id:{...}} 과 서버 상태. 못 불러오면 null (0으로 보여주지 않는다)
-let adminUse=null,adminSvc=null;
+let adminUse=null,adminSvc=null,adminPending=[];
 let _admSeq=0,_admLoaded=false;
 // 회원을 나누는 기준 (추측으로 정한 시작값. 회원이 늘면 고친다)
 const ADM={starter:3,startDays:3,coolDays:7,leftDays:30,leftShowDays:45,minSave:4,settleDays:14,paySave:6,payClients:10,storageMax:1024**3,dbMax:500*1024**2};
-const ADM_STATE={new:'새로 시작',good:'잘 씀',cool:'식어감',left:'떠남'};
+const ADM_STATE={new:'새로 시작',good:'잘 씀',cool:'식어감',left:'오래 안 씀'};
 
 function _adminStatus(type,msg){
   const bar=$('adminStatusBar');if(!bar)return;
@@ -14025,7 +14112,7 @@ function _adminStatus(type,msg){
 }
 
 function resetAdminData(){
-  _admSeq++;_admLoaded=false;allProfiles=[];allOrgs=[];allInquiries=[];adminUse=null;adminSvc=null;admSelId=null;adminTab='today';
+  _admSeq++;_admLoaded=false;allProfiles=[];allOrgs=[];allInquiries=[];adminUse=null;adminSvc=null;adminPending=[];admSelId=null;adminTab='today';
   if($('adminBadge'))$('adminBadge').textContent='';
   ['adminSec_today','adminUsersTable','adminUserDetail'].forEach(id=>{if($(id))$(id).innerHTML='';});
 }
@@ -14037,12 +14124,13 @@ async function loadAdminData(){
     _fetchAll(()=>supabaseClient.from('organizations').select('id,name').order('id')),
     _fetchAll(()=>supabaseClient.rpc('admin_member_usage').order('user_id')),
     _fetchAll(()=>supabaseClient.from('inquiries').select('*').order('created_at',{ascending:false}).order('id')),
-    supabaseClient.rpc('admin_service_status')
+    supabaseClient.rpc('admin_service_status'),
+    _fetchAll(()=>supabaseClient.rpc('admin_pending_deletions').order('delete_on').order('user_id'))
   ]);
   if(seq!==_admSeq)return false;
   const bad=res.find(r=>r.error||!r.data);
   if(bad)throw bad.error||new Error('자료가 비어 있습니다');
-  allProfiles=res[0].data;allOrgs=res[1].data;allInquiries=res[3].data;adminSvc=res[4].data;
+  allProfiles=res[0].data;allOrgs=res[1].data;allInquiries=res[3].data;adminSvc=res[4].data;adminPending=res[5].data;
   adminUse=Object.fromEntries(res[2].data.map(u=>[u.user_id,u]));
   _admLoaded=true;updateAdminBadge();
   return true;
@@ -14077,7 +14165,7 @@ function setAdminTab(tab){
 function _admDays(ds){return ds?Math.round((Date.parse(todayStr())-Date.parse(ds))/864e5):null;}
 function _admLocalDate(ts){const n=new Date(ts);return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;}
 function _admAgo(ds){const n=_admDays(ds);return n===null?'-':n<=0?'오늘':n===1?'어제':n+'일 전';}
-// 위에서부터 보고 처음 맞는 상태 하나만 (떠남 → 새로 시작 → 식어감 → 잘 씀)
+// 위에서부터 보고 처음 맞는 상태 하나만 (오래 안 씀 → 새로 시작 → 식어감 → 잘 씀)
 function admState(u){
   if(_admDays(u.last_used)>ADM.leftDays)return 'left';
   if(u.clients<ADM.starter&&u.events<ADM.starter)return 'new';
@@ -14091,10 +14179,13 @@ function admStateWhy(u){
   if(s==='cool')return idle>ADM.coolDays?`${idle}일째 안 씀`:`최근 14일 중 ${u.save_days_14}일만 저장함`;
   return `최근 14일 중 ${u.save_days_14}일 저장함`;
 }
-function admMembers(){return allProfiles.map(p=>({p,u:adminUse[p.id]})).filter(m=>m.u&&!m.u.is_operator);}
+// 운영자 본인과 탈퇴 대기 회원은 뺀다
+function admMembers(){return allProfiles.map(p=>({p,u:adminUse[p.id]})).filter(m=>m.u&&!m.u.is_operator&&!adminPending.some(d=>d.user_id===m.p.id));}
+// 지울 날이 이틀 넘게 지났는데 남아 있으면 자동 삭제가 멈춘 것
+function admPurgeStuck(){return adminPending.some(d=>_admDays(d.delete_on)>=2);}
 function admPayers(){return admMembers().filter(({u})=>admState(u)==='good'&&_admDays(u.joined)>ADM.settleDays&&u.save_days_14>=ADM.paySave&&u.clients>=ADM.payClients);}
 // 답변이 없고 완료로 바꾸지도 않은 문의, 오래된 것부터
-function admWaiting(){return allInquiries.filter(i=>!i.admin_reply&&i.status!=='completed'&&!adminUse[i.user_id]?.is_operator).sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));}
+function admWaiting(){return allInquiries.filter(i=>!i.admin_reply&&i.status!=='completed'&&!adminUse[i.user_id]?.is_operator&&!adminPending.some(d=>d.user_id===i.user_id)).sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));}
 function admCare(){
   const wait=admWaiting(),out=[];
   for(const {p,u} of admMembers()){
@@ -14109,7 +14200,7 @@ function admCare(){
   return out.sort((a,b)=>a.rank-b.rank||b.n-a.n);
 }
 function admStorage(){return Math.max(Number(adminSvc.storage_bytes)/ADM.storageMax,Number(adminSvc.db_bytes)/ADM.dbMax)*100;}
-function updateAdminBadge(){const el=$('adminBadge');if(el)el.textContent=(isAdmin()&&_admLoaded&&admCare().length+(admStorage()>=80?1:0))||'';}
+function updateAdminBadge(){const el=$('adminBadge');if(el)el.textContent=(isAdmin()&&_admLoaded&&admCare().length+(admStorage()>=80?1:0)+(admPurgeStuck()?1:0))||'';}
 
 // ─── 오늘 ───
 function renderAdminToday(){
@@ -14134,7 +14225,10 @@ function renderAdminToday(){
         ${pay.map(({p,u})=>`<button type="button" class="adm-row" onclick="openAdminUser('${p.id}')"><b>${escHtml(p.name||p.email||'이름 없음')}</b><span class="why">최근 14일 중 ${u.save_days_14}일 저장, 고객 ${u.clients}명</span></button>`).join('')||'<div class="adm-none">아직 없어요. 14일 넘게 꾸준히 쓰는 회원이 생기면 여기에 나와요.</div>'}
       </div>
       <div class="adm-box"><div class="adm-h">서비스 상태</div>
-        <div class="adm-none"${full?' style="color:var(--red);font-weight:700"':''}>${full?'저장 공간이 거의 찼어요. 서버 요금제를 바꿀 때예요':'저장 공간 넉넉함'} (${st<1?'1% 미만':Math.round(st)+'%'} 사용)</div>
+        <div class="adm-none"${full?' style="color:var(--red);font-weight:700"':''}>${full?'저장 공간이 거의 찼어요. 서버 요금제를 바꿀 때예요':'저장 공간 넉넉함'} (${st<1?'1% 미만':Math.round(st)+'%'} 사용)</div>${admPurgeStuck()?'<div class="adm-none" style="color:var(--red);font-weight:700">30일이 지난 탈퇴 회원이 지워지지 않고 있어요. Claude에게 확인을 부탁하세요.</div>':''}
+      </div>
+      <div class="adm-box"><div class="adm-h">탈퇴 대기<small>${adminPending.length}명</small></div>
+        ${adminPending.map(d=>{const p=allProfiles.find(x=>x.id===d.user_id),n=-_admDays(d.delete_on);return `<div class="adm-kv"><span>${escHtml(p?.name||p?.email||'이름 없음')}</span><span>${n>0?n+'일 뒤 삭제':n===0?'오늘 삭제':'삭제하는 중'}</span></div>`;}).join('')||'<div class="adm-none">없어요. 회원이 30일 안에 다시 로그인하면 스스로 되살릴 수 있어요.</div>'}
       </div>
       <div class="adm-box"><div class="adm-h">최근 탈퇴 이유<small>누구인지는 저장하지 않아요</small></div>
         ${left.slice(0,5).map(x=>`<div class="adm-kv"><span>${escHtml((x.month||'').replace('-','년 ').replace(/ 0/,' '))}월</span><span>${escHtml(x.reason||'이유를 안 남김')}</span></div>`).join('')||'<div class="adm-none">탈퇴한 회원이 없어요.</div>'}
