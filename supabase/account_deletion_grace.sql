@@ -1,5 +1,5 @@
 -- 회원 탈퇴 30일 보관: 탈퇴 신청 → 30일 안에 로그인하면 되살리기 → 30일 뒤 자동 삭제
--- 적용 순서: 1) 이 파일의 1~6 → 2) purge-accounts 함수 배포(verify_jwt 끔) → 3) 이 파일의 7(예약) → 4) 화면 반영
+-- 적용 순서: 1) 이 파일의 1~6 → 2) purge-accounts 함수 배포(verify_jwt 켬) → 3) 이 파일의 7(예약) → 4) 화면 반영
 
 -- 1. 탈퇴 대기 명단. 신청한 본인만 자기 줄을 볼 수 있고, 넣기·지우기는 아래 함수로만 한다
 create table public.account_deletions (
@@ -175,8 +175,10 @@ grant execute on function public.request_account_deletion(text), public.cancel_a
   to authenticated;
 
 -- 7. 예약: 매일 새벽 4시 17분(한국 시간). purge-accounts 를 배포한 뒤에 실행한다
+-- <공개 anon 키>는 Supabase 화면의 legacy anon 키(JWT). 이 키를 끄면 예약도 새 방식으로 바꿔야 한다
 -- create extension if not exists pg_cron;
 -- create extension if not exists pg_net;
 -- select cron.schedule('purge-accounts', '17 19 * * *', $$
 --   select net.http_post(url := 'https://ofligfzilhmnxdgnodrr.supabase.co/functions/v1/purge-accounts',
---                        body := '{}'::jsonb, timeout_milliseconds := 120000) $$);
+--     headers := '{"Content-Type":"application/json","Authorization":"Bearer <공개 anon 키>"}'::jsonb,
+--     body := '{}'::jsonb, timeout_milliseconds := 120000) $$);
