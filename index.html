@@ -1650,6 +1650,75 @@ body.box-on #navBox{display:flex}
 .bx-bar1,.bx-send,#boxEmpty{word-break:keep-all}
 @media(max-width:768px){.bx-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#boxViewImg{height:55vh}}
 
+/* 퀵 카메라 (허용된 계정만 보임) */
+.cam-home,.bx-cam{display:none}
+@media(max-width:768px){
+  body.box-on .cam-home{display:flex;width:100%;min-height:52px;margin-bottom:12px;justify-content:center;gap:8px;font-size:16px!important}
+  body.box-on .bx-cam{display:flex;flex-wrap:wrap;gap:8px}
+}
+.cam-home svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
+#cam{position:fixed;inset:0;z-index:10000;display:grid;grid-template:"top" auto "see" minmax(0,1fr) "more" auto "keys" auto/minmax(0,1fr);height:100dvh;background:#0d1017;color:#fff;font-family:var(--font);user-select:none;-webkit-user-select:none;outline:none;word-break:keep-all}
+#cam[hidden],#cam [hidden]{display:none!important}
+#cam button{border:0;font-family:var(--font);font-weight:700;color:#fff;cursor:pointer;touch-action:manipulation}
+#cam :is(button,input):focus-visible{outline:3px solid #8fa2ff;outline-offset:2px}
+.cam-top{grid-area:top;display:flex;align-items:center;gap:12px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px 16px}
+.cam-top div{flex:1;min-width:0}
+.cam-top h2{margin:0;font-size:19px;line-height:1.35;font-weight:800;font-variant-numeric:tabular-nums}
+#camStat{font-size:14px;line-height:1.4;color:#c3cad9;min-height:20px}
+#camStat.warn{color:#ffc98a}
+#camClose{min-width:64px;min-height:48px;border-radius:12px;background:#262c3a;font-size:16px}
+.cam-see{grid-area:see;position:relative;overflow:hidden;background:#000}
+#camVideo{display:block;width:100%;height:100%;object-fit:contain}
+#camFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#camFlash.on{animation:camflash .22s ease-out}
+@keyframes camflash{from{opacity:.9}to{opacity:0}}
+#camMsg{position:absolute;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:12px;background:rgba(13,16,23,.88);font-size:15.5px;line-height:1.5;font-weight:600;text-align:center}
+#camOff{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-size:16.5px;line-height:1.6;background:#0d1017}
+#camOff p{margin:0 0 6px;max-width:22em}
+#camOff button{min-width:220px;min-height:52px;border-radius:14px;background:#262c3a;font-size:16px}
+#camOff #camUpload{background:var(--gold)}
+.cam-more{grid-area:more;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 12px 0}
+.cam-more>button{min-height:44px;padding:0 16px;border-radius:22px;background:#262c3a;font-size:15px}
+#cam .cam-more>button[aria-pressed=true]{background:#fff;color:#1e2433}
+#camNote{flex-basis:100%;display:grid;grid-template-columns:.7fr 1fr 1fr 1fr;gap:8px}
+#camNote label{font-size:13px;color:#c3cad9}
+#camNote input{display:block;width:100%;height:46px;margin-top:3px;padding:0 8px;border:1px solid #4a5468;border-radius:10px;background:#1a1f2b;color:#fff;font:600 17px var(--font);user-select:text;-webkit-user-select:text}
+.cam-keys{grid-area:keys;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#camLast{justify-self:start;width:64px;height:64px;padding:0;border-radius:14px;overflow:hidden;background:#262c3a}
+#camLast img{display:block;width:100%;height:100%;object-fit:cover}
+#camLast:disabled{visibility:hidden}
+#camShot{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #0d1017;transition:transform .08s}
+#camShot:active{transform:scale(.93)}
+#cam button:disabled{opacity:.4}
+#camNext{justify-self:end;min-width:104px;min-height:64px;padding:0 14px;border-radius:16px;background:var(--gold);font-size:17px}
+#camView{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:#0d1017}
+#camView img{flex:1;min-height:0;width:100%;object-fit:contain}
+#camView div{display:flex;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+#camView button{flex:1;min-height:56px;border-radius:14px;background:#262c3a;font-size:17px}
+#camView #camDel{background:#b3261e}
+@media(orientation:landscape) and (max-height:560px){
+  #cam{grid-template:"see top" auto "see more" minmax(0,1fr) "see keys" auto/minmax(0,1fr) 270px}
+  .cam-more{align-content:center}
+  #camNote{grid-template-columns:1fr 1fr}
+  .cam-keys{padding-inline:12px;gap:8px}#camLast{width:52px;height:52px}#camShot{width:72px;height:72px}#camNext{min-width:0;padding:0 8px;font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){#camFlash.on{animation-duration:.4s}}
+/* 카메라 아이콘 만들기 안내 */
+.ci-steps{display:grid;gap:16px;margin:0;padding:0;list-style:none;font-size:15.5px;line-height:1.55;word-break:keep-all}
+.ci-steps li{display:grid;grid-template-columns:86px 1fr;gap:14px;align-items:center}
+.ci-steps svg{width:86px;height:86px;border-radius:14px;background:var(--bg3)}
+.ci-more{margin:16px 0 0;font-size:14.5px;line-height:1.6;color:var(--text2);word-break:keep-all}
+/* 새 매물: 근처 주소 추천 */
+#propNear{margin-bottom:8px;padding:14px;border:1px solid var(--gold);border-radius:10px;background:var(--gold-dim);font-size:14.5px;line-height:1.5;word-break:keep-all}
+#propNear h3{margin:0 0 6px;font-size:15px}
+#propNear p{margin:0}
+#propNear .btn-gold{width:100%;min-height:46px;margin-top:10px;justify-content:center;font-size:15px}
+#propNear [hidden]{display:none!important}
+#nearMap{height:210px;margin-top:10px;border-radius:8px;overflow:hidden}
+.near-opt{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font:600 14.5px/1.4 var(--font);text-align:left;cursor:pointer}
+.near-opt small{display:block;font-weight:500;color:var(--text2)}
+.near-opt[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+
 /* 사진함 편집창 */
 #photoEdit{position:fixed;inset:16px;z-index:400;display:flex;flex-direction:column;background:var(--bg2);border-radius:16px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(30,36,51,.45),0 24px 60px rgba(30,36,51,.35);outline:none}
 #photoEdit[hidden]{display:none}
@@ -2001,6 +2070,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 
     <!-- SCHEDULE -->
     <div class="page on" id="p-schedule">
+      <button type="button" class="btn btn-gold cam-home" onclick="openCam()"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h2.5l1-1.5h5l1 1.5H14a1 1 0 011 1V12a1 1 0 01-1 1H2a1 1 0 01-1-1V5.500a1 1 0 011-1z"/><circle cx="8" cy="8.700" r="2.500"/></svg>매물 찍기</button>
       <div class="cal-layout">
         <div class="cal-main">
           <div class="cal-nav">
@@ -2079,6 +2149,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     <div class="page" id="p-photobox">
       <div class="bx-bar1"><span>폰에서 보낸 사진이 저장하기 전까지 여기 있어요. 여러 장은 <span class="only-touch">사진을 꾹 누른 채</span><span class="only-mouse">누른 채</span> 쓸면 한꺼번에 골라져요. 나만 볼 수 있어요.</span>
         <span class="bx-add"><button type="button" class="btn" onclick="$('boxInput').click()">+ 사진 넣기</button><small class="pb-once"></small></span>
+        <span class="bx-cam"><button type="button" class="btn btn-gold" onclick="openCam()">매물 찍기</button><button type="button" class="btn" onclick="openCamIcon()">홈 화면에 카메라 아이콘 만들기</button></span>
         <input type="file" id="boxInput" accept="image/*" multiple style="display:none" onchange="addToPhotoBox(this.files)"></div>
       <div id="boxTop" role="status"></div>
       <div id="boxGroups"></div>
@@ -3324,6 +3395,34 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 
 <!-- CONTACT MODAL (주소록) -->
 <!-- 사진함 편집창 -->
+<!-- 퀵 카메라 -->
+<div id="cam" role="dialog" aria-label="매물 찍기" tabindex="-1" hidden>
+  <div class="cam-top"><div><h2 id="camTitle">매물 찍기</h2><div id="camStat" role="status"></div></div><button type="button" id="camClose" onclick="closeCam()">닫기</button></div>
+  <div class="cam-see"><video id="camVideo" autoplay playsinline muted></video><div id="camFlash"></div><div id="camMsg" role="status" hidden></div>
+    <div id="camOff" hidden><p id="camWhy"></p><button type="button" id="camUpload" onclick="camUpload()">사진 올리기로 넘어가기</button><button type="button" id="camRetry" onclick="_camStart()">카메라 다시 켜기</button></div></div>
+  <div class="cam-more">
+    <button type="button" id="camCont" onclick="camContinue()" hidden></button>
+    <button type="button" id="camWide" aria-pressed="false" onclick="camWide()" hidden>넓게</button>
+    <button type="button" id="camNoteBtn" aria-pressed="false" onclick="camNote()">층·가격 적기</button>
+    <div id="camNote" hidden><label>층<input id="camFloor" inputmode="numeric" maxlength="2" autocomplete="off"></label><label>보증금(만원)<input id="camDep" inputmode="numeric" maxlength="7" autocomplete="off"></label><label>월세(만원)<input id="camMon" inputmode="numeric" maxlength="6" autocomplete="off"></label><label>관리비(만원)<input id="camMan" inputmode="numeric" maxlength="5" autocomplete="off"></label></div>
+  </div>
+  <div class="cam-keys"><button type="button" id="camLast" aria-label="방금 찍은 사진 보기" onclick="camLook()" disabled></button><button type="button" id="camShot" aria-label="찍기" onclick="camShot()" disabled></button><button type="button" id="camNext" onclick="camNext()">다음 매물</button></div>
+  <div id="camView" hidden><img id="camViewImg" alt="방금 찍은 사진"><div><button type="button" id="camDel" onclick="camDel()">지우기</button><button type="button" onclick="$('camView').hidden=true">계속 찍기</button></div></div>
+</div>
+<script>if(new URLSearchParams(location.search).get('cam')==='1'){document.getElementById('cam').hidden=false;document.getElementById('camStat').textContent='카메라를 여는 중이에요';}</script>
+<div class="modal" id="mCamIcon">
+  <div class="modal-box" style="max-width:440px">
+    <div class="modal-head"><div class="modal-title">홈 화면에 카메라 아이콘 만들기</div><button type="button" class="modal-close" aria-label="닫기" onclick="$('mCamIcon').classList.remove('open')">✕</button></div>
+    <div class="modal-body">
+      <ol class="ci-steps">
+        <li><svg viewBox="0 0 86 86" aria-hidden="true"><rect x="22" y="14" width="42" height="42" rx="11" fill="#fff" stroke="#cfd6e3"/><image href="/icon-192.png" x="22" y="14" width="42" height="42"/><circle cx="50" cy="55" r="15" fill="none" stroke="#3f5bd9" stroke-width="2" stroke-dasharray="4 3"/><circle cx="50" cy="55" r="7" fill="#3f5bd9"/></svg><span><b>1. 꾹 누르기</b><br>홈 화면의 브로키드 아이콘을 꾹 누르면 "매물 찍기"가 나와요.</span></li>
+        <li><svg viewBox="0 0 86 86" aria-hidden="true"><rect x="8" y="10" width="62" height="30" rx="9" fill="#fff" stroke="#cfd6e3"/><image href="/icon-cam-96.png" x="13" y="14" width="22" height="22"/><path d="M40 25h22" stroke="#4a5468" stroke-width="4" stroke-linecap="round"/><path d="M32 44c0 16 8 24 26 24m-8-8l9 8-9 8" fill="none" stroke="#3f5bd9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>2. 끌어서 놓기</b><br>"매물 찍기"를 다시 꾹 누른 채, 홈 화면 빈 곳으로 끌어서 놓으세요.</span></li>
+        <li><svg viewBox="0 0 86 86" aria-hidden="true"><image href="/icon-192.png" x="5" y="24" width="36" height="36"/><image href="/icon-cam-96.png" x="46" y="24" width="36" height="36"/></svg><span><b>3. 끝</b><br>카메라 그림 아이콘이 따로 생겨요. 한 번 누르면 바로 카메라가 열려요.</span></li>
+      </ol>
+      <p class="ci-more">브로키드를 폰에 설치해야 나와요. 이미 설치했는데 "매물 찍기"가 안 보이면, 브로키드를 닫고 충전기와 와이파이에 연결해 두었다가 다음 날 다시 해보세요. 폰에 따라 끌어 놓기가 안 될 수도 있어요.</p>
+    </div>
+  </div>
+</div>
 <div id="photoEdit" role="dialog" aria-label="매물 사진 편집" tabindex="-1" hidden>
   <div id="peBusy" role="status" hidden><div><b id="peBusyText"></b><div class="bx-bar"><i id="peBusyBar"></i></div><span>끝날 때까지 이 창을 닫지 마세요.</span></div></div>
   <div class="pe-top"><h2>매물사진</h2><button type="button" class="btn pe-add" onclick="$('boxInput').click()">+ 사진 넣기</button><small class="pb-once"></small>
@@ -3477,6 +3576,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
                      onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropJuso(1);}">
               <button type="button" class="btn" style="padding:0 14px;white-space:nowrap" onclick="searchPropJuso(1)">검색</button>
             </div>
+            <div id="propNear" hidden></div>
             <div id="propAddrResults" style="display:none;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
             <input type="hidden" id="p-address">
             <div id="propAddrSelected" style="display:none;padding:8px 10px;background:var(--bg2);border:1px solid var(--gold);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
@@ -7610,7 +7710,7 @@ function _loadKakaoSdk(callback){
   s.id = 'kakaoSdkScript';
   s.src = `//dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(KAKAO_JS_KEY)}&libraries=services&autoload=false`;
   s.onload = () => kakao.maps.load(() => { _kakaoSdkReady=true; callback(); });
-  s.onerror = () => callback(new Error('sdk-load-fail'));
+  s.onerror = () => { s.remove(); callback(new Error('sdk-load-fail')); };  // 지워야 다음에 다시 받는다
   document.head.appendChild(s);
 }
 
@@ -9225,7 +9325,8 @@ function closeClientDelChoice(){
 
 // 맨 위에 열린 창 하나를 닫는다. 열린 창이 있었으면 true (묻고 나서 안 닫은 경우도). back: 브라우저의 뒤로·앞으로로 부름
 function _closeTop(back){
-  if($('mConfirm').classList.contains('open')){
+  if(_cam.open){if(!$('camView').hidden)$('camView').hidden=true;else closeCam();}
+  else if($('mConfirm').classList.contains('open')){
     window.__confirmCallback=null;
     $('mConfirm').classList.remove('open');
   }
@@ -9481,6 +9582,7 @@ async function handleSignedIn(user){
     _loadFail.add('office');
     _refreshAfterLoad(new Set());
     showSupabaseStatus('error','자료를 불러오지 못했어요');
+    if(_camAsked())_camWait('인터넷 연결을 확인해주세요. 연결되면 카메라가 열려요');
     if(!_authCreateFailed)_planLoadRetry();
     return;
   }
@@ -11009,6 +11111,7 @@ function handleSignedOut(){
 }
 
 function showLanding(){
+  if(_camAsked()){_camWait();setTimeout(()=>{if(!currentUser&&!window._isPasswordRecovery){openLandingAuth('login');showLandingInfo('info','로그인하면 카메라가 열려요');}});}
   document.getElementById('landing').style.display = 'block';
   document.getElementById('mainApp').style.display = 'none';
   document.body.style.overflow = 'auto';
@@ -11335,6 +11438,7 @@ async function checkPendingDel(user){
   }
 }
 function showPendingDel(d){
+  _camWait();
   const busy=!!d.purging_at;
   $('pendingDelTitle').textContent=busy?'삭제하고 있는 계정이에요':'탈퇴를 신청한 계정이에요';
   $('pendingDelText').textContent=busy?'보관 기간이 끝나 자료를 지우고 있어서 되살릴 수 없어요.'
@@ -12090,7 +12194,7 @@ function _pbDb(mode,work){
     };
   });
 }
-const _pbKeep=list=>_pbDb('readwrite',s=>{list.forEach(p=>s.put(p));}).catch(e=>console.warn('[사진함] 기기에 남기지 못함',e));
+const _pbKeep=list=>_pbDb('readwrite',s=>{list.forEach(p=>s.put(p));}).then(()=>true).catch(e=>{console.warn('[사진함] 기기에 남기지 못함',e);return false;});
 const _pbDrop=id=>_pbDb('readwrite',s=>{s.delete(id);}).catch(e=>console.warn('[사진함]',e));
 
 async function checkPhotoBox(){
@@ -12100,24 +12204,30 @@ async function checkPhotoBox(){
   if(error){  // 못 읽은 것을 '쓸 수 없는 계정'으로 보지 않는다 (보낼 사진을 지우지 않게)
     console.error('[사진함] 확인 실패',error.message);_pb.recheck=true;
     if(_pbShared())toast('사진함을 열지 못했어요. 인터넷 연결을 확인하고 새로고침해주세요');
+    if(_camAsked())_camWait('인터넷 연결을 확인해주세요. 연결되면 카메라가 열려요');
     return;
   }
   _pb.recheck=false;
   document.body.classList.toggle('box-on',data===true);
   if(data!==true){
     if(_pbShared()){_pbClearShared();_pbDb('readwrite',s=>{s.clear();}).catch(()=>{});toast('이 계정에서는 사진함을 쓸 수 없어요');}
+    if(_camAsked()){_camClear();_camWait();toast('이 계정에서는 매물 찍기를 쓸 수 없어요');}
     return;
   }
   _pbInstallReady();
+  if(_camAsked()&&!_cam.open)openCam();
   const shared=_pbShared();
   if(shared){
     _pbClearShared();
     go('photobox',$('navBox'));
     if(shared==='fail')toast('사진을 받지 못했어요. 갤러리에서 다시 공유해주세요');
   }
-  _pb.queue=await _pbCap(await _pbDb('readonly',s=>s.getAll()).catch(()=>[])||[]);
+  const kept=await _pbCap(await _pbDb('readonly',s=>s.getAll()).catch(()=>[])||[]);
   if(currentUser?.id!==uidNow)return;
+  const now=new Set(_pb.queue.map(p=>p.id));  // 읽는 사이에 카메라로 찍은 사진은 그대로 둔다
+  _pb.queue=kept.filter(p=>!now.has(p.id)&&!_pb.photos.some(x=>x.id===p.id)).concat(_pb.queue);
   await loadPhotoBox();
+  _camResume();
   if(_pb.queue.length)sendPhotoBox();
 }
 // 공유로 열렸는지 (sw.js가 /?box=장수 로 연다)
@@ -12220,10 +12330,12 @@ async function addToPhotoBox(files){
   await _pbKeep(list);
   sendPhotoBox();
 }
+const _pbLeft=()=>_pb.queue.filter(p=>!p.kill).length;
 async function sendPhotoBox(){
   if(_pb.sending||!_pbOn()||!_pb.queue.length)return;
   const uidNow=currentUser.id,seq=_pb.seq,mine=()=>seq===_pb.seq&&currentUser?.id===uidNow;
-  Object.assign(_pb,{sending:true,done:0,total:_pb.queue.length,bad:0,err:'',sent:0});
+  clearTimeout(_pb.retry);
+  Object.assign(_pb,{sending:true,done:0,total:_pbLeft(),bad:0,err:'',sent:0});
   renderPhotoBoxTop();
   let lock=null;try{lock=await navigator.wakeLock?.request('screen');}catch(e){}
   try{
@@ -12231,22 +12343,30 @@ async function sendPhotoBox(){
       const fresh=_pb.queue.filter(p=>!p.group);
       if(fresh.length){await _pbGroup(fresh);if(!mine())return;await _pbKeep(fresh);_pb.queue.sort((a,b)=>a.taken-b.taken);}
       const p=_pb.queue[0];
-      if(_pb.photos.reduce((s,x)=>s+x.file_size,0)>=PB_LIMIT){_pb.err='사진함이 가득 찼어요. 있는 사진을 매물에 넣거나 지운 뒤 다시 보내주세요';break;}
+      if(p.kill){  // 찍은 뒤 지운 사진. 이미 올라갔을 수도 있으므로 서버에서도 지운다
+        await _pbRemove([{id:p.id,storage_path:`${uidNow}/${p.id}.jpg`}]);
+        if(!mine())return;
+        _pb.queue=_pb.queue.filter(x=>x!==p);await _pbDrop(p.id);continue;
+      }
+      if(_pb.photos.reduce((s,x)=>s+x.file_size,0)>=PB_LIMIT){_pb.full=true;_pb.err='사진함이 가득 찼어요. 있는 사진을 매물에 넣거나 지운 뒤 다시 보내주세요';break;}
       const blob=p.raw?p.file:await _pbShrink(p.file);
       if(!mine())return;
       if(!blob){_pb.bad++;_pb.queue.shift();await _pbDrop(p.id);renderPhotoBoxTop();continue;}
       const path=`${uidNow}/${p.id}.jpg`;
-      const{error:upErr}=await _pbFiles().upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      const{error:upErr}=await _withTimeout(_pbFiles().upload(path,blob,{contentType:'image/jpeg',upsert:false}),90000);  // 신호가 약해 멈춰 있으면 끊고 다시 보낸다
       if(upErr&&!/exists|duplicate/i.test(upErr.message))throw upErr;  // 이미 올라간 사진이면 목록에만 적는다
       const row={id:p.id,storage_path:path,file_size:blob.size,taken_at:new Date(p.taken).toISOString(),group_id:p.group,group_name:p.gname||'',display_order:p.order,edits:p.edits||{}};
-      const{error}=await _pbFrom().insert(row);
+      const{error}=await _withTimeout(_pbFrom().insert(row));
       if(error&&error.code!=='23505')throw error;
       if(!mine())return;
+      _pb.tries=0;_pb.full=false;
+      if(p.kill)continue;  // 보내는 사이에 지운 사진
       _pb.queue=_pb.queue.filter(x=>x!==p);await _pbDrop(p.id);
       _pb.urls[p.id]=URL.createObjectURL(blob);
       if(!_pb.photos.some(x=>x.id===p.id)){const q={...row,blob};q.srv=_peState(q);_pb.photos.push(q);}
       _pb.done++;
       renderPhotoBox();
+      _camSent(p);
     }
     if(!_pb.queue.length)_pb.sent=_pb.done;
   }catch(e){
@@ -12254,7 +12374,11 @@ async function sendPhotoBox(){
     if(mine())_pb.err=errText(e);
   }finally{
     lock?.release().catch(()=>{});
-    if(mine()){_pb.sending=false;renderPhotoBox();}
+    if(mine()){
+      _pb.sending=false;renderPhotoBox();
+      // 신호가 약했다 돌아온 것은 폰이 알려주지 않으므로 간격을 늘려 가며 다시 보낸다
+      if(_pb.queue.length&&!_pb.full){_pb.tries=(_pb.tries||0)+1;_pb.retry=setTimeout(sendPhotoBox,[5,15,30,60][Math.min(_pb.tries,4)-1]*1000);}
+    }
   }
 }
 
@@ -12300,9 +12424,9 @@ async function _pbSign(){
   document.querySelectorAll('#boxGroups img[data-id]').forEach(el=>{const id=el.dataset.id;if(fresh.has(id)&&_pb.urls[id]&&!_pbLook(id))el.src=_pb.urls[id];});
 }
 const _pbAgain=()=>_pb.recheck&&_cloudOn()?checkPhotoBox().catch(()=>{}):loadPhotoBox();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)_pbAgain();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){_pbAgain();if(_pb.queue.length)sendPhotoBox();}});
 setInterval(()=>{if(!document.hidden&&curPage==='photobox'&&!_pb.sending)loadPhotoBox();},20000);
-window.addEventListener('online',()=>{_pbAgain();if(_pb.err)sendPhotoBox();});
+window.addEventListener('online',()=>{_pbAgain();if(_pb.queue.length)sendPhotoBox();});
 
 function _pbGroups(){
   const m=new Map();
@@ -12317,6 +12441,7 @@ function _pbGroups(){
 const _pbLook=id=>{const p=_pb.photos.find(x=>x.id===id),t=_pe.thumbs[id];return p&&_peEdited(p)?(t?.key===JSON.stringify(p.edits)?t.url:' '):'';};
 const _pbSrc=id=>{const u=_pbLook(id)||_pb.urls[id]||'';return u.trim()?` src="${escHtml(u)}"`:'';};
 function renderPhotoBox(){
+  _camStat();
   if(!$('boxGroups'))return;
   const gs=_pbGroups();
   $('boxBadge').textContent=gs.length||'';
@@ -12347,8 +12472,9 @@ function _pbEmpty(gs){
 }
 // 위쪽: 보내는 상태와 설치 안내
 function renderPhotoBoxTop(){
+  _camStat();
   const el=$('boxTop');if(!el||curPage!=='photobox')return;
-  const phone=_canCall(),app=matchMedia('(display-mode: standalone)').matches,left=_pb.queue.length;
+  const phone=_canCall(),app=matchMedia('(display-mode: standalone)').matches,left=_pbLeft();
   let h='';
   if(_pb.sending)h=`<div class="al-box bx-send"><h2>보내는 중이에요<span>${_pb.done} / ${_pb.total}장</span></h2><div class="bx-bar"><i style="width:${_pb.total?Math.round(_pb.done/_pb.total*100):0}%"></i></div><p>다 될 때까지 이 화면을 켜 두세요. 폰의 원본 사진은 그대로 있어요.</p></div>`;
   else if(left)h=`<div class="al-box bx-send"><h2>사진 ${left}장을 아직 못 보냈어요</h2><p>${escHtml(_pb.err||'이어서 보낼 수 있어요')}</p><button type="button" class="btn btn-gold" onclick="sendPhotoBox()">다시 보내기</button></div>`;
@@ -12606,16 +12732,25 @@ async function newPropFromBox(){
   if(_pb.pick!==pick)return;
   closeBoxPick();
   await openPropertyModal(null);
-  if(pick.name)$('p-title').value=pick.name;
+  const near=_pbNear(pick.name),name=near?near.rest:pick.name;  // '근처' 주소는 확인하기 전에는 제목·주소에 쓰지 않는다
+  if(name)$('p-title').value=name;
   propPhotos=got.map((x,i)=>({url:URL.createObjectURL(x.file),file:x.file,size:x.file.size,order:i,isNew:true,box:x.box}));
   renderPhotoGrid();
-  _pbFillPrice(pick.name);
-  await _pbFindAddr(pick.name);
+  _pbFillPrice(name);
+  if(near){if(CAM_NEAR)await openNear(near);}
+  else await _pbFindAddr(name);
 }
 // 폴더 이름에서 지번까지만 뽑는다: '논현동20-10 2층 전체' → '논현동 20-10'. 층·호·평이나 금액은 지번으로 보지 않는다
+const PB_LOT='((?:[가-힣]+[시도군구]\\s+)*[가-힣]+\\d*(?:동|리|읍|면|로|길)(?:\\s*\\d+가)?)\\s*(산\\s*)?(\\d+(?:-\\d+)?)';
 function _pbLot(name){
-  const m=(name||'').match(/((?:[가-힣]+[시도군구]\s+)*[가-힣]+\d*(?:동|리|읍|면|로|길)(?:\s*\d+가)?)\s*(산\s*)?(\d+(?:-\d+)?)(?![\d\-.층호평만억])/);
+  if(_pbNear(name))return '';  // '논현동 20-10 근처'는 추천일 뿐이라 주소로 보지 않는다
+  const m=(name||'').match(new RegExp(PB_LOT+'(?![\\d\\-.층호평만억])'));
   return m?`${m[1]} ${m[2]?'산':''}${m[3]}`:'';
+}
+// 퀵 카메라가 붙인 '논현동 20-10 근처': 지번과, 그것을 뺀 나머지 이름
+function _pbNear(name){
+  const m=(name||'').match(new RegExp(PB_LOT+'\\s*근처'));
+  return m?{lot:`${m[1]} ${m[2]?'산':''}${m[3]}`,rest:name.replace(m[0],' ').replace(/\s+/g,' ').trim()}:null;
 }
 // 이름 속 금액(만원): '3000.280.20' → 보증금 3000, 월세 280, 관리비 20. 관리비는 없어도 된다. '1억2000.500'처럼 억도 읽는다
 function _pbPrice(name){
@@ -12627,7 +12762,10 @@ function _pbPrice(name){
     if(deposit<100)continue;  // 12.26 같은 날짜
     return{deposit,monthly:+m[3],management:m[4]==null?null:+m[4]};
   }
-  return null;
+  // 퀵 카메라에서 일부만 적은 금액: '보증금3000 관리비20'
+  const one=k=>{const m=(name||'').match(new RegExp(`(?:^|\\s)${k}(\\d+)(?=\\s|$)`));return m?+m[1]:null;};
+  const w={deposit:one('보증금'),monthly:one('월세'),management:one('관리비')};
+  return Object.values(w).some(v=>v!=null)?w:null;
 }
 // 이름 속 층. 지하나 '1-2층'처럼 칸에 그대로 적을 수 없는 것은 비워 둔다
 function _pbFloor(name){
@@ -12651,6 +12789,80 @@ async function _pbFindAddr(name){
   const at=(_propJusoList[0].jibunAddr||'')+' ';
   if(at.includes(' '+lot.split(' ').pop()+' '))_selectPropAddrItem(0);
 }
+// ── 근처 주소 추천: 퀵 카메라가 남긴 '○○ 근처' 지번을 지도와 함께 보여준다 ──
+// "이 주소가 맞아요"를 누르기 전에는 매물 주소와 건축물대장에 아무것도 넣지 않는다
+let _near=null,_nearMap=null,_nearPin=null;
+function closeNear(){_near=null;const el=$('propNear');if(el){el.hidden=true;el.innerHTML='';}_nearMap=_nearPin=null;}
+async function _nearFind(lot){
+  const q=new URLSearchParams({confmKey:JUSO_API_KEY,currentPage:'1',countPerPage:'20',keyword:lot,resultType:'json'});
+  const res=await fetch(`${JUSO_API_URL}?${q}`);if(!res.ok)throw new Error('HTTP '+res.status);
+  const m=lot.match(/(\S+)\s+(산)?\s*(\d+)(?:-(\d+))?$/),seen=new Set();if(!m)return [];
+  return ((await res.json())?.results?.juso||[]).filter(j=>{
+    const same=+j.lnbrMnnm===+m[3]&&+(j.lnbrSlno||0)===+(m[4]||0)&&(String(j.mtYn)==='1')===!!m[2]&&` ${j.jibunAddr} `.includes(` ${m[1]} `);
+    if(!same||seen.has(j.jibunAddr))return false;
+    seen.add(j.jibunAddr);return true;
+  }).slice(0,6);
+}
+async function openNear(near){
+  closeNear();
+  const me=_near={title:$('p-title').value,rest:near.rest,lot:near.lot,items:[],idx:-1,why:'주소를 찾는 중이에요',seq:0};
+  _nearDraw();
+  await _nearLook(me,near.lot);
+}
+async function _nearLook(me,lot){
+  const seq=++me.seq;let items=[],bad=false;
+  try{items=await _withTimeout(_nearFind(lot),15000);}catch(e){console.error('[근처 주소]',e);bad=true;}
+  if(_near!==me||seq!==me.seq)return;
+  Object.assign(me,{lot,items,idx:items.length===1?0:-1,why:bad?'주소를 불러오지 못했어요. 위에서 주소를 검색해주세요.':items.length?'':`${lot}에서 건물 주소를 찾지 못했어요. 지도에서 건물을 누르거나 위에서 검색해주세요.`});
+  _nearDraw();
+  _nearShowMap(me,items[me.idx]?.jibunAddr||(items.length?'':lot));
+}
+function _nearDraw(){
+  const me=_near,el=$('propNear');if(!me)return;
+  if(!el.firstChild)el.innerHTML='<h3>찍은 곳 근처 주소예요. 맞는지 확인해주세요</h3><div id="nearBody" role="status"></div><div id="nearMap" hidden></div><button type="button" class="btn btn-gold" id="nearOk" onclick="okNear()" hidden>이 주소가 맞아요</button>';
+  el.hidden=false;
+  const one=j=>`<b>${escHtml(j.jibunAddr)}</b><br><span>${escHtml(j.roadAddr||'')}</span>`;
+  $('nearBody').innerHTML=me.why?`<p>${escHtml(me.why)}</p>`:me.items.length===1?`<p>${one(me.items[0])}</p><p style="margin-top:4px;color:var(--text2)">옆 건물이면 지도에서 그 건물을 누르거나 위에서 검색하세요.</p>`
+    :`<p>같은 지번이 여러 곳이에요. 하나를 고르세요.</p>${me.items.map((j,i)=>`<button type="button" class="near-opt" aria-pressed="${i===me.idx}" onclick="pickNear(${i})">${escHtml(j.jibunAddr)}<small>${escHtml(j.roadAddr||'')}</small></button>`).join('')}`;
+  $('nearOk').hidden=me.idx<0;
+}
+function pickNear(i){const me=_near;if(!me?.items[i])return;me.idx=i;_nearDraw();_nearShowMap(me,me.items[i].jibunAddr);}
+function _nearShowMap(me,addr){
+  if(!addr)return;
+  _loadKakaoSdk(err=>{
+    if(err||_near!==me)return;
+    const geo=new kakao.maps.services.Geocoder(),OK=kakao.maps.services.Status.OK;
+    geo.addressSearch(addr,(r,st)=>{
+      if(_near!==me||st!==OK||!r.length)return;
+      const at=new kakao.maps.LatLng(+r[0].y,+r[0].x),box=$('nearMap');box.hidden=false;
+      if(_nearMap){_nearMap.setCenter(at);_nearPin.setPosition(at);return;}
+      _nearMap=new kakao.maps.Map(box,{center:at,level:2});_nearPin=new kakao.maps.Marker({position:at,map:_nearMap});
+      kakao.maps.event.addListener(_nearMap,'click',e=>{
+        if(_near!==me)return;
+        const p=e.latLng;_nearPin.setPosition(p);
+        const seq=++me.seq;Object.assign(me,{idx:-1,items:[],why:'누른 곳의 주소를 찾는 중이에요'});_nearDraw();
+        geo.coord2Address(p.getLng(),p.getLat(),(q,s)=>{
+          if(_near!==me||seq!==me.seq)return;
+          const a=s===OK&&q[0]?.address;
+          if(a?.main_address_no)_nearLook(me,`${a.region_1depth_name} ${a.region_2depth_name} ${_camLot(a)}`.trim());
+          else{me.why='누른 곳의 주소를 찾지 못했어요. 건물 가운데를 다시 눌러주세요.';_nearDraw();}
+        });
+      });
+    });
+  });
+}
+function okNear(){
+  const me=_near;if(!me||me.idx<0)return;
+  _propJusoList=me.items;_selectPropAddrItem(me.idx);
+}
+// 추천을 확인했거나 직접 검색해서 고른 뒤: 추천 칸을 닫고, 제목을 손대지 않았으면 고른 지번을 앞에 붙인다
+function _nearPicked(item){
+  const me=_near;if(!me)return;
+  closeNear();
+  if($('p-title').value!==me.title||!item.lnbrMnnm)return;
+  const dong=item.liNm||item.emdNm||'';
+  $('p-title').value=[dong,`${String(item.mtYn)==='1'?'산':''}${+item.lnbrMnnm}${+item.lnbrSlno?'-'+ +item.lnbrSlno:''}`,me.rest].filter(Boolean).join(' ');
+}
 async function _pbAfterSave(list){
   if(!list.length)return;
   try{await _pbRemove(list);}
@@ -12658,13 +12870,316 @@ async function _pbAfterSave(list){
   _pb.sel.clear();if(_pe.open)_peAfterSave();renderPhotoBox();
 }
 function resetPhotoBox(){
-  _peReset();
+  _peReset();_camReset();clearTimeout(_pb.retry);
   Object.values(_pb.urls).forEach(u=>{if(u.startsWith('blob:'))URL.revokeObjectURL(u);});
   _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
   _pbDb('readwrite',s=>{s.clear();}).catch(()=>{});  // 고른 사진의 사본도 이 기기에 남기지 않는다
   document.body.classList.remove('box-on');
   $('boxBadge').textContent='';$('boxGroups').innerHTML='';$('boxTop').innerHTML='';
   closeBoxView();closeBoxPick();
+}
+
+// 퀵 카메라: 브로키드에서 바로 찍어 사진함으로 보낸다. 묶음은 찍을 때 정하고, 보내기는 사진함의 전송 목록을 그대로 쓴다
+// ═══════════════════════════════════════════════════════
+const CAM_NEAR=true;    // 근처 주소 추천. false로 바꾸면 위치도 묻지 않고 추천도 보여주지 않는다
+const CAM_NEAR_M=50;    // 위치 오차가 이보다 크면 추천하지 않는다 (미터)
+const CAM_KEY='brokid_cam';  // 마지막 묶음의 번호와 시각만 (주소·위치·금액은 넣지 않는다)
+// g: 지금 찍는 묶음 {gid,n,next 순서,shots,busy,near 근처 지번,floor·dep·mon·man,name,names 카메라가 붙였던 이름}
+let _cam={open:false,run:0,stream:null,g:null,gs:new Map(),last:null,wide:null,isWide:false,tilt:null,busy:0};
+function _camAsked(){return new URLSearchParams(location.search).get('cam')==='1';}
+function _camClear(){if(_camAsked())history.replaceState(history.state,'',location.pathname);}
+// 카메라가 열리기 전의 검은 화면. 이유가 있으면 보여주고, 없으면 걷는다
+function _camWait(why){
+  if(_cam.open)return;
+  $('cam').hidden=!why;if(why)_camOff(why,true);
+}
+window.addEventListener('popstate',()=>{if(!_cam.open&&$('cam').hidden)_camClear();});
+
+const _camNew=(n,gid)=>{const g={gid:gid||crypto.randomUUID(),n,next:0,shots:[],busy:0,near:'',floor:'',dep:'',mon:'',man:'',name:'',names:new Set(['']),tryNear:CAM_NEAR};_cam.gs.set(g.gid,g);return g;};
+function openCam(){
+  if(!_pbOn()){toast('이 계정에서는 매물 찍기를 쓸 수 없어요');return;}
+  if(_cam.open)return;
+  closeMobileMenu();$('mCamIcon').classList.remove('open');
+  _cam.open=true;$('cam').hidden=false;$('camView').hidden=true;$('camOff').hidden=true;_camSay('');
+  if(!_camAsked())history.replaceState(history.state,'','/?cam=1');  // 폰이 화면을 새로 열어도 카메라로 돌아온다
+  let l=null;try{l=JSON.parse(localStorage.getItem(CAM_KEY));}catch(e){}
+  _cam.last=l?.uid===currentUser.id&&Date.now()-l.at<3600e3?l:null;
+  const today=l?.uid===currentUser.id&&new Date(l.at).toDateString()===new Date().toDateString();
+  _camUse(_camNew(today?l.n+1:1));
+  _camResume();
+  $('cam').focus();
+  window.addEventListener('devicemotion',_camTilt);
+  _camStart();
+}
+function closeCam(){
+  const was=_cam.open,left=_pbLeft();
+  _cam.open=false;_camStop();window.removeEventListener('devicemotion',_camTilt);
+  $('cam').hidden=true;$('camView').hidden=true;
+  _camClear();
+  if(!was)return;
+  renderPhotoBox();
+  if(left)toast(`사진 ${left}장을 보내는 중이에요. 다 보낼 때까지 브로키드를 켜 두세요`);
+}
+function _camReset(){
+  _cam.open=false;_camStop();window.removeEventListener('devicemotion',_camTilt);
+  _cam.gs.forEach(g=>{clearTimeout(g.timer);g.stopNear?.();g.pos=null;});
+  Object.assign(_cam,{g:null,gs:new Map(),last:null,busy:0});
+  ['camFloor','camDep','camMon','camMan'].forEach(id=>{$(id).value='';});$('camLast').innerHTML='';$('camViewImg').removeAttribute('src');
+  if(!_camAsked())$('cam').hidden=true;
+  try{localStorage.removeItem(CAM_KEY);}catch(e){}
+}
+function camUpload(){closeCam();$('boxInput').click();}
+function openCamIcon(){$('mCamIcon').classList.add('open');}
+
+// ── 카메라 켜고 끄기 ──
+function _camStop(){
+  _cam.run++;
+  _cam.stream?.getTracks().forEach(t=>{t.onended=null;t.stop();});_cam.stream=null;
+  $('camVideo').srcObject=null;$('camShot').disabled=true;
+}
+function _camOff(why,wait){
+  $('camWhy').textContent=why;$('camOff').hidden=false;$('camRetry').hidden=!!wait;$('camUpload').hidden=!!wait;$('camShot').disabled=true;
+}
+async function _camStart(){
+  _camStop();
+  const run=_cam.run;$('camOff').hidden=true;$('camStat').textContent='카메라를 켜는 중이에요';
+  const get=v=>navigator.mediaDevices.getUserMedia({audio:false,video:v}),lens=_cam.isWide&&_cam.wide?.id?{deviceId:{exact:_cam.wide.id}}:{facingMode:{ideal:'environment'}};
+  let st=null;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new DOMException('','NotFoundError');
+    // 가능한 한 크게 받고, 너무 커서 못 켜는 폰이면 낮춘다
+    try{st=await get({...lens,width:{ideal:4032},height:{ideal:3024}});}
+    catch(e){if(/NotAllowed|NotFound|Security/.test(e.name))throw e;st=await get({...lens,width:{ideal:1920},height:{ideal:1440}});}
+    if(run!==_cam.run||!_cam.open||document.hidden){st.getTracks().forEach(t=>t.stop());return;}
+    _cam.stream=st;
+    const v=$('camVideo'),t=st.getVideoTracks()[0];v.srcObject=st;await v.play().catch(()=>{});
+    if(run!==_cam.run)return;
+    if(!v.videoWidth)await new Promise(ok=>{v.onloadeddata=ok;setTimeout(ok,4000);});
+    if(run!==_cam.run)return;
+    if(!v.videoWidth)throw new DOMException('','NotReadableError');
+    t.onended=()=>{if(run===_cam.run)_camOff('카메라가 꺼졌어요. 다시 켜주세요.');};
+    await _camLens(t);
+    if(run!==_cam.run)return;
+    _camStat();
+  }catch(e){
+    st?.getTracks().forEach(t=>t.stop());
+    if(run!==_cam.run)return;
+    console.error('[카메라]',e.name,e.message);
+    if(_cam.isWide){_cam.isWide=false;_cam.wide=null;_camSay('넓게 찍기를 켤 수 없어 보통 카메라로 돌아왔어요');return _camStart();}
+    _cam.stream=null;_camStat();
+    _camOff(/NotAllowed|Security/.test(e.name)?'카메라 사용이 막혀 있어요. 홈 화면의 브로키드(또는 크롬) 아이콘을 꾹 누르고 "앱 정보 → 권한 → 카메라"에서 허용한 뒤 다시 켜주세요.'
+      :e.name==='NotFoundError'?'이 기기에서 카메라를 찾지 못했어요.':'카메라를 켜지 못했어요. 다른 앱이 카메라를 쓰고 있으면 닫고 다시 켜주세요.');
+  }
+}
+// 넓게 찍기: 폰이 0.5배 줌을 알려주면 그것을, 아니면 뒤쪽 다른 렌즈를 쓴다. 둘 다 없으면 버튼을 숨긴다
+async function _camLens(t){
+  const z=t.getCapabilities?.().zoom;
+  if(!_cam.wide){
+    if(z&&z.min<0.95)_cam.wide={zoom:z.min};
+    else{
+      const me=t.getSettings().deviceId,back=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(d=>d.kind==='videoinput'&&/back|후면|뒤/i.test(d.label)&&d.deviceId!==me);
+      if(back.length)_cam.wide={id:back[0].deviceId};
+    }
+  }
+  if(_cam.wide?.zoom)await t.applyConstraints({advanced:[{zoom:_cam.isWide?_cam.wide.zoom:1}]}).catch(e=>{console.warn('[카메라] 줌',e);if(_cam.isWide){_cam.isWide=false;_cam.wide=null;_camSay('이 폰에서는 넓게 찍기가 안 돼요');}});
+  const b=$('camWide');b.hidden=!_cam.wide;b.setAttribute('aria-pressed',_cam.isWide);
+}
+function camWide(){if(!_cam.wide||!_cam.stream)return;_cam.isWide=!_cam.isWide;_cam.wide.id?_camStart():_camLens(_cam.stream.getVideoTracks()[0]);}
+document.addEventListener('visibilitychange',()=>{
+  if(!_cam.open)return;
+  if(document.hidden)_camStop();else if($('camOff').hidden||_cam.stream===null)_camStart();
+});
+window.addEventListener('pagehide',()=>{if(_cam.stream)_camStop();});
+// 폰 화면 회전을 잠근 채 옆으로 들고 찍어도 사진이 눕지 않게, 폰을 든 방향을 읽는다
+function _camTilt(e){
+  const a=e.accelerationIncludingGravity;if(a?.x==null)return;
+  const x=a.x,y=a.y;if(Math.max(Math.abs(x),Math.abs(y))<6)return;  // 바닥이나 천장을 향하면 앞의 방향을 쓴다
+  if(Math.abs(x)>Math.abs(y)*1.5)_cam.tilt=x>0?90:270;else if(Math.abs(y)>Math.abs(x)*1.5)_cam.tilt=y>0?0:180;
+}
+const _camTurn=()=>_cam.tilt===null?0:((_cam.tilt-(screen.orientation?.angle||0))%360+360)%360;  // 왼쪽으로 돌려야 하는 각도
+
+// ── 찍기 ──
+let _camSayT=null;
+function _camSay(t,stay){clearTimeout(_camSayT);$('camMsg').textContent=t;$('camMsg').hidden=!t;if(t&&!stay)_camSayT=setTimeout(()=>_camSay(''),5000);}
+async function camShot(){
+  const g=_cam.g,v=$('camVideo'),uidNow=currentUser?.id,seq=_pb.seq;
+  if(!_cam.stream||!v.videoWidth||!g||_cam.busy>=3||!_pbOn())return;
+  if(_pbLeft()+_cam.busy>=PB_ONCE){_camSay(`아직 못 보낸 사진이 ${PB_ONCE}장이에요. 신호가 잡히는 곳에서 보낸 뒤 이어서 찍어주세요`);return;}
+  const order=g.next++,at=Date.now();
+  _cam.busy++;g.busy++;_camNearStart(g);
+  try{
+    const turn=_camTurn();
+    let shot=await createImageBitmap(v);
+    const f=$('camFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');navigator.vibrate?.(40);
+    if(turn){
+      const c=document.createElement('canvas'),x=c.getContext('2d'),side=turn%180;
+      c.width=side?shot.height:shot.width;c.height=side?shot.width:shot.height;
+      x.translate(c.width/2,c.height/2);x.rotate(-turn*Math.PI/180);x.drawImage(shot,-shot.width/2,-shot.height/2);shot.close();shot=c;
+    }
+    const blob=await _pbShrink(shot);shot.close?.();
+    if(!blob)throw new Error('사진을 만들지 못함');
+    if(seq!==_pb.seq||currentUser?.id!==uidNow)return;
+    const p={id:crypto.randomUUID(),file:blob,name:'',modified:at,seq:at,taken:at,group:g.gid,order,gname:g.name,raw:true};
+    const kept=await _pbKeep([p]);
+    if(seq!==_pb.seq||currentUser?.id!==uidNow){_pbDrop(p.id);return;}
+    if(p.gname!==g.name){p.gname=g.name;_pbKeep([p]);}
+    _pb.queue.push(p);if(_pb.sending)_pb.total++;
+    g.shots.push({id:p.id,order,url:URL.createObjectURL(blob)});g.shots.sort((a,b)=>a.order-b.order);
+    _cam.last=null;$('camCont').hidden=true;
+    try{localStorage.setItem(CAM_KEY,JSON.stringify({uid:uidNow,gid:g.gid,n:g.n,at}));}catch(e){}
+    if(!kept)_camSay('폰에 저장 공간이 부족해요. 다 보낼 때까지 이 화면을 닫지 마세요',true);
+    else if(g.shots.length===PB_MAX)_camSay(`${PB_MAX}장이 찼어요. 매물 하나에는 ${PB_MAX}장까지 들어가요. 다음 매물이면 "다음 매물"을 눌러주세요`);
+    sendPhotoBox();
+  }catch(e){console.error('[찍기]',e);_camSay('방금 사진은 찍히지 않았어요. 다시 눌러주세요');}
+  finally{if(seq===_pb.seq)_cam.busy=Math.max(0,_cam.busy-1);g.busy--;_camStat();}
+}
+function camNext(){
+  const g=_cam.g;if(!g)return;
+  if(!g.shots.length&&!g.busy){_camSay('이 매물은 아직 찍은 사진이 없어요');return;}
+  camNoteSave();clearTimeout(g.timer);_camRename(g);
+  _cam.last=null;$('camCont').hidden=true;
+  _camUse(_camNew(g.n+1));_camSay(`${_cam.g.n}번째 매물이에요`);navigator.vibrate?.(20);
+}
+function _camUse(g){
+  _cam.g=g;
+  [['camFloor','floor'],['camDep','dep'],['camMon','mon'],['camMan','man']].forEach(([id,k])=>{$(id).value=g[k];});
+  $('camNote').hidden=true;$('camNoteBtn').setAttribute('aria-pressed','false');
+  _camStat();
+}
+// 찍다가 꺼졌다 켜졌을 때: 한 시간 안에 찍던 묶음이 남아 있으면 이어 찍을 수 있게 버튼을 보여준다
+const _camOld=gid=>[..._pb.photos.filter(p=>p.group_id===gid&&!_pb.hidden.has(p.id)).map(p=>({id:p.id,order:p.display_order,name:p.group_name||''})),
+  ..._pb.queue.filter(p=>p.group===gid&&!p.kill).map(p=>({id:p.id,order:p.order,name:p.gname||'',file:p.file}))].sort((a,b)=>a.order-b.order);
+function _camResume(){
+  const l=_cam.last,b=$('camCont');if(!_cam.open||!l)return;
+  const n=_cam.g.shots.length||_cam.g.busy?0:_camOld(l.gid).length;
+  b.hidden=!n;b.textContent=`방금 매물(${n}장) 이어 찍기`;
+}
+function camContinue(){
+  const l=_cam.last;if(!l)return;
+  const old=_camOld(l.gid),g=_cam.gs.get(l.gid)||_camNew(l.n,l.gid);
+  if(!_cam.gs.has(l.gid)||!g.shots.length){
+    g.name=old.find(o=>o.name)?.name||'';g.names.add(g.name);g.tryNear=false;
+    const near=_pbNear(g.name),rest=near?near.rest:g.name,m=_pbPrice(rest);
+    g.near=near?.lot||'';g.floor=String(_pbFloor(rest)||'');
+    if(m)Object.assign(g,{dep:String(m.deposit??''),mon:String(m.monthly??''),man:String(m.management??'')});
+    if(_camName(g)!==g.name)g.fixed=true;  // 사람이 고친 이름이면 건드리지 않는다
+    g.shots=old.map(o=>({id:o.id,order:o.order,url:o.file?URL.createObjectURL(o.file):''}));
+  }
+  g.next=Math.max(g.next,...old.map(o=>o.order+1));
+  _cam.last=null;$('camCont').hidden=true;_camUse(g);
+}
+function _camStat(){
+  if(!_cam.open||!_cam.g)return;
+  const g=_cam.g,n=g.shots.length+g.busy,left=_pbLeft(),s=$('camStat'),last=g.shots.at(-1),b=$('camLast');
+  $('camTitle').textContent=`${g.n}번째 매물 · ${n}장${n>PB_MAX?` (${n-PB_MAX}장 넘음)`:''}`;
+  s.className=_pb.err||n>PB_MAX?'warn':'';
+  s.textContent=_pb.full?_pb.err:_pb.err&&left?`${left}장은 이 폰에 있어요. 신호가 잡히면 보내요`:left?`보내는 중이에요. ${left}장 남음`:n>PB_MAX?`매물 하나에는 ${PB_MAX}장까지 들어가요`:n&&!g.busy?'모두 사진함에 올라갔어요':'';
+  $('camShot').disabled=!_cam.stream||!$('camOff').hidden;
+  b.disabled=!last;const url=last&&(last.url||_pb.urls[last.id]||'');
+  if(b.dataset.src!==(url||'')){b.dataset.src=url||'';b.innerHTML=url?`<img alt="" src="${escHtml(url)}">`:'';}
+}
+// ── 방금 찍은 사진 보기·지우기 ──
+function camLook(){const s=_cam.g?.shots.at(-1);if(!s)return;const u=s.url||_pb.urls[s.id];if(u)$('camViewImg').src=u;$('camView').hidden=false;$('camView').dataset.id=s.id;}
+async function camDel(){
+  const g=_cam.g,id=$('camView').dataset.id,i=g?g.shots.findIndex(s=>s.id===id):-1;$('camView').hidden=true;
+  if(i<0)return;
+  const [s]=g.shots.splice(i,1),q=_pb.queue.find(p=>p.id===id);_camStat();
+  if(q){  // 아직 보내기 전이거나 보내는 중: 지울 사진으로 표시해 두면 전송이 서버에 남은 것까지 지운다
+    q.kill=true;if(_pb.sending)_pb.total=Math.max(_pb.done,_pb.total-1);
+    await _pbKeep([q]);sendPhotoBox();
+  }else{
+    const p=_pb.photos.find(p=>p.id===id);
+    try{if(p)await _withTimeout(_pbRemove([p]));}
+    catch(e){console.error('[방금 사진 지우기]',e);g.shots.push(s);g.shots.sort((a,b)=>a.order-b.order);_camStat();_camSay('사진을 지우지 못했어요. '+errText(e));return;}
+  }
+  if(s.url)setTimeout(()=>URL.revokeObjectURL(s.url),1000);
+  renderPhotoBox();_camSay('방금 사진을 지웠어요');
+}
+
+// ── 층·가격과 묶음 이름 ──
+function camNote(){const el=$('camNote'),on=el.hidden;el.hidden=!on;$('camNoteBtn').setAttribute('aria-pressed',on);if(on)$('camFloor').focus();else camNoteSave();}
+function camNoteSave(){
+  const g=_cam.g,num=id=>$(id).value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');if(!g)return;
+  Object.assign(g,{floor:num('camFloor').replace(/^0$/,''),dep:num('camDep'),mon:num('camMon'),man:num('camMan')});
+  clearTimeout(g.timer);g.timer=setTimeout(()=>_camRename(g),700);
+}
+['camFloor','camDep','camMon','camMan'].forEach(id=>$(id).addEventListener('input',camNoteSave));
+// '논현동 20-10 근처 3층 3000.200.20'. 숫자만으로 알아볼 수 없으면(보증금이 없거나 날짜처럼 보임) '보증금3000 월세200'으로 적는다
+function _camName(g){
+  let money='';
+  if(g.dep||g.mon||g.man){
+    const dots=[g.dep||0,g.mon||0,...g.man?[g.man]:[]].join('.'),m=_pbPrice(dots);
+    money=g.dep&&g.mon&&m&&m.deposit===+g.dep&&m.monthly===+g.mon&&(m.management??-1)===(g.man?+g.man:-1)?dots
+      :[g.dep&&'보증금'+g.dep,g.mon&&'월세'+g.mon,g.man&&'관리비'+g.man].filter(Boolean).join(' ');
+  }
+  return [g.near&&g.near+' 근처',g.floor&&g.floor+'층',money].filter(Boolean).join(' ').slice(0,200);
+}
+// 이름을 이미 보낸 사진과 보낼 사진에 넣는다. 서버에서는 카메라가 붙인 이름 그대로인 줄만 바꾸므로, 사람이 고친 이름은 덮지 않는다
+async function _camRename(g){
+  if(g.fixed||!_pbOn())return;
+  const name=_camName(g),seq=_pb.seq;
+  g.name=name;g.names.add(name);
+  const q=_pb.queue.filter(p=>p.group===g.gid&&!p.kill&&(p.gname||'')!==name);
+  if(q.length){q.forEach(p=>{p.gname=name;});await _pbKeep(q);}
+  const old=[...g.names].filter(x=>x!==name),wait=_pb.photos.filter(p=>p.group_id===g.gid&&old.includes(p.group_name||''));
+  if(!wait.length||seq!==_pb.seq)return;
+  if(g.saving){g.again=true;return;}
+  g.saving=true;let ok=false;
+  try{
+    const done=new Set();
+    for(const was of new Set(wait.map(p=>p.group_name||''))){  // in()은 빈 이름을 못 찾으므로 하나씩
+      const{data,error}=await _withTimeout(_pbFrom().update({group_name:name}).eq('group_id',g.gid).eq('group_name',was).select('id'));
+      if(error)throw error;
+      if(seq!==_pb.seq)return;
+      (data||[]).forEach(r=>done.add(r.id));
+    }
+    ok=true;
+    wait.forEach(p=>{if(done.has(p.id)){const clean=p.srv===_peState(p);p.group_name=name;if(clean)p.srv=_peState(p);}});
+    if(wait.some(p=>!done.has(p.id)))g.fixed=true;  // 다른 기기에서 이름을 고쳤거나 옮겼다
+    _pb.rev++;renderPhotoBox();
+  }catch(e){console.warn('[묶음 이름]',e.message);}
+  finally{g.saving=false;}
+  if(seq!==_pb.seq)return;
+  if(!ok||g.again){g.again=false;clearTimeout(g.timer);g.timer=setTimeout(()=>_camRename(g),ok?0:15000);}
+}
+// 사진 한 장이 올라간 뒤: 보내는 사이에 이름이 바뀌었으면 맞추고, 못 찾은 주소를 다시 찾는다
+function _camSent(p){
+  const g=_cam.gs.get(p.group);if(!g)return;
+  if(_pb.photos.some(x=>x.id===p.id&&(x.group_name||'')!==g.name))_camRename(g);
+  if(g.pos)_camNearFind(g);
+}
+
+// ── 근처 주소: 첫 사진을 찍을 때 위치를 잡아 지번만 남긴다. 좌표는 주소를 찾으면 바로 버린다 ──
+const _camLot=a=>`${a.region_3depth_name} ${a.mountain_yn==='Y'?'산':''}${a.main_address_no}${a.sub_address_no?'-'+a.sub_address_no:''}`;
+function _camNearStart(g){
+  if(!CAM_NEAR||!g.tryNear||!navigator.geolocation)return;
+  g.tryNear=false;
+  let id=null,end=null;
+  const stop=g.stopNear=()=>{navigator.geolocation.clearWatch(id);clearTimeout(end);g.stopNear=null;};
+  // 처음 잡힌 위치는 어긋날 때가 많아, 오차가 작아질 때까지 20초만 기다린다
+  id=navigator.geolocation.watchPosition(p=>{
+    if(!g.stopNear||p.coords.accuracy>CAM_NEAR_M)return;
+    stop();g.pos=[p.coords.longitude,p.coords.latitude];_camNearFind(g);
+  },e=>{if(e.code===1&&g.stopNear)stop();},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  end=setTimeout(()=>g.stopNear&&stop(),20000);
+}
+function _camNearFind(g){
+  if(!g.pos||g.finding)return;
+  g.finding=true;const seq=_pb.seq,over=setTimeout(()=>{g.finding=false;},15000);
+  const done=()=>{g.finding=false;clearTimeout(over);};
+  _loadKakaoSdk(err=>{
+    if(err||!g.pos||seq!==_pb.seq)return done();  // 인터넷이 안 되면 다음 사진이 올라간 뒤 다시 찾는다
+    try{
+      new kakao.maps.services.Geocoder().coord2Address(...g.pos,(r,st)=>{
+        done();if(seq!==_pb.seq)return;
+        const S=kakao.maps.services.Status;
+        if(st===S.ERROR)return;
+        g.pos=null;
+        const a=r?.[0]?.address;
+        if(st===S.OK&&a?.main_address_no&&_pbNear(_camLot(a)+' 근처')){g.near=_camLot(a);_camRename(g);}
+      });
+    }catch(e){console.warn('[근처 주소]',e.message);done();}
+  });
 }
 
 // ═══════════════════════════════════════════════════════
@@ -13748,6 +14263,7 @@ function _resetPropAddrUI(){
   const kw=$('p-addr-kw');if(kw)kw.value='';
   const res=$('propAddrResults');if(res){res.style.display='none';res.innerHTML='';}
   const sel=$('propAddrSelected');if(sel)sel.style.display='none';
+  closeNear();
   const uw=$('p-unit-wrap');if(uw)uw.style.display='none';
   const unit=$('p-unit');if(unit)unit.value='';
   const mw=$('propMapWrap');if(mw)mw.style.display='none';
@@ -13782,6 +14298,7 @@ async function searchPropJuso(page){
 function _selectPropAddrItem(idx){
   const item=_propJusoList[idx];if(!item)return;
   const addrEl=$('p-address');if(addrEl)addrEl.value=item.jibunAddr;
+  _nearPicked(item);
   const resEl=$('propAddrResults');if(resEl)resEl.style.display='none';
   const selEl=$('propAddrSelected');
   if(selEl){
