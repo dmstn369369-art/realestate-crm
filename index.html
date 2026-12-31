@@ -1432,7 +1432,7 @@ button.fc-row:hover{background:var(--bg3)}
 .fc-ref th,.fc-ref td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
 .fc-ref :is(th,td):first-child{text-align:left}
 .fc-ref .now td{background:var(--gold-dim);color:var(--gold2);font-weight:700}
-.fc-homes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fc-homes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
 .fc-flat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13.5px;margin-top:14px;padding:10px 6px;border-radius:8px;word-break:keep-all}
 .fc-flat small{grid-column:1/-1;font-size:13px;color:var(--text2)}
 .fc-flat.now{background:var(--gold-dim);color:var(--gold2)}
@@ -3825,7 +3825,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         <div class="pcard-body" id="pc4-body">
           <div class="fg" style="margin-bottom:10px">
             <label style="display:flex;justify-content:space-between;align-items:center">
-              <span>특이사항</span>
+              <span>특이사항 <span style="font-size:13px;color:var(--text3);font-weight:400">공유하면 손님에게도 보여요</span></span>
               <span id="p-notes-counter" style="font-size:13px;color:var(--text3);font-weight:400">0 / 7줄</span>
             </label>
             <textarea id="p-notes" rows="7" placeholder="주차 가능, 엘리베이터 있음, 즉시 입주 가능..." oninput="limitPropNotes(this)"></textarea>
@@ -3951,7 +3951,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         </div>
       </div>
 
-      <label class="wh"><input type="checkbox" id="ratioWithhold" onchange="updateRatioPreview(parseInt($('ratioInput').value)||0)">원천징수 3.3% 떼고 받아요</label>
+      <label class="wh"><input type="checkbox" id="ratioWithhold" onchange="updateRatioPreview(parseInt($('ratioInput').value)||0)">원천징수 떼고 받아요</label>
 
       <!-- 미리보기 -->
       <div style="background:var(--bg3);border-radius:var(--radius);padding:14px 16px">
@@ -4277,20 +4277,42 @@ function migrateContracts(raw){
   });
   return arr;
 }
-function persist(){sv(KEY.clients,clients);sv(KEY.events,events);sv(KEY.fees,fees);sv(KEY.uid,uid);sv(KEY.contracts,contracts);sv(KEY.settings,settings);sv(KEY.properties,properties);sv(KEY.contacts,contacts);}
+function persist(){sv(KEY.clients,clients);sv(KEY.events,events);sv(KEY.fees,fees);sv(KEY.uid,uid);sv(KEY.contracts,contracts);saveSettings();sv(KEY.properties,properties);sv(KEY.contacts,contacts);}
 
 // ═══════════════════════════════════════════════════════
 // SETTINGS (정산 비율 등)
 // ═══════════════════════════════════════════════════════
 let settings = ld(KEY.settings) || {myShareRatio:50};  // 기본 5:5
 function getMyShareRatio(){return settings.myShareRatio||50;}
-// 원천징수 3.3%를 떼고 받으면(settings.withhold) 내 정산은 모두 뺀 금액으로 보여준다. 저장된 수수료는 바꾸지 않는다
-const withholdOf=share=>Math.round(share*33/1000);
-function calcMyShare(amount){
-  const share=Math.round(amount*getMyShareRatio()/100);
-  return settings.withhold?share-withholdOf(share):share;
+// 정산 비율·원천징수·알림 설정은 이 브라우저에 계정마다 따로 기억한다. 로그인하지 않았으면 저장하지 않는다
+const _setKey=()=>KEY.settings+'_'+currentUser.id;
+function saveSettings(){if(currentUser)sv(_setKey(),settings);}
+function loadSettings(){
+  if(!currentUser){settings={myShareRatio:50};return;}
+  const mine=ld(_setKey()),old=mine?null:ld(KEY.settings);  // old: 계정 구분 없이 저장하던 예전 설정. 처음 로그인한 계정이 이어받는다
+  settings=mine||old||{myShareRatio:50};
+  if(!old)return;
+  saveSettings();
+  if(ld(_setKey()))localStorage.removeItem(KEY.settings);
 }
-const myShareLabel=()=>`${getMyShareRatio()}%${settings.withhold?', 3.3% 뺌':''}`;
+// 원천징수를 떼고 받으면(settings.withhold) 내 정산은 모두 뺀 금액으로 보여준다. 저장된 수수료는 바꾸지 않는다
+// 세율은 받은 날로 정한다: 2026년까지 3.3%, 2027년 1월 1일부터 2.2% (소득세법 제129조 개정). 받은 날이 없으면 오늘로 본다
+const isNewTax=date=>(date||todayStr())>='2027';
+const withholdRate=date=>isNewTax(date)?'2.2%':'3.3%';
+const withholdOf=(share,date)=>Math.round(share*(isNewTax(date)?22:33)/1000);
+// list: 수령 내역 [{amount,date}]
+function calcMyShare(list){
+  const sum=l=>l.reduce((s,p)=>s+parseMoney(p.amount),0),mine=n=>Math.round(n*getMyShareRatio()/100);
+  const all=mine(sum(list));
+  if(!settings.withhold)return all;
+  const before=mine(sum(list.filter(p=>!isNewTax(p.date))));
+  return all-withholdOf(before,'2026')-withholdOf(all-before,'2027');
+}
+function myShareLabel(list){
+  if(!settings.withhold)return getMyShareRatio()+'%';
+  const rates=[...new Set(list.filter(p=>parseMoney(p.amount)).map(p=>withholdRate(p.date)))];
+  return `${getMyShareRatio()}%, ${rates.length>1?'원천징수':rates[0]||withholdRate()} 뺌`;
+}
 function ratioLabel(){
   const r=getMyShareRatio();
   const o=100-r;
@@ -4300,12 +4322,8 @@ function ratioLabel(){
 }
 function updateRatioBadges(){
   const lbl=ratioLabel();
-  const r=myShareLabel();
-  if($('ct-myshare-ratio'))$('ct-myshare-ratio').textContent=r;
-  if($('st-m-myshare-ratio'))$('st-m-myshare-ratio').textContent=r;
-  if($('ctm-myshare-ratio'))$('ctm-myshare-ratio').textContent=r;
   if($('settingsRatioDisplay'))$('settingsRatioDisplay').textContent=lbl;
-  if($('settingsWithhold'))$('settingsWithhold').textContent=settings.withhold?' · 원천징수 3.3% 뺌':'';
+  if($('settingsWithhold'))$('settingsWithhold').textContent=settings.withhold?' · 원천징수 뺌':'';
 }
 
 function mkClients(){return []}
@@ -5675,8 +5693,8 @@ function renderSettlement(){
 
     // 이달 내 정산 카드
     if($('st-m-myshare')){
-      $('st-m-myshare').textContent=wonText(calcMyShare(thisMonth));
-      $('st-m-myshare-ratio').textContent=myShareLabel();
+      $('st-m-myshare').textContent=wonText(calcMyShare([{amount:thisMonth,date:yyyy}]));
+      $('st-m-myshare-ratio').textContent=myShareLabel([{amount:thisMonth,date:yyyy}]);
     }
 
     $('st-year-m').textContent=yyyy;
@@ -5694,7 +5712,7 @@ function renderSettlement(){
       const isFuture = parseInt(yyyy)===now.getFullYear() && parseInt(r.label)>curMo;
       // 누적 표시 조건: 매출 발생한 월만 (또는 누적이 0이 아니면서 미래월 아님)
       const showCum = !isFuture && r.cum>0;
-      const myShare=calcMyShare(r.fee);
+      const myShare=calcMyShare([{amount:r.fee,date:yyyy}]);
       return `
       <div class="month-row" style="grid-template-columns:70px repeat(5,1fr) 130px 130px 130px;${r.cur?'background:rgba(63,91,217,0.06)':''}${isFuture?'opacity:.5;':''}">
         <div class="month-label" style="${r.cur?'color:var(--gold)':''}">${r.label}</div>
@@ -5717,7 +5735,7 @@ function renderSettlement(){
         <div>${rows.reduce((s,r)=>s+r.balance,0)}</div>
         <div class="fee">${wonText(rows.reduce((s,r)=>s+r.fee,0))}</div>
         <div class="fee">${wonText(rows.reduce((s,r)=>s+r.fee,0))}</div>
-        <div class="fee">${wonText(calcMyShare(rows.reduce((s,r)=>s+r.fee,0)))}</div>
+        <div class="fee">${wonText(calcMyShare([{amount:rows.reduce((s,r)=>s+r.fee,0),date:yyyy}]))}</div>
       </div>`;
   }
   if(stTab==='yearly'){
@@ -5735,7 +5753,7 @@ function renderSettlement(){
       const yE=events.filter(e=>e.date.startsWith(y));
       const tot=feeInPeriod(y,null);cum+=tot;
       const isCur=y===String(now.getFullYear());
-      const myShare=calcMyShare(tot);
+      const myShare=calcMyShare([{amount:tot,date:y}]);
       return`<div class="month-row" style="grid-template-columns:70px repeat(5,1fr) 130px 130px 130px;${isCur?'background:rgba(63,91,217,0.06)':''}">
         <div class="month-label" style="${isCur?'color:var(--gold)':''}">${y}년</div>
         <div>${cellNum(yE.filter(e=>e.type==='inip').length)}</div>
@@ -6198,6 +6216,7 @@ function renderContracts(){
 
   // 통계 계산 (입력된 모든 금액을 합계로)
   let totalAll=0, totalT=0, totalL=0;
+  const got=[];
   filtered.forEach(ct=>{
     (ct.payments||[]).forEach(p=>{
       // 통계 필터링 (수령일 기준만 적용)
@@ -6206,7 +6225,7 @@ function renderContracts(){
         if(fmo&&(p.date||'').slice(5,7)!==fmo)return;
       }
       const amt=parseMoney(p.amount);
-      totalAll+=amt;
+      totalAll+=amt;got.push(p);
       if(p.side==='tenant')totalT+=amt;
       else if(p.side==='landlord')totalL+=amt;
     });
@@ -6218,8 +6237,8 @@ function renderContracts(){
   $('ct-landlord').textContent=wonText(totalL);
   // 내 정산 (필터된 합계의 비율)
   if($('ct-myshare')){
-    $('ct-myshare').textContent=wonText(calcMyShare(totalAll));
-    $('ct-myshare-ratio').textContent=myShareLabel();
+    $('ct-myshare').textContent=wonText(calcMyShare(got));
+    $('ct-myshare-ratio').textContent=myShareLabel(got);
   }
 
   const list=$('contractsList');
@@ -6255,8 +6274,8 @@ function renderContracts(){
         </div>
         ${contractRateHtml(ct,c,tenantFee,landlordFee)}
         ${total>0?`<div class="cr-my-share">
-          <span class="cr-my-share-label">내 정산 <span class="cr-my-share-ratio">(${myShareLabel()})</span></span>
-          <span class="cr-my-share-val">${wonText(calcMyShare(total))}</span>
+          <span class="cr-my-share-label">내 정산 <span class="cr-my-share-ratio">(${myShareLabel(payments)})</span></span>
+          <span class="cr-my-share-val">${wonText(calcMyShare(payments))}</span>
         </div>`:''}
       </div>
       <div class="cr-right">
@@ -6619,8 +6638,8 @@ function updateModalTotal(){
   $('ctm-paid-total').textContent=wonText(total);
   $('ctm-paid-warn').textContent=(ct.payments||[]).some(p=>parseMoney(p.amount)>=1e9)?'10억원이 넘는 수수료가 있어요. 금액 단위를 확인해주세요':'';
   if($('ctm-myshare-val')){
-    $('ctm-myshare-val').textContent=wonText(calcMyShare(total));
-    $('ctm-myshare-ratio').textContent=myShareLabel();
+    $('ctm-myshare-val').textContent=wonText(calcMyShare(ct.payments||[]));
+    $('ctm-myshare-ratio').textContent=myShareLabel(ct.payments||[]);
   }
   renderContractFee();
 }
@@ -8892,7 +8911,7 @@ async function _markLeaseContacted(id){
 const LEASE_DAYS=90,ALERT_SEEN='crm5_alert_seen';
 const ALERT_OPTS=[['eve','일정 전날','오후 6시'],['pre','시작하기 전','30분 전'],['am','시간 없는 일정','당일 오전 9시'],['lease','임대 만기','3개월 전부터']];
 const alertOn=k=>settings.alerts?.[k]!==false;
-function setAlertOpt(k,on){settings.alerts={...settings.alerts,[k]:on};sv(KEY.settings,settings);}
+function setAlertOpt(k,on){settings.alerts={...settings.alerts,[k]:on};saveSettings();}
 const dueContacts=today=>logs.filter(l=>l.kind==='contact'&&!l.done&&l.date<=today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
 // 만기 3개월 전부터 만기 뒤 60일까지, 아직 '연락함'을 누르지 않은 임대 계약
 function leaseAlerts(today){
@@ -9066,7 +9085,7 @@ async function exportBackupCsv(){
   if(btn){ btn.disabled = true; btn.textContent = '처리 중...'; }
   try {
     const data = await _fetchBackupData(items);
-    const d = new Date().toISOString().split('T')[0];
+    const d = todayStr();
     let count = 0;
 
     if(data.contacts?.length >= 0){
@@ -9135,7 +9154,7 @@ async function exportBackupJson(){
   if(btn){ btn.disabled = true; btn.textContent = '처리 중...'; }
   try {
     const data = await _fetchBackupData(items);
-    const d = new Date().toISOString().split('T')[0];
+    const d = todayStr();
     const payload = {
       exported_at: new Date().toISOString(),
       organization: currentOrganization?.name || '',
@@ -9181,7 +9200,7 @@ function updateRatioPreview(r){
   const off=$('ratioWithhold').checked,tax=off?withholdOf(my):0;
   $('previewMine').textContent=wonText(my-tax);
   $('previewWithhold').hidden=!off;
-  $('previewWithhold').textContent=`${wonText(my)}에서 원천징수 ${wonText(tax)}을 뺀 금액`;
+  $('previewWithhold').textContent=`${wonText(my)}에서 원천징수 ${wonText(tax)}(${withholdRate()})을 뺀 금액. 2027년부터 받은 돈은 2.2%, 그 전에 받은 돈은 3.3%로 계산해요`;
   $('previewOffice').textContent=wonText(office);
 }
 
@@ -9204,7 +9223,7 @@ function saveRatio(){
   persist();
   updateRatioBadges();
   closeRatioModal();
-  toast(`내 정산 비율: ${ratioLabel()} (본인 ${r}%)${settings.withhold?', 원천징수 3.3% 뺌':''}`);
+  toast(`내 정산 비율: ${ratioLabel()} (본인 ${r}%)${settings.withhold?', 원천징수 뺌':''}`);
   // 현재 화면 새로고침
   if(curPage==='settlement')renderSettlement();
 }
@@ -9707,6 +9726,7 @@ async function checkExistingSession(){
 async function handleSignedIn(user){
   if(window._isDeletingAccount) return;  // 회원탈퇴 진행 중에는 무시
   currentUser = user;
+  loadSettings();updateRatioBadges();
   console.log('👤 로그인됨:', user.email);
 
   // 프로필/조직 fetch는 한 번만. 새로고침하면 이 함수가 거의 동시에 두 번 불리므로,
@@ -11259,6 +11279,7 @@ function handleSignedOut(){
   _navStop();
   _hadSession = false;
   currentUser = null;
+  loadSettings();updateRatioBadges();
   currentProfile = null;
   currentOrganization = null;
   _authInitialized = false;
