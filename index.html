@@ -1749,8 +1749,9 @@ body.box-on #navBox{display:flex}
 #camZoom{grid-column:2;display:flex;padding:4px;border-radius:26px;background:#2a2a2c}
 #camZoom button{width:46px;height:44px;padding:0;border-radius:22px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 #cam #camZoom button[aria-pressed=true]{background:#5b5b5f}
-#cam #camZoom,#cam #camZoom button{touch-action:none}
-#camZoomVal{position:absolute;left:50%;top:50%;padding:8px 18px;border-radius:24px;background:rgba(0,0,0,.6);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;transform:translate(-50%,-50%) rotate(var(--turn,0deg));pointer-events:none}
+.cam-see{touch-action:none}
+#camZoomVal{position:absolute;left:50%;top:26px;padding:4px 12px;border-radius:24px;background:rgba(0,0,0,.6);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;transform:translate(-50%,-50%) rotate(var(--turn,0deg));pointer-events:none}
+#camZoomVal.big{top:50%;padding:8px 18px;font-size:26px}
 #cam .cam-round{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#2a2a2c}
 #cam #camGridBtn{grid-column:1;justify-self:start}#cam #camGridBtn[aria-pressed=true]{color:#ffd66b}
 #cam #camSun{grid-column:3;justify-self:end}
@@ -13075,11 +13076,12 @@ async function _camSetOnce(){
 }
 function _camTools(){
   document.querySelectorAll('#camZoom button').forEach(b=>{
-    const z=b.dataset.z,on=z===(_cam.zoom==='wide'?'wide':String(Math.min(3,Math.floor(_cam.zoom))));
+    const z=b.dataset.z,on=z===String(_cam.zoom);
     b.setAttribute('aria-pressed',on);
     if(z==='wide'){b.hidden=!_cam.wide;b.textContent=(_cam.wide?.zoom||.6).toFixed(1).replace(/^0/,'');}
-    else b.textContent=on&&String(_cam.zoom)!==z?_cam.zoom+'x':z==='1'?'1x':z;
   });
+  // 정해진 배율이 아니면 지금 배율을 사진 위쪽에 작게 보여준다
+  const val=$('camZoomVal');val.className='';val.textContent=_cam.zoom+'x';val.hidden=['wide',1,2,3].includes(_cam.zoom);
   const e=_cam.stream?.getVideoTracks()[0]?.getCapabilities?.().exposureCompensation,can=!!e&&e.max>e.min,b=$('camSun'),r=$('camEvBar');
   b.hidden=!can;b.classList.toggle('set',!!_cam.ev);if(!can)$('camEv').hidden=true;
   b.setAttribute('aria-expanded',!$('camEv').hidden);
@@ -13090,24 +13092,35 @@ function camZoom(z){
   const other=_cam.wide?.id&&(z==='wide'||_cam.zoom==='wide');  // 광각이 다른 렌즈면 카메라를 바꿔 켠다
   _cam.zoom=z;_cam.aim=null;$('camAim').hidden=true;_camKeep();_camTools();other?_camStart():_camSet();
 }
-// 배율 단추를 옆으로 밀면 그 사이 배율로. 다른 렌즈로 넘어가야 할 때는 손을 뗀 뒤에 바꾼다
+// 사진 화면을 두 손가락으로 벌리거나 오므리면 세부 배율. 다른 렌즈로 넘어가야 할 때는 손을 뗀 뒤에 바꾼다
+let _camPinch=0;  // 두 손가락을 쓴 시각. 그 손가락이 "눌러서 초점"이 되지 않게
 {
-  const el=$('camZoom'),val=$('camZoomVal');let d=null,moved=0;
-  const num=z=>z==='wide'?_cam.wide?.zoom||.6:z,lens=z=>!!_cam.wide?.id&&(z==='wide')!==(_cam.zoom==='wide');
-  el.addEventListener('pointerdown',e=>{moved=0;if(_cam.stream&&!_cam.shooting&&e.isPrimary)d={id:e.pointerId,x:e.clientX,from:num(_cam.zoom),z:_cam.zoom,on:false};});
-  el.addEventListener('pointermove',e=>{
-    if(d?.id!==e.pointerId)return;
-    const dx=e.clientX-d.x;
-    if(!d.on){if(Math.abs(dx)<8)return;d.on=true;d.x=e.clientX;el.setPointerCapture(d.id);return;}
-    const c=_cam.stream?.getVideoTracks()[0]?.getCapabilities?.().zoom,max=c?Math.max(3,Math.min(10,c.max)):4;
-    let v=Math.min(max,d.from*2**(dx/55));const near=Math.round(v);if(Math.abs(v-near)<near*.05)v=near;
-    d.z=v<.85&&_cam.wide?'wide':Math.max(1,Math.round(v*10)/10);
-    val.textContent=num(d.z)+'x';val.hidden=false;
-    if(!lens(d.z))camZoom(d.z);
+  const el=document.querySelector('.cam-see'),at=new Map();let d=null;
+  const num=z=>z==='wide'?_cam.wide?.zoom||.6:z,lens=z=>!!_cam.wide?.id&&(z==='wide')!==(_cam.zoom==='wide'),gap=()=>{const[a,b]=[...at.values()];return Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1]));};
+  el.addEventListener('pointerdown',e=>{
+    if(e.target.closest('#camEv,#camOff'))return;
+    if(e.isPrimary)at.clear();
+    at.set(e.pointerId,[e.clientX,e.clientY]);
+    if(at.size===2&&_cam.stream&&!_cam.shooting)d={gap:gap(),from:num(_cam.zoom),z:_cam.zoom};
   });
-  const end=e=>{if(d?.id!==e.pointerId)return;const was=d;d=null;val.hidden=true;if(!was.on)return;moved=e.timeStamp;if(e.type==='pointerup')camZoom(was.z);};
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
-  el.addEventListener('click',e=>{if(moved&&e.timeStamp-moved<400){e.stopPropagation();e.preventDefault();}moved=0;},true);  // 밀고 난 손가락이 단추를 누른 것이 되지 않게
+  window.addEventListener('pointermove',e=>{
+    if(!at.has(e.pointerId))return;
+    at.set(e.pointerId,[e.clientX,e.clientY]);
+    if(!d||at.size!==2)return;
+    _camPinch=Date.now();
+    const c=_cam.stream?.getVideoTracks()[0]?.getCapabilities?.().zoom,max=c?Math.max(3,Math.min(10,c.max)):4;
+    let v=Math.min(max,d.from*gap()/d.gap);const near=Math.round(v);if(Math.abs(v-near)<near*.04)v=near;
+    d.z=v<.85&&_cam.wide?'wide':Math.max(1,Math.round(v*10)/10);
+    if(!lens(d.z))camZoom(d.z);
+    const val=$('camZoomVal');val.textContent=num(d.z)+'x';val.className='big';val.hidden=false;
+  });
+  const end=e=>{
+    if(!at.delete(e.pointerId)||!d)return;
+    const z=d.z;d=null;_camPinch=Date.now();
+    if(e.type==='pointerup')camZoom(z);
+    _camTools();
+  };
+  window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);
 }
 // ── 눌러서 초점 맞추기 ──
 // 크롬은 누른 곳을 렌즈 센서 기준(눕힌 방향)으로 받으므로, 화면에서 누른 곳을 센서 방향으로 돌려서 준다. soft: 화면에서만 키운 배율
@@ -13118,7 +13131,7 @@ function _camPoint({x,y},soft){
 }
 let _camAimT=null;
 $('camBox').addEventListener('click',e=>{
-  if(e.target.closest('#camEv,#camMsg')||!_cam.stream||_cam.shooting||!_cam.aimOk||!navigator.mediaDevices.getSupportedConstraints?.().pointsOfInterest)return;
+  if(e.target.closest('#camEv,#camMsg')||Date.now()-_camPinch<400||!_cam.stream||_cam.shooting||!_cam.aimOk||!navigator.mediaDevices.getSupportedConstraints?.().pointsOfInterest)return;
   const r=$('camBox').getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height,el=$('camAim');
   _cam.aim={x,y};el.style.left=x*100+'%';el.style.top=y*100+'%';el.hidden=true;void el.offsetWidth;el.hidden=false;
   clearTimeout(_camAimT);_camAimT=setTimeout(()=>{el.hidden=true;},2000);
