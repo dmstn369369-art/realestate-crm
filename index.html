@@ -1333,13 +1333,28 @@ body:not([data-page="schedule"]) .topbar button.btn-event{background:var(--bg2);
 .mh.warn{color:var(--red);font-weight:600}
 #ctm-paid-warn:empty{display:none}
 #ctm-paid-warn{margin-bottom:8px}
+.pay-cell{min-width:0}
+.pay-cell .mh{text-align:right}
+.pay-cell .mh:empty{display:none}
 .pay-amt{position:relative;min-width:0}
+/* 만원/원 버튼 */
+.unit-sw{display:inline-flex;flex-shrink:0;border:1px solid var(--border2);border-radius:9px;overflow:hidden;background:var(--bg2)}
+.unit-sw button{border:0;background:none;padding:0 13px;min-height:32px;font:600 13.5px var(--font);color:var(--text2);cursor:pointer;white-space:nowrap}
+.unit-sw button[aria-pressed=true]{background:#eef2ff;color:var(--gold2)}
+.unit-sw button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+#mContract .unit-sw{margin:0 10px 0 auto}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.fc-top h2{margin:0}
+.wh{display:flex;align-items:center;gap:10px;min-height:40px;margin:2px 0 10px;font-size:14.5px;font-weight:600;cursor:pointer}
+.wh input{width:20px;height:20px;margin:0;accent-color:var(--gold);cursor:pointer}
+@media(max-width:768px){.unit-sw button{min-height:40px}#mContract .unit-sw button{min-height:34px}}
+#ctm-myshare-val{white-space:nowrap;flex-shrink:0;padding-left:8px}
 .pay-amt span{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:13.5px;color:var(--text3);pointer-events:none}
 .pay-row .pay-amt input[type="text"]{width:100%;box-sizing:border-box;padding-right:44px}
 .stat-val,.month-row .fee{word-break:keep-all;line-height:1.35}
 @media(min-width:769px) and (max-width:900px){.stat{padding:14px 12px}.stat-val{font-size:17px}}
 /* 휴대폰 계약 창: 날짜와 구분은 윗줄, 금액은 아랫줄 (한 줄이면 금액이 보이지 않음) */
-@media(max-width:768px){.pay-row{grid-template-columns:auto 1fr auto}.pay-side-tag{justify-self:start}.pay-amt{grid-row:2;grid-column:1/-1}.mh:empty{display:none}}
+@media(max-width:768px){.pay-row{grid-template-columns:auto 1fr auto}.pay-side-tag{justify-self:start}.pay-cell{grid-row:2;grid-column:1/-1}.mh:empty{display:none}}
 
 /* 전화번호부: PC는 표, 휴대폰은 이름·구분 / 번호 / 메모와 전화 버튼 */
 .ct-memo{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2403,7 +2418,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           <div class="stat s-blue"><div class="stat-label">임차인측</div><div class="stat-val" id="ct-tenant">0원</div></div>
           <div class="stat s-orange"><div class="stat-label">임대인측</div><div class="stat-val" id="ct-landlord">0원</div></div>
           <div class="stat s-green"><div class="stat-label">수령 완료</div><div class="stat-val" id="ct-total">0원</div></div>
-          <div class="stat" style="border-top-color:var(--gold);background:linear-gradient(180deg,var(--gold-dim) 0%,var(--bg2) 50%)"><div class="stat-label" style="color:var(--gold)">내 정산 (<span id="ct-myshare-ratio">50</span>%)</div><div class="stat-val" id="ct-myshare" style="color:var(--gold)">0원</div></div>
+          <div class="stat" style="border-top-color:var(--gold);background:linear-gradient(180deg,var(--gold-dim) 0%,var(--bg2) 50%)"><div class="stat-label" style="color:var(--gold)">내 정산 (<span id="ct-myshare-ratio">50%</span>)</div><div class="stat-val" id="ct-myshare" style="color:var(--gold)">0원</div></div>
         </div>
         <div class="filters" style="margin-bottom:14px;align-items:center">
           <div class="sbar">
@@ -2426,7 +2441,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           <div class="stat" id="st-m-vs-card" style="border-top-color:var(--green)"><div class="stat-label" style="color:var(--green)">전월 대비</div><div class="stat-val" id="st-m-vs">-</div><div class="stat-sub" id="st-m-vs-sub">전월 0원</div></div>
           <div class="stat s-blue"><div class="stat-label">올해 누적</div><div class="stat-val" id="st-m-cum">0원</div></div>
           <div class="stat s-orange"><div class="stat-label">월평균 매출</div><div class="stat-val" id="st-m-avg">0원</div><div class="stat-sub" id="st-m-avg-sub">0개월 평균</div></div>
-          <div class="stat" style="border-top-color:var(--gold);background:linear-gradient(180deg,var(--gold-dim) 0%,var(--bg2) 50%)"><div class="stat-label" style="color:var(--gold)">이달 내 정산 (<span id="st-m-myshare-ratio">50</span>%)</div><div class="stat-val" id="st-m-myshare" style="color:var(--gold)">0원</div></div>
+          <div class="stat" style="border-top-color:var(--gold);background:linear-gradient(180deg,var(--gold-dim) 0%,var(--bg2) 50%)"><div class="stat-label" style="color:var(--gold)">이달 내 정산 (<span id="st-m-myshare-ratio">50%</span>)</div><div class="stat-val" id="st-m-myshare" style="color:var(--gold)">0원</div></div>
         </div>
         <div class="tbl-wrap">
           <div class="tbl-head"><span style="font-size:14px;font-weight:600">월별 업무 현황 (<span id="st-year-m">2025</span>년)</span></div>
@@ -2522,7 +2537,17 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
               <button type="button" class="btn btn-gold" id="fcCopy" onclick="copyFeeText()">문구 복사</button></div>
             <div class="fc-tbl" id="fcTable"></div>
           </section></div>
-          <div class="fc-col" id="fcRef"></div>
+          <div class="fc-col"><section class="fc-card">
+            <div class="fc-top"><h2>부가세 계산</h2><div class="unit-sw" id="vatUnit" role="group" aria-label="금액 단위"></div></div>
+            <div class="fc-two">
+              <div class="fg"><label for="vat-net">부가세 뺀 금액 (<span class="vat-unit">만원</span>)</label>
+                <input type="text" id="vat-net" inputmode="decimal" placeholder="0" autocomplete="off" data-money="won" oninput="onVatInput(this,'net')"></div>
+              <div class="fg"><label for="vat-gross">부가세 포함 금액 (<span class="vat-unit">만원</span>)</label>
+                <input type="text" id="vat-gross" inputmode="decimal" placeholder="0" autocomplete="off" data-money="won" oninput="onVatInput(this,'gross')"></div>
+            </div>
+            <div class="fc-sum" id="vatOut" style="margin-bottom:0" aria-live="polite"></div>
+          </section>
+          <div class="fc-col" id="fcRef"></div></div>
         </div>
       </div>
     </div>
@@ -2755,7 +2780,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
           </div>
           <div style="padding:10px 16px 12px;display:flex;align-items:center;gap:8px">
             <span style="font-size:22px;font-family:var(--font);font-weight:700;color:var(--gold)" id="settingsRatioDisplay">5:5</span>
-            <span style="font-size:13px;color:var(--text3)">내 정산 : 사무실</span>
+            <span style="font-size:13px;color:var(--text3)">내 정산 : 사무실<span id="settingsWithhold"></span></span>
           </div>
         </div>
 
@@ -3926,13 +3951,16 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         </div>
       </div>
 
+      <label class="wh"><input type="checkbox" id="ratioWithhold" onchange="updateRatioPreview(parseInt($('ratioInput').value)||0)">원천징수 3.3% 떼고 받아요</label>
+
       <!-- 미리보기 -->
-      <div style="background:var(--bg3);border-radius:var(--radius);padding:14px 16px;margin-top:8px">
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:14px 16px">
         <div style="font-size:12.5px;color:var(--text3);font-weight:600;margin-bottom:8px;letter-spacing:.3px">예시 (수수료 100만원 기준)</div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <span style="font-size:14px;color:var(--gold);font-weight:600">내 정산</span>
           <span id="previewMine" style="font-family:var(--font);font-size:16.5px;font-weight:700;color:var(--gold)">50만원</span>
         </div>
+        <div id="previewWithhold" style="font-size:13px;color:var(--text2);margin:-2px 0 8px" hidden></div>
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span style="font-size:14px;color:var(--text3)">사무실</span>
           <span id="previewOffice" style="font-size:15px;color:var(--text2);font-weight:600">50만원</span>
@@ -3976,6 +4004,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
   <div class="modal-box" style="width:560px">
     <div class="modal-head">
       <div class="modal-title" id="contractModalTitle">계약 정산 입력</div>
+      <div class="unit-sw" id="ctUnit" role="group" aria-label="금액 단위"></div>
       <button type="button" class="modal-close" onclick="askClose('mContract')">✕</button>
     </div>
     <div class="modal-body">
@@ -4007,13 +4036,13 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
         </div>
       </div>
       <div class="gr3">
-        <div class="fg"><label>보증금 (만원)</label>
+        <div class="fg"><label for="ctm-deposit">보증금 (<span class="ct-unit">만원</span>)</label>
           <input type="text" id="ctm-deposit" inputmode="decimal" placeholder="0" data-money="won" data-big="1000000" oninput="onMoneyInput(this,'deposit')"><div class="mh"></div>
         </div>
-        <div class="fg"><label>월세 (만원)</label>
+        <div class="fg"><label for="ctm-monthly">월세 (<span class="ct-unit">만원</span>)</label>
           <input type="text" id="ctm-monthly" inputmode="decimal" placeholder="0" data-money="won" data-big="10000" oninput="onMoneyInput(this,'monthly')"><div class="mh"></div>
         </div>
-        <div class="fg"><label>관리비 (만원)</label>
+        <div class="fg"><label for="ctm-maintenance">관리비 (<span class="ct-unit">만원</span>)</label>
           <input type="text" id="ctm-maintenance" inputmode="decimal" placeholder="0" data-money="won" data-big="10000" oninput="onMoneyInput(this,'maintenance')"><div class="mh"></div>
         </div>
       </div>
@@ -4057,7 +4086,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
       <div style="background:linear-gradient(90deg,var(--gold-dim) 0%,var(--bg3) 100%);border:1px solid rgba(63,91,217,.3);border-left:3px solid var(--gold);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center">
         <div>
           <div style="font-size:13px;color:var(--gold);font-weight:700;margin-bottom:2px">내 정산</div>
-          <div style="font-size:12px;color:var(--text3);font-weight:500">비율 <span id="ctm-myshare-ratio">50</span>% · 설정에서 변경</div>
+          <div style="font-size:12px;color:var(--text3);font-weight:500">비율 <span id="ctm-myshare-ratio">50%</span> · 설정에서 변경</div>
         </div>
         <span id="ctm-myshare-val" style="font-family:var(--font);font-size:18px;font-weight:700;color:var(--gold)">0원</span>
       </div>
@@ -4255,7 +4284,13 @@ function persist(){sv(KEY.clients,clients);sv(KEY.events,events);sv(KEY.fees,fee
 // ═══════════════════════════════════════════════════════
 let settings = ld(KEY.settings) || {myShareRatio:50};  // 기본 5:5
 function getMyShareRatio(){return settings.myShareRatio||50;}
-function calcMyShare(amount){return Math.round(amount * getMyShareRatio() / 100);}
+// 원천징수 3.3%를 떼고 받으면(settings.withhold) 내 정산은 모두 뺀 금액으로 보여준다. 저장된 수수료는 바꾸지 않는다
+const withholdOf=share=>Math.round(share*33/1000);
+function calcMyShare(amount){
+  const share=Math.round(amount*getMyShareRatio()/100);
+  return settings.withhold?share-withholdOf(share):share;
+}
+const myShareLabel=()=>`${getMyShareRatio()}%${settings.withhold?', 3.3% 뺌':''}`;
 function ratioLabel(){
   const r=getMyShareRatio();
   const o=100-r;
@@ -4265,11 +4300,12 @@ function ratioLabel(){
 }
 function updateRatioBadges(){
   const lbl=ratioLabel();
-  const r=getMyShareRatio();
+  const r=myShareLabel();
   if($('ct-myshare-ratio'))$('ct-myshare-ratio').textContent=r;
   if($('st-m-myshare-ratio'))$('st-m-myshare-ratio').textContent=r;
   if($('ctm-myshare-ratio'))$('ctm-myshare-ratio').textContent=r;
   if($('settingsRatioDisplay'))$('settingsRatioDisplay').textContent=lbl;
+  if($('settingsWithhold'))$('settingsWithhold').textContent=settings.withhold?' · 원천징수 3.3% 뺌':'';
 }
 
 function mkClients(){return []}
@@ -4652,7 +4688,7 @@ window.addEventListener('resize',()=>{
 function renderSettingsPage(){
   $('compactSwitch').checked=document.documentElement.classList.contains('compact');
   const rd=$('settingsRatioDisplay');
-  if(rd)rd.textContent=ratioLabel();
+  if(rd)updateRatioBadges();
   const pp=$('settingsProfilePreview');
   if(pp){
     if(currentProfile){
@@ -5565,7 +5601,7 @@ function setTab(t,el){
 function renderSettlement(){
   const now=new Date();
   if(stTab==='personal-stats'){renderPersonalStats();return;}
-  if(stTab==='fee-calc'){renderFeeCalc();return;}
+  if(stTab==='fee-calc'){renderFeeCalc();renderVat();return;}
   if(stTab==='contracts'){
     renderContracts();
     return;
@@ -5640,7 +5676,7 @@ function renderSettlement(){
     // 이달 내 정산 카드
     if($('st-m-myshare')){
       $('st-m-myshare').textContent=wonText(calcMyShare(thisMonth));
-      $('st-m-myshare-ratio').textContent=getMyShareRatio();
+      $('st-m-myshare-ratio').textContent=myShareLabel();
     }
 
     $('st-year-m').textContent=yyyy;
@@ -5906,6 +5942,26 @@ function renderFeeRef(use,deal,base,lim){
     <li>부가세는 일반과세 10%로 계산했어요. 간이과세 사무소는 다를 수 있어요.</li></ul>
     <p class="fc-src">출처: 국가법령정보센터 <a href="https://www.law.go.kr/법령/공인중개사법시행규칙/제20조" target="_blank" rel="noopener">공인중개사법 시행규칙 제20조</a>, 별표 1·2와 시·도 조례. ${FEE_CHECKED.replace(/-/g,'.')} 확인. 법이 바뀌면 이 표도 고쳐야 해요.</p></section>`;
 }
+// ── 부가세 계산: 뺀 금액과 포함 금액 중 한쪽을 적으면 다른 쪽을 채운다 ──
+let _vat={by:'net',won:0,unit:'man'};
+function vatSplit(by,won){
+  const net=by==='net'?won:Math.round(won/1.1),gross=by==='net'?feeWithVat(won):won;
+  return{net,gross,vat:gross-net};
+}
+function onVatInput(input,by){
+  fmtMan(input);
+  _vat.by=by;_vat.won=readMoney(input);
+  renderVat(input);
+}
+function setVatUnit(unit){_vat.unit=unit;renderVat();}
+function renderVat(typing){
+  const v=vatSplit(_vat.by,_vat.won);
+  unitButtons('vatUnit',_vat.unit,'setVatUnit');
+  document.querySelectorAll('.vat-unit').forEach(el=>{el.textContent=_vat.unit==='won'?'원':'만원';});
+  [['vat-net',v.net],['vat-gross',v.gross]].forEach(([id,n])=>{if($(id)!==typing)showMoney($(id),n,_vat.unit);});
+  $('vatOut').innerHTML=_vat.won?`${wonText(v.net)} + 부가세 <b>${wonText(v.vat)}</b> = ${wonText(v.gross)}`:'아는 금액을 한쪽에만 적으세요. 부가세 10%로 계산해요';
+}
+
 async function copyFeeText(){
   if(!_fcText)return;
   try{await navigator.clipboard.writeText(_fcText);toast('문구를 복사했어요. 카톡에 붙여넣으세요');}
@@ -6163,7 +6219,7 @@ function renderContracts(){
   // 내 정산 (필터된 합계의 비율)
   if($('ct-myshare')){
     $('ct-myshare').textContent=wonText(calcMyShare(totalAll));
-    $('ct-myshare-ratio').textContent=getMyShareRatio();
+    $('ct-myshare-ratio').textContent=myShareLabel();
   }
 
   const list=$('contractsList');
@@ -6199,7 +6255,7 @@ function renderContracts(){
         </div>
         ${contractRateHtml(ct,c,tenantFee,landlordFee)}
         ${total>0?`<div class="cr-my-share">
-          <span class="cr-my-share-label">내 정산 <span class="cr-my-share-ratio">(${getMyShareRatio()}%)</span></span>
+          <span class="cr-my-share-label">내 정산 <span class="cr-my-share-ratio">(${myShareLabel()})</span></span>
           <span class="cr-my-share-val">${wonText(calcMyShare(total))}</span>
         </div>`:''}
       </div>
@@ -6349,9 +6405,6 @@ function openContractModal(contractId){
   }
   $('ctm-signDate').value=ct.signDate||'';
 
-  $('ctm-deposit').value=wonToMan(ct.deposit);
-  $('ctm-monthly').value=wonToMan(ct.monthly);
-  $('ctm-maintenance').value=wonToMan(ct.maintenance);
   $('ctm-memo').value=ct.memo||'';
   initLease('ct',ct.leaseEnd||'',ct.balanceDate||'');
   renderLease('ct');
@@ -6373,8 +6426,8 @@ function openContractModal(contractId){
   $('ctm-feeUse').innerHTML=Object.entries(FEE_USE).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
   $('ctm-feeUse').value=_ctFee.use;
 
-  // 수령 내역 렌더링
-  renderPaymentsList();
+  // 금액 칸과 수령 내역. 창을 열 때는 늘 만원 단위
+  setContractUnit('man');
   updateModalTotal();
   _markForm('mContract');
   $('mContract').classList.add('open');
@@ -6420,8 +6473,9 @@ function manToWon(text){
 // 숫자에 쉼표를 넣고, 커서는 치던 자리에 둔다
 function fmtMan(input){
   const tail=input.value.slice(input.selectionEnd??input.value.length).replace(/[^\d.]/g,'').length;
-  const[a,...b]=input.value.replace(/[^\d.]/g,'').split('.');
-  const n=Number(a.slice(0,9));
+  let[a,...b]=input.value.replace(/[^\d.]/g,'').split('.');
+  if(isWonUnit(input))b=[];  // 원 단위에는 소수점이 없다
+  const n=Number(a.slice(0,isWonUnit(input)?13:9));
   const v=input.value=(n||b.length?n.toLocaleString():'')+(b.length?'.'+b.join('').slice(0,4):'');
   let pos=v.length;
   for(let left=tail;left>0&&pos>0;)if(v[--pos]!==',')left--;
@@ -6431,8 +6485,15 @@ function fmtMan(input){
 }
 // 금액 칸 아래: 억이 넘거나 원 단위까지 있으면 읽어 주고, 원 단위로 잘못 적은 것 같으면 알려 준다
 function moneyHint(input){
-  const el=input.parentElement.querySelector('.mh');
+  const el=(input.closest('.pay-cell')||input.parentElement).querySelector('.mh');
   if(!el)return;
+  if(isWonUnit(input)){
+    // 원 단위인데 1만원이 안 되면 만원 단위로 잘못 적은 것일 수 있다
+    const n=parseMoney(input.value),small=n>0&&n<10000&&document.activeElement!==input,big=n/10000>=Number(input.dataset.big||Infinity);
+    el.classList.toggle('warn',small||big);
+    el.textContent=!n?'':small||big?`${wonText(n)}이 맞나요? 원 단위예요`:wonText(n);
+    return;
+  }
   const v=input.value,won=manToWon(v),noDot=input.dataset.money==='man'&&v.includes('.');
   const big=won/10000>=Number(input.dataset.big||Infinity);
   el.classList.toggle('warn',noDot||big);
@@ -6445,10 +6506,34 @@ function moneyOk(...ids){
   return !bad;
 }
 
+// ── 만원/원 버튼 (계약 창, 부가세 계산): 보여주는 단위만 바꾼다. 값은 늘 원으로 들고 있어 단위를 바꿔도 금액은 그대로 ──
+const isWonUnit=input=>input.dataset.unit==='won';
+const readMoney=input=>isWonUnit(input)?parseMoney(input.value):manToWon(input.value);
+function showMoney(input,won,unit=input.dataset.unit){
+  input.dataset.unit=unit;
+  input.value=unit==='won'?formatMoney(won):wonToMan(won);
+  moneyHint(input);
+}
+function unitButtons(id,unit,fn){
+  $(id).innerHTML=[['man','만원'],['won','원']].map(([k,t])=>`<button type="button" aria-pressed="${k===unit}" onclick="${fn}('${k}')">${t}</button>`).join('');
+}
+let _ctUnit='man';
+// 적는 동안에는 두고, 칸을 떠날 때 너무 작은 금액인지 알려준다
+document.addEventListener('focusout',e=>{if(e.target.dataset?.unit==='won')moneyHint(e.target);});
+function setContractUnit(unit){
+  const ct=getEditingContract();
+  if(!ct)return;
+  _ctUnit=unit;
+  unitButtons('ctUnit',unit,'setContractUnit');
+  document.querySelectorAll('#mContract .ct-unit').forEach(el=>{el.textContent=unit==='won'?'원':'만원';});
+  ['deposit','monthly','maintenance'].forEach(f=>showMoney($('ctm-'+f),ct[f],unit));
+  renderPaymentsList();
+}
+
 // 계약 창의 금액 칸
 function onMoneyInput(input, field){
   fmtMan(input);
-  updateContractField(field,String(manToWon(input.value)));
+  updateContractField(field,String(readMoney(input)));
 }
 
 function updateContractField(field, value){
@@ -6478,10 +6563,11 @@ function renderPaymentsList(){
     return `<div class="pay-row" data-pid="${p.id}">
       <input type="date" value="${p.date||''}" oninput="updatePayment('${p.id}','date',this.value)">
       ${sideTag}
-      <div class="pay-amt"><input type="text" inputmode="decimal" placeholder="0" aria-label="수수료 (만원)" data-money="won" value="${wonToMan(p.amount)}" oninput="updatePaymentMoney(this,'${p.id}')"><span>만원</span></div>
+      <div class="pay-cell"><div class="pay-amt"><input type="text" inputmode="decimal" placeholder="0" aria-label="수수료 (${_ctUnit==='won'?'원':'만원'})" data-money="won" data-unit="${_ctUnit}" value="${_ctUnit==='won'?formatMoney(p.amount):wonToMan(p.amount)}" oninput="updatePaymentMoney(this,'${p.id}')"><span>${_ctUnit==='won'?'원':'만원'}</span></div><div class="mh"></div></div>
       <button type="button" class="pay-del-btn" onclick="deletePayment('${p.id}')" title="삭제">✕</button>
     </div>`;
   }).join('');
+  list.querySelectorAll('[data-money]').forEach(moneyHint);
 }
 
 function addPayment(side){
@@ -6514,7 +6600,7 @@ function updatePayment(pid, field, value){
 
 function updatePaymentMoney(input, pid){
   fmtMan(input);
-  updatePayment(pid,'amount',String(manToWon(input.value)));
+  updatePayment(pid,'amount',String(readMoney(input)));
 }
 
 function deletePayment(pid){
@@ -6531,10 +6617,10 @@ function updateModalTotal(){
   if(!ct)return;
   const total=(ct.payments||[]).reduce((s,p)=>s+parseMoney(p.amount),0);
   $('ctm-paid-total').textContent=wonText(total);
-  $('ctm-paid-warn').textContent=(ct.payments||[]).some(p=>parseMoney(p.amount)>=1e9)?'10억원이 넘는 수수료가 있어요. 만원 단위로 적었는지 확인해주세요':'';
+  $('ctm-paid-warn').textContent=(ct.payments||[]).some(p=>parseMoney(p.amount)>=1e9)?'10억원이 넘는 수수료가 있어요. 금액 단위를 확인해주세요':'';
   if($('ctm-myshare-val')){
     $('ctm-myshare-val').textContent=wonText(calcMyShare(total));
-    $('ctm-myshare-ratio').textContent=getMyShareRatio();
+    $('ctm-myshare-ratio').textContent=myShareLabel();
   }
   renderContractFee();
 }
@@ -6673,7 +6759,7 @@ const FORMS={
 };
 function _formState(id){
   const els=[...$(id).querySelectorAll('input:not([type=file]),select,textarea')].filter(el=>!el.closest('.lease,.name-pre,.fee-ref'));
-  return JSON.stringify([els.map(el=>el.type==='checkbox'?el.checked:el.value),FORMS[id].extra?.()]);
+  return JSON.stringify([els.map(el=>el.type==='checkbox'?el.checked:el.dataset.money==='won'?readMoney(el):el.value),FORMS[id].extra?.()]);
 }
 function _markForm(id){
   $(id).querySelectorAll('[data-money]').forEach(moneyHint);
@@ -9077,6 +9163,7 @@ function openRatioModal(){
   $('ratioInput').value=r;
   $('ratioRemain').textContent=100-r;
   highlightPreset(r);
+  $('ratioWithhold').checked=!!settings.withhold;
   updateRatioPreview(r);
   $('mRatio').classList.add('open');
 }
@@ -9091,7 +9178,10 @@ function highlightPreset(r){
 function updateRatioPreview(r){
   const my=Math.round(1000000*r/100);
   const office=1000000-my;
-  $('previewMine').textContent=wonText(my);
+  const off=$('ratioWithhold').checked,tax=off?withholdOf(my):0;
+  $('previewMine').textContent=wonText(my-tax);
+  $('previewWithhold').hidden=!off;
+  $('previewWithhold').textContent=`${wonText(my)}에서 원천징수 ${wonText(tax)}을 뺀 금액`;
   $('previewOffice').textContent=wonText(office);
 }
 
@@ -9110,10 +9200,11 @@ function saveRatio(){
     return;
   }
   settings.myShareRatio=r;
+  settings.withhold=$('ratioWithhold').checked;
   persist();
   updateRatioBadges();
   closeRatioModal();
-  toast(`내 정산 비율: ${ratioLabel()} (본인 ${r}%)`);
+  toast(`내 정산 비율: ${ratioLabel()} (본인 ${r}%)${settings.withhold?', 원천징수 3.3% 뺌':''}`);
   // 현재 화면 새로고침
   if(curPage==='settlement')renderSettlement();
 }
