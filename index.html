@@ -1709,11 +1709,14 @@ body.box-on #navBox{display:flex}
 .ci-steps svg{width:86px;height:86px;border-radius:14px;background:var(--bg3)}
 .ci-more{margin:16px 0 0;font-size:14.5px;line-height:1.6;color:var(--text2);word-break:keep-all}
 /* 새 매물: 근처 주소 추천 */
-#propNear{margin-bottom:8px;padding:14px;border:1px solid var(--gold);border-radius:10px;background:var(--gold-dim);font-size:14.5px;line-height:1.5;word-break:keep-all}
-#propNear h3{margin:0 0 6px;font-size:15px}
-#propNear p{margin:0}
-#propNear .btn-gold{width:100%;min-height:46px;margin-top:10px;justify-content:center;font-size:15px}
-#propNear [hidden]{display:none!important}
+#propNear{margin-bottom:8px}
+.near-find{display:flex;gap:8px;margin-bottom:10px}.near-find input{flex:1;min-width:0;height:46px;padding:0 12px;border:1px solid var(--border2);border-radius:10px;font:16px var(--font);color:var(--text)}
+#mNear #nearMap{height:300px}
+.near-box{padding:14px;border:1px solid var(--gold);border-radius:10px;background:var(--gold-dim);font-size:14.5px;line-height:1.5;word-break:keep-all}
+.near-box h3{margin:0 0 6px;font-size:15px}
+.near-box p{margin:0}
+.near-box .btn-gold{width:100%;min-height:46px;margin-top:10px;justify-content:center;font-size:15px}
+.near-box [hidden]{display:none!important}
 #nearMap{height:210px;margin-top:10px;border-radius:8px;overflow:hidden}
 .near-opt{display:block;width:100%;min-height:44px;margin-top:6px;padding:8px 12px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font:600 14.5px/1.4 var(--font);text-align:left;cursor:pointer}
 .near-opt small{display:block;font-weight:500;color:var(--text2)}
@@ -1741,8 +1744,8 @@ body.box-on #navBox{display:flex}
 .pe-item{flex:none;display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:2px solid transparent;border-radius:12px;background:transparent;color:var(--text3);text-align:left;font:14px var(--font);cursor:pointer}
 .pe-item:hover{background:var(--bg3)}.pe-item.on{background:var(--gold-dim)}
 .pe-item img{flex:none;width:64px;height:50px;border-radius:8px;object-fit:cover;background:var(--bg4)}
-.pe-item span{min-width:0}.pe-item b{display:block;font-size:15px;color:var(--text);white-space:nowrap}.pe-item em{font-style:normal}
-.pe-item small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
+.pe-item span{min-width:0}.pe-item b{display:block;font-size:15px;color:var(--text);white-space:nowrap}.pe-item em{font-style:normal}.pe-item b i{margin-left:2px;font:500 13px var(--font);color:var(--text3)}
+.pe-item small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all;font-size:13.5px;line-height:1.35}
 .pe-item.drop,.pe-new.drop{border-color:var(--gold);background:var(--gold-dim)}
 .pe-new{display:none;padding:12px 6px;border:2px dashed #a9b9f5;border-radius:12px;text-align:center;font-size:14px;line-height:1.5;color:var(--gold2)}
 .dragging .pe-new{display:block}
@@ -1785,6 +1788,7 @@ body.box-on #navBox{display:flex}
 #peSizeRow{display:flex;justify-content:space-between;font-size:14.5px}#peSizeRow.off{color:var(--text3)}
 .pe-two{display:flex;gap:8px}.pe-two .btn{flex:1;justify-content:center;padding:0 6px}
 .pe-foot{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border)}
+#peNear{min-height:46px;border-color:var(--gold);color:var(--gold2)}#peNear[hidden]{display:none}
 #peName{flex:1 1 260px;min-width:0;height:46px;padding:0 14px;border:1px solid var(--border2);border-radius:12px;background:#f5f7fb;color:var(--text);font:16px var(--font)}
 .pe-ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}
 .pe-ck input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
@@ -1808,7 +1812,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 @media(max-width:768px){
   #photoEdit{inset:0;border-radius:0}
   #peBody{display:block;overflow-y:auto}
-  .pe-left{border:0;padding:10px 8px 0}.pe-left>b{padding-bottom:4px}#peList{flex-direction:row;overflow-x:auto}.pe-item{width:190px}
+  .pe-left{border:0;padding:10px 8px 0}.pe-left>b{padding-bottom:4px}#peList{flex-direction:row;overflow-x:auto}.pe-item{width:190px}.pe-item small{-webkit-line-clamp:2}
   .pe-mid{padding:10px}#peStage{height:58vw;min-height:220px;flex:none}.pe-x{opacity:1}
   .pe-right{border:0;padding:8px 14px 20px}#peHint{text-align:left}
   body:has(#photoEdit:not([hidden])) .toast{bottom:190px}
@@ -3410,6 +3414,15 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
   <div id="camView" hidden><img id="camViewImg" alt="방금 찍은 사진"><div><button type="button" id="camDel" onclick="camDel()">지우기</button><button type="button" onclick="$('camView').hidden=true">계속 찍기</button></div></div>
 </div>
 <script>if(new URLSearchParams(location.search).get('cam')==='1'){document.getElementById('cam').hidden=false;document.getElementById('camStat').textContent='카메라를 여는 중이에요';}</script>
+<div class="modal" id="mNear">
+  <div class="modal-box" style="max-width:520px">
+    <div class="modal-head"><div class="modal-title">주소 확인</div><button type="button" class="modal-close" aria-label="닫기" onclick="closePeNear()">✕</button></div>
+    <div class="modal-body">
+      <form class="near-find" onsubmit="event.preventDefault();findPeNear()"><input type="text" id="nearKw" aria-label="주소 검색" placeholder="동·번지·건물명 검색..." autocomplete="off"><button class="btn">검색</button></form>
+      <div id="peNearBox" class="near-box"></div>
+    </div>
+  </div>
+</div>
 <div class="modal" id="mCamIcon">
   <div class="modal-box" style="max-width:440px">
     <div class="modal-head"><div class="modal-title">홈 화면에 카메라 아이콘 만들기</div><button type="button" class="modal-close" aria-label="닫기" onclick="$('mCamIcon').classList.remove('open')">✕</button></div>
@@ -3449,6 +3462,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
     </div>
   </div>
   <div class="pe-foot"><input type="text" id="peName" maxlength="200" aria-label="폴더 이름" placeholder="폴더 이름   예) 논현동73-14 1층전체 3000.280.20" autocomplete="off">
+    <button type="button" class="btn" id="peNear" onclick="openPeNear()" hidden>주소 확인</button>
     <label class="pe-ck"><input type="checkbox" id="peToB" onchange="_peSet.toB=this.checked;_peKeepSet()">브로키드 매물</label>
     <label class="pe-ck" id="peToPWrap"><input type="checkbox" id="peToP" onchange="_peSet.toP=this.checked;_peKeepSet()">내 PC</label>
     <button type="button" class="btn pe-close" onclick="closePhotoEdit()">나중에</button><button type="button" class="btn btn-gold" id="peSave" onclick="savePhotoEdit()">저장</button></div>
@@ -3576,7 +3590,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
                      onkeydown="if(event.key==='Enter'){event.preventDefault();searchPropJuso(1);}">
               <button type="button" class="btn" style="padding:0 14px;white-space:nowrap" onclick="searchPropJuso(1)">검색</button>
             </div>
-            <div id="propNear" hidden></div>
+            <div id="propNear" class="near-box" hidden></div>
             <div id="propAddrResults" style="display:none;max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
             <input type="hidden" id="p-address">
             <div id="propAddrSelected" style="display:none;padding:8px 10px;background:var(--bg2);border:1px solid var(--gold);border-radius:8px;margin-bottom:6px;font-size:14px"></div>
@@ -9336,6 +9350,7 @@ function _closeTop(back){
   else if($('mShare').classList.contains('open'))$('mShare').classList.remove('open');
   else if($('mBoxPick').classList.contains('open'))closeBoxPick();
   else if($('mBoxView').classList.contains('open'))closeBoxView();
+  else if($('mNear').classList.contains('open'))closePeNear();
   else if($('mPeTo').classList.contains('open'))closePeTo();
   else if($('mPeAsk').classList.contains('open'))_peAnswer('');
   else if($('mPeSet').classList.contains('open'))$('mPeSet').classList.remove('open');
@@ -12176,7 +12191,7 @@ async function loadPropertyThumbs(){
 const PB_BUCKET='photo-box',PB_GAP=90*1000,PB_LIMIT=300*1024*1024,PB_MAX=20,PB_ONCE=100;  // PB_MAX: 매물 하나, PB_ONCE: 한 번에 보내는 장수
 document.querySelectorAll('.pb-once').forEach(el=>{el.textContent=`한 번에 ${PB_ONCE}장까지`;});
 // photos: 서버에 있는 사진, sel: 고른 사진, urls: 잠깐 쓰는 주소, queue: 이 기기에서 아직 못 보낸 사진
-let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0,rev:0};
+let _pb={photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],addr:new Map(),sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:0,rev:0};
 const _pbOn=()=>document.body.classList.contains('box-on')&&_cloudOn();
 const _pbFrom=()=>supabaseClient.from('photo_box');
 const _pbFiles=()=>supabaseClient.storage.from(PB_BUCKET);
@@ -12738,7 +12753,11 @@ async function newPropFromBox(){
   renderPhotoGrid();
   _pbFillPrice(name);
   if(near){if(CAM_NEAR)await openNear(near);}
-  else await _pbFindAddr(name);
+  else{
+    const j=_pb.addr.get(pick.gid);
+    if(j&&_pbLot(name)===_nearLot(j)){_propJusoList=[j];_selectPropAddrItem(0);}
+    else await _pbFindAddr(name);
+  }
 }
 // 폴더 이름에서 지번까지만 뽑는다: '논현동20-10 2층 전체' → '논현동 20-10'. 층·호·평이나 금액은 지번으로 보지 않는다
 const PB_LOT='((?:[가-힣]+[시도군구]\\s+)*[가-힣]+\\d*(?:동|리|읍|면|로|길)(?:\\s*\\d+가)?)\\s*(산\\s*)?(\\d+(?:-\\d+)?)';
@@ -12792,38 +12811,38 @@ async function _pbFindAddr(name){
 // ── 근처 주소 추천: 퀵 카메라가 남긴 '○○ 근처' 지번을 지도와 함께 보여준다 ──
 // "이 주소가 맞아요"를 누르기 전에는 매물 주소와 건축물대장에 아무것도 넣지 않는다
 let _near=null,_nearMap=null,_nearPin=null;
-function closeNear(){_near=null;const el=$('propNear');if(el){el.hidden=true;el.innerHTML='';}_nearMap=_nearPin=null;}
-async function _nearFind(lot){
+function closeNear(){_near=null;for(const id of ['propNear','peNearBox']){const el=$(id);if(el){el.hidden=true;el.innerHTML='';}}_nearMap=_nearPin=null;}
+async function _nearFind(lot,free){
   const q=new URLSearchParams({confmKey:JUSO_API_KEY,currentPage:'1',countPerPage:'20',keyword:lot,resultType:'json'});
   const res=await fetch(`${JUSO_API_URL}?${q}`);if(!res.ok)throw new Error('HTTP '+res.status);
-  const m=lot.match(/(\S+)\s+(산)?\s*(\d+)(?:-(\d+))?$/),seen=new Set();if(!m)return [];
+  const m=free||lot.match(/(\S+)\s+(산)?\s*(\d+)(?:-(\d+))?$/),seen=new Set();if(!m)return [];
   return ((await res.json())?.results?.juso||[]).filter(j=>{
-    const same=+j.lnbrMnnm===+m[3]&&+(j.lnbrSlno||0)===+(m[4]||0)&&(String(j.mtYn)==='1')===!!m[2]&&` ${j.jibunAddr} `.includes(` ${m[1]} `);
+    const same=free||+j.lnbrMnnm===+m[3]&&+(j.lnbrSlno||0)===+(m[4]||0)&&(String(j.mtYn)==='1')===!!m[2]&&` ${j.jibunAddr} `.includes(` ${m[1]} `);
     if(!same||seen.has(j.jibunAddr))return false;
     seen.add(j.jibunAddr);return true;
   }).slice(0,6);
 }
-async function openNear(near){
+async function openNear(near,gid=null){
   closeNear();
-  const me=_near={title:$('p-title').value,rest:near.rest,lot:near.lot,items:[],idx:-1,why:'주소를 찾는 중이에요',seq:0};
+  const me=_near={gid,title:$('p-title').value,rest:near.rest,lot:near.lot,items:[],idx:-1,why:'주소를 찾는 중이에요',seq:0};
   _nearDraw();
   await _nearLook(me,near.lot);
 }
-async function _nearLook(me,lot){
+async function _nearLook(me,lot,free){
   const seq=++me.seq;let items=[],bad=false;
-  try{items=await _withTimeout(_nearFind(lot),15000);}catch(e){console.error('[근처 주소]',e);bad=true;}
+  try{items=await _withTimeout(_nearFind(lot,free),15000);}catch(e){console.error('[근처 주소]',e);bad=true;}
   if(_near!==me||seq!==me.seq)return;
   Object.assign(me,{lot,items,idx:items.length===1?0:-1,why:bad?'주소를 불러오지 못했어요. 위에서 주소를 검색해주세요.':items.length?'':`${lot}에서 건물 주소를 찾지 못했어요. 지도에서 건물을 누르거나 위에서 검색해주세요.`});
   _nearDraw();
   _nearShowMap(me,items[me.idx]?.jibunAddr||(items.length?'':lot));
 }
 function _nearDraw(){
-  const me=_near,el=$('propNear');if(!me)return;
+  const me=_near;if(!me)return;const el=$(me.gid?'peNearBox':'propNear');
   if(!el.firstChild)el.innerHTML='<h3>찍은 곳 근처 주소예요. 맞는지 확인해주세요</h3><div id="nearBody" role="status"></div><div id="nearMap" hidden></div><button type="button" class="btn btn-gold" id="nearOk" onclick="okNear()" hidden>이 주소가 맞아요</button>';
   el.hidden=false;
   const one=j=>`<b>${escHtml(j.jibunAddr)}</b><br><span>${escHtml(j.roadAddr||'')}</span>`;
   $('nearBody').innerHTML=me.why?`<p>${escHtml(me.why)}</p>`:me.items.length===1?`<p>${one(me.items[0])}</p><p style="margin-top:4px;color:var(--text2)">옆 건물이면 지도에서 그 건물을 누르거나 위에서 검색하세요.</p>`
-    :`<p>같은 지번이 여러 곳이에요. 하나를 고르세요.</p>${me.items.map((j,i)=>`<button type="button" class="near-opt" aria-pressed="${i===me.idx}" onclick="pickNear(${i})">${escHtml(j.jibunAddr)}<small>${escHtml(j.roadAddr||'')}</small></button>`).join('')}`;
+    :`<p>맞는 주소가 여러 곳이에요. 하나를 고르세요.</p>${me.items.map((j,i)=>`<button type="button" class="near-opt" aria-pressed="${i===me.idx}" onclick="pickNear(${i})">${escHtml(j.jibunAddr)}<small>${escHtml(j.roadAddr||'')}</small></button>`).join('')}`;
   $('nearOk').hidden=me.idx<0;
 }
 function pickNear(i){const me=_near;if(!me?.items[i])return;me.idx=i;_nearDraw();_nearShowMap(me,me.items[i].jibunAddr);}
@@ -12853,15 +12872,38 @@ function _nearShowMap(me,addr){
 }
 function okNear(){
   const me=_near;if(!me||me.idx<0)return;
+  if(me.gid)return _peNearOk(me,me.items[me.idx]);
   _propJusoList=me.items;_selectPropAddrItem(me.idx);
 }
 // 추천을 확인했거나 직접 검색해서 고른 뒤: 추천 칸을 닫고, 제목을 손대지 않았으면 고른 지번을 앞에 붙인다
 function _nearPicked(item){
-  const me=_near;if(!me)return;
+  const me=_near;if(!me||me.gid)return;
   closeNear();
-  if($('p-title').value!==me.title||!item.lnbrMnnm)return;
-  const dong=item.liNm||item.emdNm||'';
-  $('p-title').value=[dong,`${String(item.mtYn)==='1'?'산':''}${+item.lnbrMnnm}${+item.lnbrSlno?'-'+ +item.lnbrSlno:''}`,me.rest].filter(Boolean).join(' ');
+  if($('p-title').value===me.title&&item.lnbrMnnm)$('p-title').value=[_nearLot(item),me.rest].filter(Boolean).join(' ');
+}
+const _nearLot=j=>`${j.liNm||j.emdNm||''} ${String(j.mtYn)==='1'?'산':''}${+j.lnbrMnnm}${+j.lnbrSlno?'-'+ +j.lnbrSlno:''}`.trim();
+
+// ── 편집창에서 주소 확인: 맞다고 누르면 묶음 이름의 '○○ 근처'를 확인한 지번으로 바꾼다 ──
+// 이름만 바꾸므로 PC 폴더 이름과 새 매물 등록(_pbFindAddr)이 그대로 따라온다
+function _peNearBtn(){$('peNear').hidden=!CAM_NEAR||!_pbNear($('peName').value);}
+function openPeNear(){
+  const g=_peGroup(),near=g&&_pbNear(g.name);if(!near||_pe.saving)return;
+  $('nearKw').value='';$('mNear').classList.add('open');
+  openNear(near,g.id);
+}
+function closePeNear(){$('mNear').classList.remove('open');if(_near?.gid)closeNear();}
+function findPeNear(){
+  const me=_near,kw=$('nearKw').value.trim();if(!me?.gid||!kw)return;
+  Object.assign(me,{idx:-1,items:[],why:'주소를 찾는 중이에요'});_nearDraw();_nearLook(me,kw,true);
+}
+function _peNearOk(me,item){
+  const g=_pbGroups().find(x=>x.id===me.gid);closePeNear();
+  if(!g||_pe.saving)return;
+  const near=_pbNear(g.name),name=[_nearLot(item),near?near.rest:g.name].filter(Boolean).join(' ').slice(0,200);
+  _pePush();g.ps.forEach(p=>{p.group_name=name;});
+  _pb.addr.set(g.id,item);  // 같은 지번이 다른 구에도 있을 때, 새 매물 등록에서 또 고르지 않게
+  if(_pe.gid===g.id)$('peName').value=name;
+  _pe.hint='주소를 확인했어요';_peLater();renderPhotoEdit();
 }
 async function _pbAfterSave(list){
   if(!list.length)return;
@@ -12870,9 +12912,9 @@ async function _pbAfterSave(list){
   _pb.sel.clear();if(_pe.open)_peAfterSave();renderPhotoBox();
 }
 function resetPhotoBox(){
-  _peReset();_camReset();clearTimeout(_pb.retry);
+  closePeNear();_peReset();_camReset();clearTimeout(_pb.retry);
   Object.values(_pb.urls).forEach(u=>{if(u.startsWith('blob:'))URL.revokeObjectURL(u);});
-  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
+  _pb={..._pb,photos:[],sel:new Set(),urls:{},hidden:new Set(),gone:new Set(),queue:[],addr:new Map(),sending:false,busy:false,done:0,total:0,bad:0,over:0,err:'',sent:0,loaded:false,loadErr:false,view:null,pick:null,seq:_pb.seq+1};
   _pbDb('readwrite',s=>{s.clear();}).catch(()=>{});  // 고른 사진의 사본도 이 기기에 남기지 않는다
   document.body.classList.remove('box-on');
   $('boxBadge').textContent='';$('boxGroups').innerHTML='';$('boxTop').innerHTML='';
@@ -13418,10 +13460,11 @@ function renderPhotoEdit(){
   _pe.at=i;const ids=new Set(g.ps.map(p=>p.id));_pe.sel.forEach(x=>{if(!ids.has(x))_pe.sel.delete(x);});if(!_pe.sel.size)_pe.sel.add(_pe.id);
   const p=g.ps[i],e=p.edits||{};
   if(document.activeElement!==$('peName'))$('peName').value=g.name;  // 다른 기기에서 바꾼 이름
+  _peNearBtn();
   $('peCount').textContent=_pb.sending?`대기 ${gs.length} · 받는 중`:`대기 ${gs.length}`;
   const img=(q,c)=>`<img class="${c}" data-t="${q.id}" alt="" draggable="false"${_pe.thumbs[q.id]?` src="${_pe.thumbs[q.id].url}"`:''}>`;
   const today=new Date().toDateString();
-  $('peList').innerHTML=gs.map(x=>`<button type="button" class="pe-item${x===g?' on':''}" draggable="true" data-g="${x.id}" aria-pressed="${x===g}">${img(x.ps[0],'')}<span><b>${x.at.toDateString()===today?x.label.split(' ').pop():x.label.replace(/월 /,'/').replace('일','')}</b><small>${x.ps.length}장 · <em>${escHtml(x.name||'이름 없음')}</em></small></span></button>`).join('')+'<div class="pe-new" id="peNew">여기에 놓으면<br>새 매물이 됩니다</div>';
+  $('peList').innerHTML=gs.map(x=>`<button type="button" class="pe-item${x===g?' on':''}" draggable="true" data-g="${x.id}" aria-pressed="${x===g}">${img(x.ps[0],'')}<span><b>${x.at.toDateString()===today?x.label.split(' ').pop():x.label.replace(/월 /,'/').replace('일','')} <i>${x.ps.length}장</i></b><small><em>${escHtml(x.name||'이름 없음')}</em></small></span></button>`).join('')+'<div class="pe-new" id="peNew">여기에 놓으면<br>새 매물이 됩니다</div>';
   const strip=$('peStrip'),sl=strip.scrollLeft;
   strip.innerHTML=g.ps.map((q,n)=>`<div class="pe-th${n===i?' on':_pe.sel.has(q.id)?' sel':''}" draggable="true" data-p="${q.id}"><button type="button" class="pe-go" aria-label="${n+1}번 사진">${img(q,'')}</button>${n?'':'<i>대표</i>'}${q.edits?.ops?.length?'<i class="cov">가림</i>':''}<button type="button" class="pe-x" aria-label="${n+1}번 사진 지우기">✕</button></div>`).join('');
   strip.scrollLeft=sl;
@@ -13704,7 +13747,7 @@ function _peWire(){
     else if(d.g&&g)_peMergeInto(d.g,g.dataset.g);
     else if(d.p&&(g||n)){const to=g?.dataset.g||'';if(to===_pe.gid)return;e.ctrlKey?_peCopyTo(_peSel(),[to]):_peMoveTo(_peSel(),to);}
   });
-  $('peName').addEventListener('input',e=>{const g=_peGroup();if(!g)return;g.ps.forEach(p=>{p.group_name=e.target.value.slice(0,200);});const s=list.querySelector('.pe-item.on em');if(s)s.textContent=e.target.value.trim()||'이름 없음';_peLater();});
+  $('peName').addEventListener('input',e=>{const g=_peGroup();if(!g)return;g.ps.forEach(p=>{p.group_name=e.target.value.slice(0,200);});const s=list.querySelector('.pe-item.on em');if(s)s.textContent=e.target.value.trim()||'이름 없음';_peNearBtn();_peLater();});
   $('peAng').addEventListener('input',e=>peTilt(+e.target.value));
   $('peAng').addEventListener('pointerdown',()=>{_pe.slide=true;});
   $('peAng').addEventListener('change',()=>{_pe.slide=false;peTiltEnd();});
