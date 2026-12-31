@@ -1749,6 +1749,8 @@ body.box-on #navBox{display:flex}
 #camZoom{grid-column:2;display:flex;padding:4px;border-radius:26px;background:#2a2a2c}
 #camZoom button{width:46px;height:44px;padding:0;border-radius:22px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
 #cam #camZoom button[aria-pressed=true]{background:#5b5b5f}
+#cam #camZoom,#cam #camZoom button{touch-action:none}
+#camZoomVal{position:absolute;left:50%;top:50%;padding:8px 18px;border-radius:24px;background:rgba(0,0,0,.6);font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;transform:translate(-50%,-50%) rotate(var(--turn,0deg));pointer-events:none}
 #cam .cam-round{display:grid;place-items:center;width:48px;height:48px;padding:0;border-radius:50%;background:#2a2a2c}
 #cam #camGridBtn{grid-column:1;justify-self:start}#cam #camGridBtn[aria-pressed=true]{color:#ffd66b}
 #cam #camSun{grid-column:3;justify-self:end}
@@ -3478,7 +3480,7 @@ body:has(#photoEdit:not([hidden])) .toast{bottom:104px}
 <!-- 퀵 카메라 -->
 <div id="cam" role="dialog" aria-label="매물 찍기" tabindex="-1" hidden>
   <div class="cam-top"><button type="button" class="cam-x" id="camClose" aria-label="닫기" onclick="closeCam()"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div><h2 id="camTitle">매물 찍기</h2><div id="camStat" role="status"></div></div></div>
-  <div class="cam-see"><div id="camBox"><video id="camVideo" autoplay playsinline muted></video><div id="camGrid" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="camLevel" aria-hidden="true" hidden><b></b><i></i></div><div id="camAim" hidden></div><div id="camFlash"></div>
+  <div class="cam-see"><div id="camBox"><video id="camVideo" autoplay playsinline muted></video><div id="camGrid" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="camLevel" aria-hidden="true" hidden><b></b><i></i></div><div id="camAim" hidden></div><div id="camZoomVal" aria-hidden="true" hidden></div><div id="camFlash"></div>
     <div id="camEv" hidden><span>어둡게</span><input type="range" id="camEvBar" aria-label="밝기"><span>밝게</span></div>
     <div id="camMsg" role="status" hidden></div></div>
     <div id="camOff" hidden><p id="camWhy"></p><button type="button" id="camUpload" onclick="camUpload()">사진 올리기로 넘어가기</button><button type="button" id="camRetry" onclick="_camStart()">카메라 다시 켜기</button></div></div>
@@ -4558,7 +4560,7 @@ function goHome(){go('schedule',navEl('schedule'));}
 const _nav={i:-1,back:false,timer:null};
 const _navOn=()=>!!currentUser&&!_sharedKey();
 function _navStart(){
-  if(_nav.i>0||!_navOn())return;
+  if(_nav.i>0||!_navOn()||_cam.icon)return;  // 카메라 아이콘으로 켠 동안은 붙잡지 않는다
   const i=history.state?.brokid;
   if(i>0)_nav.i=i;  // 새로고침: 있던 칸에서 이어간다
   else{history.replaceState({brokid:0},'');_nav.i=0;}
@@ -4591,9 +4593,11 @@ window.addEventListener('popstate',e=>{
   if(was===0){history.replaceState({brokid:i,page:curPage},'');return;}
   const el=navEl(e.state.page),ok=el&&getComputedStyle(el).display!=='none';
   const id=ok?e.state.page:'schedule';
-  if(id===curPage)return;
-  _nav.back=true;
-  try{go(id,ok?el:navEl(id));}finally{_nav.back=false;}
+  if(id!==curPage){
+    _nav.back=true;
+    try{go(id,ok?el:navEl(id));}finally{_nav.back=false;}
+  }
+  if(i<was&&e.state.camList)_camBackToList();
 });
 // 나가지 않고 화면을 누르면 다시 붙잡을 수 있게 돌려놓는다
 document.addEventListener('click',()=>{if(_nav.i===0)setTimeout(_navRearm);},true);
@@ -12293,7 +12297,7 @@ async function checkPhotoBox(){
   document.body.classList.toggle('box-on',data===true);
   if(data!==true){
     if(_pbShared()){_pbClearShared();_pbDb('readwrite',s=>{s.clear();}).catch(()=>{});toast('이 계정에서는 사진함을 쓸 수 없어요');}
-    if(_camAsked()){_camClear();_camWait();toast('이 계정에서는 매물 찍기를 쓸 수 없어요');}
+    if(_camAsked()){_camClear();_camWait();_camIn();toast('이 계정에서는 매물 찍기를 쓸 수 없어요');}
     return;
   }
   _pbInstallReady();
@@ -12890,8 +12894,21 @@ function resetPhotoBox(){
 // ═══════════════════════════════════════════════════════
 // 묶음 g: {gid,n 이번에 켠 뒤 몇 번째(0이면 전에 찍던 묶음),at 첫 사진 시각,next 순서,shots,busy,near 예전에 붙은 근처 지번,floor·dep·mon·man,name,names 카메라가 붙였던 이름}
 // main: 1배로 쓸 뒤쪽 기본 렌즈. wide: 광각 방법 {zoom} 또는 {id 다른 렌즈}. aim: 눌러서 초점을 맞춘 곳 {x,y}(0~1). zoom: 'wide'·1·2·3. soft: 폰이 못 하는 확대를 화면에서 잘라 키우는 배율. ev: 밝기. still: 사진 촬영 방식을 쓸 수 있음. shooting: 찍는 중
-let _cam={open:false,run:0,stream:null,g:null,gs:new Map(),main:'',wide:null,zoom:1,soft:1,ev:0,aim:null,aimOk:true,level:null,still:true,miss:0,photo:null,shooting:null,tilt:null,busy:0};
+let _cam={open:false,run:0,stream:null,g:null,gs:new Map(),main:'',wide:null,zoom:1,soft:1,ev:0,aim:null,aimOk:true,level:null,still:true,miss:0,photo:null,shooting:null,tilt:null,busy:0,icon:false,held:false};
 function _camAsked(){return new URLSearchParams(location.search).get('cam')==='1';}
+// 카메라 아이콘으로 켰으면(icon) 앞에 쌓인 화면이 없어서, 카메라에서 뒤로가기하면 폰이 브로키드를 끈다.
+// 찍은 내역이나 사진을 크게 볼 때만 한 칸을 더 두어(held) 뒤로가기가 그것부터 닫게 한다
+if(_camAsked()&&history.state?.brokid===undefined){_cam.icon=true;_cam.held=!!history.state?.camHold;}
+function _camHold(){
+  if(!_cam.icon||!_cam.open)return;
+  const inside=!$('camList').hidden||!$('camView').hidden;
+  if(inside===_cam.held)return;
+  _cam.held=inside;inside?history.pushState({camHold:1},''):history.back();
+}
+{const o=new MutationObserver(_camHold);['camList','camView'].forEach(id=>o.observe($(id),{attributeFilter:['hidden']}));}
+window.addEventListener('popstate',()=>{if(_cam.icon&&_cam.held&&_cam.open&&!history.state?.camHold){_cam.held=false;_closeTop(true);_camHold();}});
+// 카메라를 닫고 브로키드로 들어왔다: 이제부터 뒤로가기는 메뉴를 오간다
+function _camIn(){if(!_cam.icon)return;_cam.icon=_cam.held=false;_navStart();}
 function _camClear(){if(_camAsked())history.replaceState(history.state,'',location.pathname);}
 // 카메라가 열리기 전의 검은 화면. 이유가 있으면 보여주고, 없으면 걷는다
 function _camWait(why){
@@ -12903,7 +12920,8 @@ window.addEventListener('popstate',()=>{if(!_cam.open&&$('cam').hidden)_camClear
 const _camNew=(n,gid)=>{const g={gid:gid||crypto.randomUUID(),n,at:0,next:0,shots:[],busy:0,name:''};_cam.gs.set(g.gid,g);return g;};
 // 카메라가 열린 동안 폰 맨 위 상태 줄도 검게
 function _camDark(on){document.querySelector('meta[name=theme-color]')?.remove();if(on){const m=document.createElement('meta');m.name='theme-color';m.content='#000000';document.head.append(m);}}
-function openCam(){
+// back: 사진함에 다녀온 것이면 찍던 매물과 번호를 그대로 잇는다
+function openCam(back){
   if(!_pbOn()){toast('이 계정에서는 매물 찍기를 쓸 수 없어요');return;}
   if(_cam.open)return;
   closeMobileMenu();$('mCamIcon').classList.remove('open');
@@ -12911,10 +12929,12 @@ function openCam(){
   if(!_camAsked())history.replaceState(history.state,'','/?cam=1');  // 폰이 화면을 새로 열어도 카메라로 돌아온다
   try{localStorage.removeItem('brokid_cam');}catch(e){}  // 예전에 남기던 마지막 매물 번호
   // 번호는 열 때마다 1부터. 전에 찍은 묶음은 번호 없이 "찍은 내역"에 시각으로 남는다
-  _cam.gs.forEach((g,id)=>{g.n=0;if(!g.shots.length&&!g.busy&&!g.saving)_cam.gs.delete(id);});
-  Object.assign(_cam,{zoom:1,ev:0,still:true,miss:0,aim:null,level:null,tilt:null});$('cam').dataset.turn=0;$('camLevel').hidden=true;_camGridShow();
-  _camUse(_camNew(1));
-  _camResume();
+  const cur=back&&_cam.g;
+  if(cur)_cam.gs.forEach(g=>{g.shots=g.shots.filter(s=>_pb.photos.some(p=>p.id===s.id)||_pb.queue.some(p=>p.id===s.id&&!p.kill));});  // 사진함에서 지웠거나 매물에 넣은 사진
+  else _cam.gs.forEach((g,id)=>{g.n=0;if(!g.shots.length&&!g.busy&&!g.saving)_cam.gs.delete(id);});
+  Object.assign(_cam,{..._camKept(),still:true,miss:0,aim:null,level:null,tilt:null});$('cam').dataset.turn=0;$('camLevel').hidden=true;_camGridShow();
+  _camUse(cur||_camNew(1));
+  _camResume();if(!back)_camHold();
   $('cam').focus();
   window.addEventListener('devicemotion',_camTilt);
   _camStart();
@@ -12923,7 +12943,7 @@ function closeCam(){
   const was=_cam.open,left=_pbLeft();
   _cam.open=false;_camStop();window.removeEventListener('devicemotion',_camTilt);
   $('cam').hidden=true;$('camView').hidden=true;$('camList').hidden=true;_camDark(false);
-  _camClear();
+  _camClear();_camIn();
   if(!was)return;
   renderPhotoBox();
   if(left)toast(`사진 ${left}장을 보내는 중이에요. 다 보낼 때까지 브로키드를 켜 두세요`);
@@ -12936,7 +12956,21 @@ function _camReset(){
   if(!_camAsked())$('cam').hidden=true;
 }
 function camUpload(){closeCam();$('boxInput').click();}
-function camToBox(){closeCam();if(curPage!=='photobox')go('photobox',$('navBox'));}
+// 찍은 내역에서 사진함으로. 지금 칸에 표시를 남겨, 사진함에서 뒤로가기하면 찍은 내역으로 돌아온다
+function camToBox(){
+  const icon=_cam.icon&&_cam.held;
+  if(icon){_cam.icon=_cam.held=false;_nav.i=1;history.replaceState({brokid:1,page:curPage},'');}  // 내역을 볼 때 둔 칸을 그대로 쓴다
+  closeCam();
+  if(_nav.i>0)history.replaceState({...history.state,camList:icon?2:1},'');
+  curPage==='photobox'?_navPush('photobox',true):go('photobox',$('navBox'));
+}
+function _camBackToList(){
+  const{camList,...st}=history.state,icon=camList===2&&_pbOn();
+  if(icon){_nav.i=-1;_cam.icon=_cam.held=true;}
+  history.replaceState(icon?{camHold:1}:st,'');
+  if(!_pbOn())return;
+  openCam(true);openCamList();
+}
 function openCamIcon(){$('mCamIcon').classList.add('open');}
 
 // ── 카메라 켜고 끄기 ──
@@ -12954,10 +12988,12 @@ async function _camStart(){
   const raw=v=>navigator.mediaDevices.getUserMedia({audio:false,video:{...v,zoom:true}});  // zoom: 확대를 폰 카메라가 직접 하게 해 달라는 요청
   // 가능한 한 크게 받고, 너무 커서 못 켜는 폰이면 낮춘다
   const get=async v=>{try{return await raw({...v,width:{ideal:4032},height:{ideal:3024}});}catch(e){if(/NotAllowed|NotFound|Security/.test(e.name))throw e;return raw({...v,width:{ideal:1920},height:{ideal:1440}});}};
-  const back={facingMode:{ideal:'environment'}},only=id=>({deviceId:{exact:id}}),off=()=>st.getTracks().forEach(t=>t.stop()),gone=()=>run!==_cam.run||!_cam.open||document.hidden,wide=_cam.zoom==='wide'&&_cam.wide?.id;
-  let st=null;
+  const back={facingMode:{ideal:'environment'}},only=id=>({deviceId:{exact:id}}),off=()=>st.getTracks().forEach(t=>t.stop()),gone=()=>run!==_cam.run||!_cam.open||document.hidden;
+  let st=null,wide='';
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw new DOMException('','NotFoundError');
+    if(_cam.zoom==='wide'&&!_cam.wide&&!_cam.main){await _camBacks();if(run!==_cam.run)return;}  // 광각으로 껐다가 다시 켠 때
+    wide=_cam.zoom==='wide'&&_cam.wide?.id;
     if(wide)st=await get(only(wide));
     else{
       if(!_cam.main)await _camBacks();
@@ -12971,6 +13007,7 @@ async function _camStart(){
       }
     }
     if(gone()){off();return;}
+    if(!wide&&_cam.zoom==='wide'&&_cam.wide?.id){off();return _camStart();}  // 렌즈 이름을 이제 알았다
     _cam.stream=st;
     const v=$('camVideo'),t=st.getVideoTracks()[0];v.srcObject=st;await v.play().catch(()=>{});
     if(run!==_cam.run)return;
@@ -12986,12 +13023,18 @@ async function _camStart(){
     st?.getTracks().forEach(t=>t.stop());
     if(run!==_cam.run)return;
     console.error('[카메라]',e.name,e.message);
-    if(_cam.zoom==='wide'){_cam.zoom=1;_cam.wide=null;_camSay('광각을 켤 수 없어 1배로 돌아왔어요');return _camStart();}
+    if(_cam.zoom==='wide'){_cam.zoom=1;_cam.wide=null;_camKeep();_camSay('광각을 켤 수 없어 1배로 돌아왔어요');return _camStart();}
     _cam.stream=null;_camStat();
     _camOff(/NotAllowed|Security/.test(e.name)?'카메라 사용이 막혀 있어요. 홈 화면의 브로키드(또는 크롬) 아이콘을 꾹 누르고 "앱 정보 → 권한 → 카메라"에서 허용한 뒤 다시 켜주세요.'
       :e.name==='NotFoundError'?'이 기기에서 카메라를 찾지 못했어요.':'카메라를 켜지 못했어요. 다른 앱이 카메라를 쓰고 있으면 닫고 다시 켜주세요.');
   }
 }
+// 배율과 밝기는 끄기 전 그대로 다시 켠다 (이 폰에만 기억)
+function _camKept(){
+  let k={};try{k=JSON.parse(localStorage.getItem('brokid_cam_set'))||{};}catch(e){}
+  return{zoom:k.zoom==='wide'||k.zoom>=1&&k.zoom<=10?k.zoom:1,ev:Math.abs(k.ev)<=2?k.ev:0};
+}
+function _camKeep(){try{localStorage.setItem('brokid_cam_set',JSON.stringify({zoom:_cam.zoom,ev:_cam.ev}));}catch(e){}}
 function _camFit(){const v=$('camVideo');if(v.videoWidth)$('camBox').style.setProperty('--ar',v.videoWidth/v.videoHeight);}
 $('camVideo').addEventListener('resize',_camFit);
 // 뒤쪽 렌즈 고르기. 안드로이드 크롬은 번호가 큰 렌즈부터 알려줘서 그냥 켜면 광각이 켜진다.
@@ -13003,7 +13046,8 @@ async function _camBacks(){
 }
 async function _camLens(t){
   const z=t.getCapabilities?.().zoom;
-  if(z&&z.min<0.95&&_cam.zoom!=='wide')_cam.wide={zoom:z.min};  // 렌즈를 바꾸지 않고 0.5배로 넓힐 수 있는 폰
+  if(z&&z.min<0.95&&(_cam.zoom!=='wide'||!_cam.wide))_cam.wide={zoom:z.min};  // 렌즈를 바꾸지 않고 0.5배로 넓힐 수 있는 폰
+  if(_cam.zoom==='wide'&&!_cam.wide)_cam.zoom=1;
   await _camSet();_camTools();
 }
 // 확대와 밝기를 폰 카메라에 넣는다. 막대를 끄는 동안 겹쳐 보내지 않고 마지막 값만 보낸다
@@ -13015,24 +13059,26 @@ function _camSet(){
 async function _camSetOnce(){
   const t=_cam.stream?.getVideoTracks()[0];if(!t)return;
   const c=t.getCapabilities?.()||{},e=c.exposureCompensation,a={},want=_cam.zoom==='wide'?_cam.wide?.zoom||1:_cam.zoom;
-  if(c.zoom&&want>=c.zoom.min&&want<=c.zoom.max)a.zoom=want;
+  if(c.zoom&&want>=c.zoom.min)a.zoom=Math.min(want,c.zoom.max);  // 폰이 못 하는 만큼은 화면에서 키운다
   // 창밖이 하얗게 날아가지 않게 조금 어둡게 찍는다. 어두워진 방 안은 자동 보정이 다시 밝힌다
   if(e&&e.max>e.min)a.exposureCompensation=Math.min(e.max,Math.max(e.min,_cam.ev-.3));
   const aim=_cam.aim,put=x=>t.applyConstraints({advanced:[x]}).then(()=>true,e=>{console.warn('[카메라 조절]',e.name,e.message);return false;});
   let done=false;
-  if(aim&&!await put({...a,...c.focusMode?.includes('continuous')&&{focusMode:'continuous'},pointsOfInterest:[_camPoint(aim,'zoom' in a?1:Math.max(1,want))]})){
+  if(aim&&!await put({...a,...c.focusMode?.includes('continuous')&&{focusMode:'continuous'},pointsOfInterest:[_camPoint(aim,Math.max(1,want/(a.zoom||1)))]})){
     if(_cam.aim===aim){_cam.aim=null;_cam.aimOk=false;$('camAim').hidden=true;_camSay('이 폰에서는 눌러서 초점을 맞출 수 없어요. 초점은 자동으로 잡아요');}
   }else if(aim)done='zoom' in a;
   if(!_cam.aim&&Object.keys(a).length)done=await put(a)&&'zoom' in a;
   if(t!==_cam.stream?.getVideoTracks()[0])return;
-  if(!done&&want<1){_cam.zoom=1;_cam.wide=null;_camSay('이 폰에서는 광각이 안 돼요');_camTools();}
-  _cam.soft=done?1:Math.max(1,want);
+  if(!done&&want<1){_cam.zoom=1;_cam.wide=null;_camKeep();_camSay('이 폰에서는 광각이 안 돼요');_camTools();}
+  _cam.soft=Math.max(1,done?want/a.zoom:want);
   $('camVideo').style.transform=_cam.soft>1?`scale(${_cam.soft})`:'';
 }
 function _camTools(){
   document.querySelectorAll('#camZoom button').forEach(b=>{
-    b.setAttribute('aria-pressed',b.dataset.z===String(_cam.zoom));
-    if(b.dataset.z==='wide'){b.hidden=!_cam.wide;b.textContent=(_cam.wide?.zoom||.6).toFixed(1).replace(/^0/,'');}
+    const z=b.dataset.z,on=z===(_cam.zoom==='wide'?'wide':String(Math.min(3,Math.floor(_cam.zoom))));
+    b.setAttribute('aria-pressed',on);
+    if(z==='wide'){b.hidden=!_cam.wide;b.textContent=(_cam.wide?.zoom||.6).toFixed(1).replace(/^0/,'');}
+    else b.textContent=on&&String(_cam.zoom)!==z?_cam.zoom+'x':z==='1'?'1x':z;
   });
   const e=_cam.stream?.getVideoTracks()[0]?.getCapabilities?.().exposureCompensation,can=!!e&&e.max>e.min,b=$('camSun'),r=$('camEvBar');
   b.hidden=!can;b.classList.toggle('set',!!_cam.ev);if(!can)$('camEv').hidden=true;
@@ -13042,7 +13088,26 @@ function _camTools(){
 function camZoom(z){
   if(!_cam.stream||_cam.shooting||z===_cam.zoom||z==='wide'&&!_cam.wide)return;
   const other=_cam.wide?.id&&(z==='wide'||_cam.zoom==='wide');  // 광각이 다른 렌즈면 카메라를 바꿔 켠다
-  _cam.zoom=z;_cam.aim=null;$('camAim').hidden=true;_camTools();other?_camStart():_camSet();
+  _cam.zoom=z;_cam.aim=null;$('camAim').hidden=true;_camKeep();_camTools();other?_camStart():_camSet();
+}
+// 배율 단추를 옆으로 밀면 그 사이 배율로. 다른 렌즈로 넘어가야 할 때는 손을 뗀 뒤에 바꾼다
+{
+  const el=$('camZoom'),val=$('camZoomVal');let d=null,moved=0;
+  const num=z=>z==='wide'?_cam.wide?.zoom||.6:z,lens=z=>!!_cam.wide?.id&&(z==='wide')!==(_cam.zoom==='wide');
+  el.addEventListener('pointerdown',e=>{moved=0;if(_cam.stream&&!_cam.shooting&&e.isPrimary)d={id:e.pointerId,x:e.clientX,from:num(_cam.zoom),z:_cam.zoom,on:false};});
+  el.addEventListener('pointermove',e=>{
+    if(d?.id!==e.pointerId)return;
+    const dx=e.clientX-d.x;
+    if(!d.on){if(Math.abs(dx)<8)return;d.on=true;d.x=e.clientX;el.setPointerCapture(d.id);return;}
+    const c=_cam.stream?.getVideoTracks()[0]?.getCapabilities?.().zoom,max=c?Math.max(3,Math.min(10,c.max)):4;
+    let v=Math.min(max,d.from*2**(dx/55));const near=Math.round(v);if(Math.abs(v-near)<near*.05)v=near;
+    d.z=v<.85&&_cam.wide?'wide':Math.max(1,Math.round(v*10)/10);
+    val.textContent=num(d.z)+'x';val.hidden=false;
+    if(!lens(d.z))camZoom(d.z);
+  });
+  const end=e=>{if(d?.id!==e.pointerId)return;const was=d;d=null;val.hidden=true;if(!was.on)return;moved=e.timeStamp;if(e.type==='pointerup')camZoom(was.z);};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+  el.addEventListener('click',e=>{if(moved&&e.timeStamp-moved<400){e.stopPropagation();e.preventDefault();}moved=0;},true);  // 밀고 난 손가락이 단추를 누른 것이 되지 않게
 }
 // ── 눌러서 초점 맞추기 ──
 // 크롬은 누른 곳을 렌즈 센서 기준(눕힌 방향)으로 받으므로, 화면에서 누른 곳을 센서 방향으로 돌려서 준다. soft: 화면에서만 키운 배율
@@ -13064,7 +13129,7 @@ const _camGridOn=()=>{try{return localStorage.getItem('brokid_cam_grid')!=='0';}
 function _camGridShow(on=_camGridOn()){$('cam').classList.toggle('nogrid',!on);$('camGridBtn').setAttribute('aria-pressed',on);}
 function camGrid(){const on=$('cam').classList.contains('nogrid');try{localStorage.setItem('brokid_cam_grid',on?'1':'0');}catch(e){}_camGridShow(on);}
 function camSun(){$('camEv').hidden=!$('camEv').hidden;_camTools();}
-$('camEvBar').addEventListener('input',e=>{const v=+e.target.value;_cam.ev=Math.abs(v)<.15?0:v;$('camSun').classList.toggle('set',!!_cam.ev);_camSet();});
+$('camEvBar').addEventListener('input',e=>{const v=+e.target.value;_cam.ev=Math.abs(v)<.15?0:v;_camKeep();$('camSun').classList.toggle('set',!!_cam.ev);_camSet();});
 document.addEventListener('visibilitychange',()=>{
   if(!_cam.open)return;
   if(document.hidden)_camStop();else if($('camOff').hidden||_cam.stream===null)_camStart();
